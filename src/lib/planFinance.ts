@@ -94,6 +94,28 @@ export function distributeDiscount(items: PlanItem[], mode: "percent" | "amount"
   return out;
 }
 
+/**
+ * بنود حزمة بسعر واحد: لكل إجراء سعره من القائمة؛ إن زاد مجموعها عن سعر الحزمة يُوزَّع الفرق خصمًا بالتناسب،
+ * وإن نقص (أو لم توجد أسعار) تُوزَّع قيمة الحزمة على البنود فيكون صافي مجموعها = سعر الحزمة دائمًا.
+ */
+export function packageItems(procedures: string[], listPrices: number[], price: number, name: string): { procedure: string; cost: number; discount?: number; discountNote?: string }[] {
+  const n = procedures.length;
+  if (!n) return [];
+  const L = listPrices.reduce((a, x) => a + x, 0);
+  const save = L > price ? L - price : 0;
+  let used = 0;
+  let costUsed = 0;
+  return procedures.map((procedure, i) => {
+    const base = L > 0 ? listPrices[i] : price / n;
+    // نقص/غياب الأسعار: تُوزَّع قيمة الحزمة؛ الأخير يأخذ فرق التقريب
+    const cost = save > 0 ? Math.round(base) : i === n - 1 ? Math.round(price - costUsed) : Math.round(L > 0 ? (base * price) / L : base);
+    costUsed += cost;
+    const d = save > 0 ? (i === n - 1 ? Math.round(save - used) : Math.round((save * base) / L)) : 0;
+    used += d;
+    return d > 0 ? { procedure, cost, discount: Math.min(cost, d), discountNote: `حزمة: ${name}` } : { procedure, cost };
+  });
+}
+
 export const PAY_LABEL: Record<PayStatus, string> = { paid: "مدفوع", partial: "جزئي", unpaid: "غير مدفوع" };
 export const PAY_COLOR: Record<PayStatus, { fg: string; bg: string }> = {
   paid: { fg: "#166534", bg: "#DCFCE7" },

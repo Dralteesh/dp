@@ -157,7 +157,6 @@ export default function AppointmentFormScreen() {
     const unit = priceForProcedure(proc, priceList, usdRate);
     const hasPlans = st.plans.some((p) => p.patientId === patientId);
     let target: string | undefined = planSel !== "new" ? planSel : undefined;
-    if (planSel === "new" && hasPlans) target = st.addPlan(patientId!, "خطة علاج", []);
     if (!done && changed && isPlanProcedure(proc) && !wizardNeeded) {
       const fresh = openItems(st.plans, patientId!);
       const toCreate: ReturnType<typeof itemsForTeeth> = [];
@@ -169,7 +168,11 @@ export default function AppointmentFormScreen() {
       if (!teeth.length && ids.size === 0 && !existing && !st.plans.some((p) => p.patientId === patientId) && !/كشف|استشار|مراجعة|متابعة|فحص/.test(proc)) {
         toCreate.push(...itemsForTeeth(proc, [], priceList, usdRate));
       }
-      if (toCreate.length) for (const id of st.addPlanItems(patientId!, toCreate, target)) ids.add(id);
+      if (toCreate.length) {
+        // «خطة جديدة» تُنشأ فقط عند وجود بنود تُضاف إليها (لا خطط فارغة)
+        if (planSel === "new" && hasPlans) target = st.addPlan(patientId!, "خطة علاج", []);
+        for (const id of st.addPlanItems(patientId!, toCreate, target)) ids.add(id);
+      }
     }
 
     const payload = {

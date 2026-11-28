@@ -22,7 +22,7 @@ import { addDays, toISO } from "@/lib/dates";
 import { parseAmount } from "@/lib/format";
 import { fmtMoney } from "@/lib/format";
 import { fmtMoneyP, useHideMoney } from "@/lib/privacy";
-import { distributeDiscount, itemNet, patientPlanFinance, PAY_COLOR, PAY_LABEL } from "@/lib/planFinance";
+import { distributeDiscount, itemNet, packageItems, patientPlanFinance, PAY_COLOR, PAY_LABEL } from "@/lib/planFinance";
 import { whatsappLink } from "@/lib/phone";
 import { EditMoneySheet, type MoneyTarget } from "@/components/clinic/EditMoneySheet";
 import { sharePdf } from "@/lib/pdf";
@@ -133,25 +133,10 @@ export default function PlanScreen() {
     if (err) Alert.alert("PDF", err);
   };
 
-  /** يضيف حزمة للخطة كبنود: سعر كل إجراء من القائمة، والفرق عن سعر الحزمة يُوزَّع خصمًا بالتناسب */
+  /** يضيف حزمة للخطة كبنود (انظر packageItems: صافي مجموعها = سعر الحزمة) */
   const addPackageToPlan = (pk: TreatmentPackage) => {
     if (!pkgFor) return;
-    const n = pk.procedures.length;
-    const list = pk.procedures.map((name) => priceForProcedure(name, priceList, usdRate));
-    const L = list.reduce((a, x) => a + x, 0);
-    const save = L > pk.price ? L - pk.price : 0;
-    let used = 0;
-    const items = pk.procedures.map((name, i) => {
-      const base = L > 0 ? list[i] : pk.price / n;
-      const scaled = L > 0 && L <= pk.price ? (base * pk.price) / L : base;
-      const d = save > 0 ? (i === n - 1 ? Math.round(save - used) : Math.round((save * base) / L)) : 0;
-      used += d;
-      return {
-        procedure: name,
-        cost: Math.round(scaled),
-        ...(d > 0 ? { discount: Math.min(Math.round(scaled), d), discountNote: `حزمة: ${pk.name}` } : { discountNote: undefined }),
-      };
-    });
+    const items = packageItems(pk.procedures, pk.procedures.map((name) => priceForProcedure(name, priceList, usdRate)), pk.price, pk.name);
     addPlanItems(patient.id, items, pkgFor);
     setPkgFor(null);
   };

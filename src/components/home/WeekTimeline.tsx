@@ -97,15 +97,19 @@ export function WeekTimeline({ selected, onSelect, onOpenCalendar, onOpenItem, i
     return { lo: Math.min(...sel.map((p) => p.s)), hi: Math.max(...sel.map((p) => p.e)) };
   }, [perDayAll, selected]);
   const perDay = useMemo(
-    () => (shiftRange ? perDayAll.map((d) => ({ ...d, placed: d.placed.filter((p) => p.e > shiftRange.lo && p.s < shiftRange.hi) })) : perDayAll),
+    // مواعيد العيادة لا تُقصّ أبدًا بنطاق المناوبة (قد تقع خارج ساعاتها)
+    () => (shiftRange ? perDayAll.map((d) => ({ ...d, placed: d.placed.filter((p) => p.it.source === "appointment" || (p.e > shiftRange.lo && p.s < shiftRange.hi)) })) : perDayAll),
     [perDayAll, shiftRange],
   );
 
   // مقاطع الساعات: مغطّاة بالأحداث، أو فارغة (تُطوى في شريط صغير قابل للفتح)
   const segs = useMemo(() => {
     const iv: Array<[number, number]> = [];
-    if (shiftRange) iv.push([shiftRange.lo, shiftRange.hi]);
-    else for (const day of perDay) for (const p of day.placed) iv.push([p.s, p.e]);
+    if (shiftRange) {
+      iv.push([shiftRange.lo, shiftRange.hi]);
+      // يتسع محور الوقت لمواعيد العيادة الواقعة خارج المناوبة
+      for (const day of perDay) for (const p of day.placed) if (p.it.source === "appointment") iv.push([p.s, p.e]);
+    } else for (const day of perDay) for (const p of day.placed) iv.push([p.s, p.e]);
     if (!iv.length) iv.push([8 * 60, 17 * 60]);
     const padded = iv
       .map(([a, b]) => [Math.max(0, Math.floor((a - 30) / 60) * 60), Math.min(1440, Math.ceil((b + 30) / 60) * 60)] as [number, number])
@@ -227,7 +231,7 @@ export function WeekTimeline({ selected, onSelect, onOpenCalendar, onOpenItem, i
       {shiftRange ? (
         <View className="self-center flex-row items-center gap-1.5 rounded-full px-3 py-1 mb-2" style={{ backgroundColor: "#EEF2FF" }}>
           <Ionicons name="medkit-outline" size={13} color={BLUE} />
-          <Text w="semi" className="text-[11px]" style={{ color: BLUE }}>يوم مناوبة: يُعرض نطاق المناوبة فقط</Text>
+          <Text w="semi" className="text-[11px]" style={{ color: BLUE }}>يوم مناوبة: يُعرض نطاق المناوبة ومواعيد العيادة</Text>
         </View>
       ) : null}
 

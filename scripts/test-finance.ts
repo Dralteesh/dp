@@ -2,7 +2,7 @@
  * اختبارات مالية الخطط (لا تحتاج مكتبات): node --experimental-strip-types scripts/test-finance.ts
  * تُشغَّل في GitHub Actions قبل البناء. أي فشل يوقف البناء.
  */
-import { distributeDiscount, itemNet, patientPlanFinance } from "../src/lib/planFinance";
+import { distributeDiscount, itemNet, packageItems, patientPlanFinance } from "../src/lib/planFinance";
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -80,6 +80,21 @@ eq("الخصم لا يتجاوز التكلفة", itemNet({ cost: 100, discount:
   const amt = distributeDiscount([item("a", 100), item("b", 100), item("c", 100)], "amount", 100);
   eq("مبلغ يُوزَّع بالتناسب ومجموعه مطابق", [...amt.values()].reduce((s, v) => s + v.discount, 0), 100);
   eq("خصم صفر لا يفعل شيئًا", distributeDiscount(items, "amount", 0).size, 0);
+}
+
+// حزمة: صافي المجموع = سعر الحزمة في كل الحالات
+{
+  const net = (xs: { cost: number; discount?: number }[]) => xs.reduce((a, x) => a + x.cost - (x.discount ?? 0), 0);
+  const a = packageItems(["تبييض", "تنظيف"], [300, 100], 320, "صيف");
+  eq("حزمة بخصم: صافي = السعر", net(a), 320);
+  eq("حزمة بخصم: خصم موزَّع", a.reduce((s, x) => s + (x.discount ?? 0), 0), 80);
+  const b = packageItems(["أ", "ب", "ج"], [100, 100, 100], 300, "x");
+  eq("بلا خصم: صافي = السعر", net(b), 300);
+  const c = packageItems(["أ", "ب"], [100, 100], 500, "x");
+  eq("سعر أعلى من القائمة: صافي = السعر", net(c), 500);
+  const d = packageItems(["أ", "ب", "ج"], [0, 0, 0], 100, "x");
+  eq("بلا أسعار: صافي = السعر", net(d), 100);
+  eq("خصم لا يتجاوز التكلفة", packageItems(["أ"], [50], 1, "x").every((x) => (x.discount ?? 0) <= x.cost), true);
 }
 
 if (failed) throw new Error(`${failed} اختبار فشل`);
