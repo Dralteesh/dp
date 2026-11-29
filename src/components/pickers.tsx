@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useEffect, useRef, useState } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MonthGrid } from "@/components/MonthGrid";
 import { Button } from "@/components/ui/Button";
@@ -116,7 +117,7 @@ function Wheel({
   onPick: (n: number) => void;
   format: (n: number) => string;
 }) {
-  const ref = useRef<FlatList<number>>(null);
+  const ref = useRef<FlatList keyboardShouldPersistTaps="handled"<number>>(null);
 
   useEffect(() => {
     const idx = Math.max(0, data.indexOf(value));
@@ -126,7 +127,7 @@ function Wheel({
   }, []);
 
   return (
-    <FlatList
+    <FlatList keyboardShouldPersistTaps="handled"
       ref={ref}
       data={data}
       style={{ height: ITEM_H * 5, width: 90 }}

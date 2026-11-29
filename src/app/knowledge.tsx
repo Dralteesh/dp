@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { Ionicons } from "@expo/vector-icons";
@@ -195,7 +196,7 @@ export default function KnowledgeScreen() {
         </>
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
             <Chip label={`المواد ${items.length}`} selected={view === "items"} color={BLUE} onPress={() => setView("items")} />
             <Chip label={`الإشارات ${marks.length}`} selected={view === "marks"} color={BLUE} onPress={() => setView("marks")} />
             <Chip label={`الملاحظات ${notes.length}`} selected={view === "notes"} color={BLUE} onPress={() => setView("notes")} />
@@ -204,7 +205,7 @@ export default function KnowledgeScreen() {
           {view === "items" && (
             <>
               {(topics.length > 0 || items.some((i) => i.fav)) && (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
+                <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
                   <Chip label="الكل" selected={topic === "all"} onPress={() => setTopic("all")} />
                   {items.some((i) => i.fav) && <Chip label="المفضلة" icon="star" selected={topic === "__fav"} onPress={() => setTopic("__fav")} />}
                   {topics.map((t) => (

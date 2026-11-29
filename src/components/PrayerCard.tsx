@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useNow } from "@/hooks/useNow";
 import { View } from "react-native";
 import { PrayerScene, SkyGradient } from "@/components/prayer/PrayerScene";
 import { PressableScale } from "@/components/ui/PressableScale";
@@ -11,7 +12,8 @@ import type { PrayerKey } from "@/types";
 
 type Props = {
   next: { key: PrayerKey; time: Date; previous: Date };
-  now: Date;
+  /** اختياري: البطاقة تملك ساعتها الخاصة (كل ثانية) */
+  now?: Date;
   onPress: () => void;
   onLongPress?: () => void;
   /** نصف العرض بجانب بطاقة الطقس */
@@ -19,7 +21,8 @@ type Props = {
 };
 
 /** بطاقة الصلاة القادمة في شاشة اليوم: نفس سماء شاشة الصلاة بمقياس مصغّر */
-export function PrayerCard({ next, now, onPress, onLongPress, compact }: Props) {
+export function PrayerCard({ next, onPress, onLongPress, compact }: Props) {
+  const now = useNow(1000);
   const prayerMethod = useSettings((s) => s.prayerMethod);
   const madhab = useSettings((s) => s.madhab);
   useSettings((s) => s.location); // إعادة الرسم عند تغيّر الموقع
@@ -34,7 +37,7 @@ export function PrayerCard({ next, now, onPress, onLongPress, compact }: Props) 
   );
   const t = PRAYER_THEMES[sky];
 
-  const remaining = next.time.getTime() - now.getTime();
+  const remaining = Math.max(0, next.time.getTime() - now.getTime());
   const span = next.time.getTime() - next.previous.getTime();
   const progress = Math.min(1, Math.max(0, 1 - remaining / span));
 

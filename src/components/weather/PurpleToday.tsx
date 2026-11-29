@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { ScrollView, View, useWindowDimensions } from "react-native";
 import { Illustration } from "@/components/weather/Illustration";
 import { WeatherGlyph } from "@/components/weather/WeatherGlyph";
 import { Glass } from "@/components/ui/Glass";
@@ -65,7 +66,7 @@ export function PurpleToday({ w, cityName, units, T, hours, sel, setSel, code, t
             </Pressable>
           ))}
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
           {tab === "week"
             ? w.days.slice(0, 10).map((d, i) => (
                 <Pressable key={d.date} onPress={onWeek} style={{ width: 60, paddingVertical: 12, borderRadius: 30, alignItems: "center", gap: 4, backgroundColor: "#E4E2FA" }}>

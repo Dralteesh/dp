@@ -1,12 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useRef, useState } from "react";
-import {
-  FlatList,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  Pressable,
-  StyleSheet,
-  View,
-} from "react-native";
+import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { pad } from "@/lib/dates";
 
@@ -101,7 +95,7 @@ function Wheel({
   const base = count * (REPEATS / 2); // من مضاعفات count
   const half = Math.floor(VISIBLE / 2);
   const data = useMemo(() => Array.from({ length: total }, (_, i) => i), [total]);
-  const listRef = useRef<FlatList<number>>(null);
+  const listRef = useRef<FlatList keyboardShouldPersistTaps="handled"<number>>(null);
   const [center, setCenter] = useState(base + initialValue);
   const mod = (n: number) => ((n % count) + count) % count;
 
@@ -124,7 +118,7 @@ function Wheel({
 
   return (
     <View style={{ flex: 1, height: ITEM_H * VISIBLE }}>
-      <FlatList
+      <FlatList keyboardShouldPersistTaps="handled"
         ref={listRef}
         data={data}
         keyExtractor={(i) => String(i)}

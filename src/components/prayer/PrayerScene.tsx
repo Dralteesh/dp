@@ -13,6 +13,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import { PRAYER_THEMES } from "@/constants/prayerThemes";
+import { FitSvg } from "@/components/ui/FitSvg";
 import type { PrayerKey } from "@/types";
 
 const cleanId = (s: string) => s.replace(/[^a-zA-Z0-9]/g, "");
@@ -21,16 +22,20 @@ const cleanId = (s: string) => s.replace(/[^a-zA-Z0-9]/g, "");
 export function SkyGradient({ colors }: { colors: [string, string, string] }) {
   const id = cleanId(useId());
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={colors[0]} />
-          <Stop offset="0.55" stopColor={colors[1]} />
-          <Stop offset="1" stopColor={colors[2]} />
-        </LinearGradient>
-      </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${id})`} />
-    </Svg>
+    <FitSvg>
+      {(w, h) => (
+        <Svg key={`${w}x${h}`} width={w} height={h}>
+          <Defs>
+            <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={colors[0]} />
+              <Stop offset="0.55" stopColor={colors[1]} />
+              <Stop offset="1" stopColor={colors[2]} />
+            </LinearGradient>
+          </Defs>
+          <Rect width={w} height={h} fill={`url(#${id})`} />
+        </Svg>
+      )}
+    </FitSvg>
   );
 }
 
@@ -118,7 +123,9 @@ export function PrayerScene({ sky, progress = 0, variant = "screen" }: Props) {
   }
 
   return (
-    <Svg width="100%" height="100%" viewBox="0 0 360 300" preserveAspectRatio="xMidYMax meet">
+    <FitSvg style={{ width: "100%", height: "100%" }}>
+      {(w, h) => (
+    <Svg key={`${w}x${h}`} width={w} height={h} viewBox="0 0 360 300" preserveAspectRatio="xMidYMax meet">
       <Defs>
         <RadialGradient id={`${id}g`} gradientUnits="userSpaceOnUse" cx={cx} cy={cy} r={small ? 90 : 150}>
           <Stop offset="0" stopColor={warm ? "#fff3b0" : "#cfd6ff"} stopOpacity={0.75} />
@@ -214,6 +221,8 @@ export function PrayerScene({ sky, progress = 0, variant = "screen" }: Props) {
         ))}
       </G>
     </Svg>
+      )}
+    </FitSvg>
   );
 }
 
@@ -226,9 +235,13 @@ export function PrayerScene({ sky, progress = 0, variant = "screen" }: Props) {
 /** صندوق SVG مطابق لمقاس PrayerScene يملأ الحاوية، لتتراكب الطبقات بالتطابق التام */
 function LayerBox({ children }: { children: ReactNode }) {
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 360 300" preserveAspectRatio="xMidYMax meet">
+    <FitSvg>
+      {(w, h) => (
+    <Svg key={`${w}x${h}`} width={w} height={h} viewBox="0 0 360 300" preserveAspectRatio="xMidYMax meet">
       {children}
     </Svg>
+      )}
+    </FitSvg>
   );
 }
 

@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, View, useWindowDimensions } from "react-native";
 import { Text } from "@/components/ui/Text";
 
 type Props = {

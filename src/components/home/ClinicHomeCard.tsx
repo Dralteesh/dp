@@ -1,6 +1,8 @@
+import { useCompact } from "@/components/home/BlockBox";
+import { Pressable } from "@/components/ui/Press";
 import { useShortcutMenu } from "@/store/useShortcutMenu";
 import { useMemo, useState } from "react";
-import { Image, Pressable, ScrollView, View } from "react-native";
+import { Image, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { PrivacyToggle } from "@/components/clinic/PrivacyToggle";
@@ -22,6 +24,7 @@ const COL = TYPE_META.private;
 export function ClinicHomeCard() {
   useHideMoney();
   const router = useRouter();
+  const compact = useCompact();
   const currency = useSettings((s) => s.currency);
   const clinicName = useSettings((s) => s.clinicName);
   const patients = useClinic((s) => s.patients);
@@ -74,9 +77,9 @@ export function ClinicHomeCard() {
       </Pressable>
 
       <GoalBar />
-      <View className="flex-row gap-2.5">
+      <View className="flex-row flex-wrap gap-2.5">
         {stats.map((c) => (
-          <Pressable key={c.label} onPress={() => open(c.tab)} className="flex-1 rounded-2xl p-3" style={{ backgroundColor: c.soft }}>
+          <Pressable key={c.label} onPress={() => open(c.tab)} className="rounded-2xl p-3" style={{ backgroundColor: c.soft, flexGrow: 1, flexBasis: compact ? "45%" : 0, minWidth: compact ? 0 : 70 }}>
             <Text className="text-xs" style={{ color: c.hex }} numberOfLines={1}>
               {c.label}
             </Text>
@@ -101,7 +104,7 @@ export function ClinicHomeCard() {
         </Pressable>
       ) : null}
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-4" contentContainerStyle={{ gap: 10, paddingEnd: 4 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} className="mt-4" contentContainerStyle={{ gap: 10, paddingEnd: 4 }}>
         {tools.map((t) => (
           <Pressable
             key={t.id}

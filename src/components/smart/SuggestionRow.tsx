@@ -1,4 +1,5 @@
-import { Pressable, View } from "react-native";
+import { Pressable } from "@/components/ui/Press";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/ui/Text";

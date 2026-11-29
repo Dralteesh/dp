@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Linking, Pressable, ScrollView, View } from "react-native";
+import { Alert, Linking, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
@@ -395,7 +396,7 @@ export default function PlacesScreen() {
               onPress={() => setPickLink((v) => !v)}
             />
             {pickLink && (
-              <ScrollView style={{ maxHeight: 180, marginTop: 8 }} nestedScrollEnabled>
+              <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 180, marginTop: 8 }} nestedScrollEnabled>
                 {fLink ? (
                   <Pressable onPress={() => { setFLink(undefined); setPickLink(false); }} className="py-2">
                     <Text className="text-red-600">إزالة الربط</Text>

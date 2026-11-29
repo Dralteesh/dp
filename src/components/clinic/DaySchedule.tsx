@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Animated, PanResponder, Pressable, ScrollView, View } from "react-native";
+import { Alert, Animated, PanResponder, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Sheet } from "@/components/ui/Sheet";
 import { Text } from "@/components/ui/Text";
@@ -48,7 +49,7 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
   const update = useClinic((s) => s.updateAppointment);
   const [w, setW] = useState(0);
   const [editOpen, setEditOpen] = useState(false);
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollView keyboardShouldPersistTaps="handled">(null);
   const current = useRef(idxOf(date, today));
 
   const days = useMemo(() => Array.from({ length: SPAN * 2 + 1 }, (_, i) => addDays(today, SPAN - i)), [today]);
@@ -132,7 +133,7 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
         </Pressable>
       </View>
       <View style={{ direction: "ltr" }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-        <ScrollView
+        <ScrollView keyboardShouldPersistTaps="handled"
           ref={scroller}
           horizontal
           showsHorizontalScrollIndicator={false}

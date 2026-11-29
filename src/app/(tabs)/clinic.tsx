@@ -1,3 +1,4 @@
+import { Pressable } from "@/components/ui/Press";
 import { TagPills } from "@/components/clinic/TagPills";
 import { Logo } from "@/components/Logo";
 import { FreeSlotBanner } from "@/components/clinic/FreeSlotBanner";
@@ -5,7 +6,7 @@ import { MedicalAlertBar } from "@/components/clinic/MedicalAlertBar";
 import { useTheme } from "@/hooks/useTheme";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useEffect, useMemo, useState } from "react";
-import { Linking, Pressable, TextInput, View } from "react-native";
+import { Linking, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Button } from "@/components/ui/Button";

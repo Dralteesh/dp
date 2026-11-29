@@ -20,6 +20,24 @@ export type Span = "third" | "half" | "twothird" | "full";
 
 export const SPAN_ORDER: Span[] = ["third", "half", "twothird", "full"];
 export const SPAN_PCT: Record<Span, `${number}%`> = { third: "31.5%", half: "48.5%", twothird: "65%", full: "100%" };
+/** أضيق عرض يتحمّله محتوى كل كتلة (أضيق منه يتشوّه النص): يُطبَّق عند العرض وعند تبديل العرض في المحرّر */
+export const MIN_SPAN: Record<BlockId, Span> = {
+  prayer: "half",
+  weather: "third",
+  week: "full",
+  day: "full",
+  smart: "half",
+  clinic: "twothird",
+  alarms: "half",
+  docs: "half",
+  knowledge: "third",
+  places: "third",
+  countdown: "half",
+  recent: "half",
+};
+export const effectiveSpan = (id: BlockId, span: Span): Span =>
+  SPAN_ORDER.indexOf(span) < SPAN_ORDER.indexOf(MIN_SPAN[id]) ? MIN_SPAN[id] : span;
+
 export const SPAN_LABEL: Record<Span, string> = { third: "ثلث", half: "نصف", twothird: "ثلثان", full: "كامل" };
 
 /** ارتفاعات ثابتة اختيارية (0 = تلقائي حسب المحتوى) */
@@ -95,7 +113,15 @@ export const useHomeLayout = create<State>()(
           next.splice(toIndex, 0, m);
           return { items: next };
         }),
-      cycleSpan: (id) => set((s) => ({ items: patch(s.items, id, (i) => ({ ...i, span: SPAN_ORDER[(SPAN_ORDER.indexOf(i.span) + 1) % SPAN_ORDER.length] })) })),
+      cycleSpan: (id) =>
+        set((s) => ({
+          items: patch(s.items, id, (i) => {
+            // يدور على الأعراض المسموحة فقط (من الحد الأدنى للكتلة إلى «كامل»)
+            const allowed = SPAN_ORDER.slice(SPAN_ORDER.indexOf(MIN_SPAN[id]));
+            const cur = allowed.indexOf(effectiveSpan(id, i.span));
+            return { ...i, span: allowed[(cur + 1) % allowed.length] };
+          }),
+        })),
       cycleHeight: (id) => set((s) => ({ items: patch(s.items, id, (i) => ({ ...i, height: HEIGHTS[(HEIGHTS.indexOf(i.height) + 1) % HEIGHTS.length] })) })),
       toggleHidden: (id) => set((s) => ({ items: patch(s.items, id, (i) => ({ ...i, hidden: !i.hidden })) })),
       reset: () => set({ items: defaults() }),

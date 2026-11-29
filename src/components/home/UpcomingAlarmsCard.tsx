@@ -1,6 +1,8 @@
+import { useCompact } from "@/components/home/BlockBox";
+import { Pressable } from "@/components/ui/Press";
 import { useShortcutMenu } from "@/store/useShortcutMenu";
 import { useMemo } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { PressableScale } from "@/components/ui/PressableScale";
@@ -16,6 +18,7 @@ const INK = "#0F1B3D";
 /** المنبّهات القادمة (بدل مهام اليوم): الضغط على البطاقة يفتح المنبّه، والزر الأحمر يضيف منبّهًا سريعًا */
 export function UpcomingAlarmsCard({ now }: { now: Date }) {
   const router = useRouter();
+  const compact = useCompact();
   const alarms = useAlarms((s) => s.alarms);
   const minuteKey = Math.floor(now.getTime() / 60000);
 
@@ -43,9 +46,9 @@ export function UpcomingAlarmsCard({ now }: { now: Date }) {
       className="bg-surface rounded-[28px] border border-line p-4"
     >
       <View className="flex-row items-center gap-3 mb-2">
-        <Ionicons name="alarm" size={26} color={INK} />
+        {compact ? null : <Ionicons name="alarm" size={26} color={INK} />}
         <View className="flex-1">
-          <Text w="bold" className="text-lg">
+          <Text w="bold" className={compact ? "text-base" : "text-lg"} numberOfLines={1}>
             المنبّهات القادمة
           </Text>
           <Text className="text-xs text-muted">{alarms.filter((a) => a.enabled).length} فعّال من {alarms.length}</Text>
@@ -65,7 +68,7 @@ export function UpcomingAlarmsCard({ now }: { now: Date }) {
       ) : (
         upcoming.map(({ a, at }) => (
           <View key={a.id} className="flex-row items-center gap-3 py-2 border-t border-line">
-            <Text w="bold" style={{ fontSize: 24, lineHeight: 32, color: INK, fontVariant: ["tabular-nums"], minWidth: 92 }}>
+            <Text w="bold" style={{ fontSize: compact ? 18 : 24, lineHeight: compact ? 24 : 32, color: INK, fontVariant: ["tabular-nums"], minWidth: compact ? 64 : 92 }}>
               {fmtTime(a.time)}
             </Text>
             <View className="flex-1">

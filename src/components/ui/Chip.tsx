@@ -1,4 +1,5 @@
-import { Pressable, View } from "react-native";
+import { Pressable } from "@/components/ui/Press";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META, type IconName } from "@/constants/shiftTypes";
@@ -24,6 +25,7 @@ export function Chip({ label, selected, onPress, icon, color = "#0F1B3D", textCo
       style={{
         backgroundColor: selected ? color : "#FFFFFF",
         borderColor: selected ? color : "#E3E6EB",
+        minHeight: 40,
       }}
     >
       {icon ? <Ionicons name={icon} size={14} color={selected ? textColor : "#475569"} /> : null}
@@ -102,8 +104,8 @@ export function Segmented<T extends string>({
           <Pressable
             key={o.value}
             onPress={() => onChange(o.value)}
-            className="flex-1 items-center rounded-full py-2.5 border"
-            style={{ backgroundColor: active ? "#0F1B3D" : "#FFFFFF", borderColor: active ? "#0F1B3D" : "#E3E6EB" }}
+            className="flex-1 items-center justify-center rounded-full py-2.5 border"
+            style={{ backgroundColor: active ? "#0F1B3D" : "#FFFFFF", borderColor: active ? "#0F1B3D" : "#E3E6EB", minHeight: 44 }}
           >
             <Text w={active ? "bold" : "semi"} style={{ color: active ? "#FFFFFF" : "#475569" }}>
               {o.label}

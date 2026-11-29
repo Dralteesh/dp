@@ -1,7 +1,8 @@
+import { Pressable } from "@/components/ui/Press";
 import { useTheme } from "@/hooks/useTheme";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useMemo, useState } from "react";
-import { Alert, Linking, Pressable, Share, View } from "react-native";
+import { Alert, Linking, Share, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { DictateField } from "@/components/DictateField";

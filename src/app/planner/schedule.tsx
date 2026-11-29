@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, View } from "react-native";
+import { Alert, ScrollView, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useRouter } from "expo-router";
@@ -230,7 +231,7 @@ export default function PlannerSchedule() {
         )}
       </View>
 
-      <ScrollView scrollEnabled={scrollOn} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" scrollEnabled={scrollOn} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={{ height: slots * SLOT_H }}>
           {Array.from({ length: slots }, (_, i) => {
             const t = rangeStart + i * STEP;
@@ -281,7 +282,7 @@ export default function PlannerSchedule() {
       </ScrollView>
       </View>
       {isWide ? (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+        <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
           {selPatient ? (
             <PatientPanel id={selPatient} />
           ) : (

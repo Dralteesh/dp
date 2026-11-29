@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, View } from "react-native";
+import { Alert, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -86,7 +87,7 @@ export default function SleepScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: insets.bottom + 40 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: insets.bottom + 40 }}>
         {/* درجة آخر ليلة */}
         <View style={{ backgroundColor: CARD, borderRadius: 26, padding: 18, alignItems: "center", gap: 4 }}>
           {last && lastScore != null ? (

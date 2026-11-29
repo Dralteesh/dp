@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Alert, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Logo } from "@/components/Logo";
 import { ProcedureGlyph } from "@/components/clinic/ProcedureIcon";

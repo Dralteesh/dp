@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, Pressable, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { ActivityIndicator, BackHandler, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -180,7 +181,7 @@ export default function WeatherScreen() {
   const [daysCount, setDaysCount] = useState(7);
   const [H, setH] = useState(0);
   const [page, setPage] = useState(0);
-  const pager = useRef<ScrollView>(null);
+  const pager = useRef<ScrollView keyboardShouldPersistTaps="handled">(null);
   useEffect(() => {
     setSel(0);
     setTab("today");
@@ -325,7 +326,7 @@ export default function WeatherScreen() {
       ) : (
         <View style={{ flex: 1 }} onLayout={(e) => setH(Math.round(e.nativeEvent.layout.height))}>
           {H > 0 ? (
-            <ScrollView ref={pager} pagingEnabled showsVerticalScrollIndicator={false} onMomentumScrollEnd={onEnd} bounces={false} decelerationRate="fast">
+            <ScrollView keyboardShouldPersistTaps="handled" ref={pager} pagingEnabled showsVerticalScrollIndicator={false} onMomentumScrollEnd={onEnd} bounces={false} decelerationRate="fast">
               {/* ───────── الصفحة 1: الآن + الساعات ───────── */}
               <View style={{ height: H, paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 16 + side, gap: 12, flexDirection: land ? "row" : "column" }}>
                 {land ? (
@@ -397,7 +398,7 @@ export default function WeatherScreen() {
                       <Ionicons name="chevron-down" size={14} color={W} style={{ opacity: 0.75 }} />
                     </Pressable>
                   </View>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                  <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                     {hourList.length === 0 ? (
                       <Text style={{ color: W, opacity: 0.6, paddingVertical: 20 }}>لا بيانات لهذا اليوم</Text>
                     ) : (
@@ -489,7 +490,7 @@ export default function WeatherScreen() {
                       <Ionicons name="chevron-down" size={14} color={W} style={{ opacity: 0.75 }} />
                     </Pressable>
                   </View>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                  <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                     {hourList.length === 0 ? (
                       <Text style={{ color: W, opacity: 0.6, paddingVertical: 20 }}>لا بيانات لهذا اليوم</Text>
                     ) : (
@@ -580,7 +581,7 @@ export default function WeatherScreen() {
                 </View>
 
                 <Glass style={{ flex: 1 }} radius={28}>
-                  <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14, paddingVertical: 4 }}>
+                  <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14, paddingVertical: 4 }}>
                     {shownDays.map((d, i) => {
                       const span = Math.max(weekHi - weekLo, 1);
                       const left = ((d.min - weekLo) / span) * 100;
@@ -608,7 +609,7 @@ export default function WeatherScreen() {
 
               {/* ───────── الصفحة 4: العدّاد والتفاصيل ───────── */}
               <View style={{ height: H, paddingTop: topPad, paddingBottom: botPad }}>
-                <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 14 }}>
+                <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 14 }}>
                   <Glass colors={["#6D5BF0", "#3A2E9E"]} style={{ paddingVertical: 18, paddingHorizontal: 12, alignItems: "center", gap: 12 }} radius={34}>
                     <Text w="bold" style={{ fontSize: 18, color: W }}>
                       الحرارة · {city.name}

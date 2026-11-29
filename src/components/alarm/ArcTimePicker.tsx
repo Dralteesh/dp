@@ -22,7 +22,7 @@ type WheelProps = {
 /** دولاب أرقام يتبع قوسًا دائريًا: الأرقام البعيدة تنحني نحو الخارج وتخفت */
 function ArcWheel({ values, index, onIndex, side, centerX, fontSize }: WheelProps) {
   const n = values.length;
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<ScrollView keyboardShouldPersistTaps="handled">(null);
   const mid = Math.floor(CYCLES / 2);
   const [offset, setOffset] = useState((mid * n + index) * ROW);
   const last = useRef(index);
@@ -89,7 +89,7 @@ function ArcWheel({ values, index, onIndex, side, centerX, fontSize }: WheelProp
 
   return (
     <View style={{ position: "absolute", left: 0, right: 0, top: 0, height: HEIGHT }} pointerEvents="box-none">
-      <ScrollView
+      <ScrollView keyboardShouldPersistTaps="handled"
         ref={ref}
         // الدولاب كله يلتقط اللمس لكن يُرسَم بالطبقة العلوية أدناه
         style={{ position: "absolute", top: 0, height: HEIGHT, width: 150, left: centerX - 75 }}

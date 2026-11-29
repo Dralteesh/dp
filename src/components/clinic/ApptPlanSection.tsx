@@ -1,4 +1,5 @@
-import { Pressable, View } from "react-native";
+import { Pressable } from "@/components/ui/Press";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";

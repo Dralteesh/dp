@@ -1,7 +1,8 @@
+import { Pressable } from "@/components/ui/Press";
 import { useQuickAdd } from "@/store/useQuickAdd";
 import { useShortcutMenu } from "@/store/useShortcutMenu";
 import { useMemo, useState } from "react";
-import { Pressable, View, useWindowDimensions } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ProcedureBadge } from "@/components/clinic/ProcedureIcon";
 import { Text } from "@/components/ui/Text";

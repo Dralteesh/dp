@@ -1,6 +1,7 @@
+import { Pressable } from "@/components/ui/Press";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
-import { Image, Pressable, Vibration, View } from "react-native";
+import { Image, Vibration, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -20,7 +21,8 @@ import { Screen } from "@/components/ui/Screen";
 import { ShortcutMenuHost } from "@/components/ui/ShortcutMenu";
 import { Text } from "@/components/ui/Text";
 import { NAV_ICONS, TREATMENT_ICONS } from "@/constants/icons";
-import { SPAN_PCT, useHomeLayout, type BlockId } from "@/store/useHomeLayout";
+import { BlockBox, useCompact } from "@/components/home/BlockBox";
+import { SPAN_PCT, effectiveSpan, useHomeLayout, type BlockId } from "@/store/useHomeLayout";
 import { useDocs } from "@/store/useDocs";
 import { useKnowledge } from "@/store/useKnowledge";
 import { usePlaces } from "@/store/usePlaces";
@@ -42,10 +44,38 @@ const BLUE = "#0E6FA5";
 const TIP_KEY = "dp.longpress.tip.v1";
 const PRAYER_NAMES: Record<FardKey, string> = { fajr: "الفجر", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
 
+/** بطاقة المستندات: أفقية في العرض الواسع، وعمودية مدمجة في العرض الضيق (حتى لا ينكسر النص حرفًا حرفًا) */
+function DocsTile({ count, onPress, onLongPress }: { count: number; onPress: () => void; onLongPress: () => void }) {
+  const compact = useCompact();
+  const sub = count > 0 ? `${count} ملف • PDF وWord وExcel وصور` : "PDF وWord وExcel وصور";
+  return (
+    <Pressable
+      onPress={onPress}
+      onLongPress={onLongPress}
+      accessibilityLabel="المستندات"
+      className={compact ? "bg-surface border border-line rounded-[24px] p-3" : "flex-row items-center gap-3 bg-surface border border-line rounded-[24px] p-3"}
+    >
+      <View className={compact ? "w-11 h-11 rounded-2xl items-center justify-center mb-2" : "w-14 h-14 rounded-2xl items-center justify-center"} style={{ backgroundColor: "#D6EBF7" }}>
+        <Image source={NAV_ICONS.docs.on} style={{ width: compact ? 34 : 44, height: compact ? 34 : 44 }} resizeMode="contain" />
+      </View>
+      <View className={compact ? "" : "flex-1"}>
+        <Text w="bold" className="text-base" numberOfLines={1}>
+          المستندات
+        </Text>
+        <Text className="text-xs text-muted" numberOfLines={compact ? 2 : 1}>
+          {sub}
+        </Text>
+      </View>
+      {compact ? null : <Ionicons name="chevron-back" size={20} color="#94A3B8" />}
+    </Pressable>
+  );
+}
+
 export default function HomeScreen() {
   useTheme();
   const router = useRouter();
-  const now = useNow(1000);
+  // كل 30 ثانية تكفي للجدول والأجندة (عدّاد الصلاة له ساعته الخاصة): إعادة رسم الرئيسية كل ثانية كانت تُثقل واجهة JS وتُضيّع الضغطات
+  const now = useNow(30_000);
   const today = toISO(now);
   const minuteKey = Math.floor(now.getTime() / 60000);
   const [selected, setSelected] = useState(today);
@@ -221,25 +251,7 @@ export default function HomeScreen() {
     smart: <SmartCard now={now} />,
     clinic: <ClinicHomeCard />,
     alarms: showTasks ? <UpcomingAlarmsCard now={now} /> : null,
-    docs: (
-        <Pressable
-          onPress={() => router.push("/documents")}
-          onLongPress={docsMenu}
-          accessibilityLabel="المستندات"
-          className="flex-row items-center gap-3 bg-surface border border-line rounded-[24px] p-3"
-        >
-          <View className="w-14 h-14 rounded-2xl items-center justify-center" style={{ backgroundColor: "#D6EBF7" }}>
-            <Image source={NAV_ICONS.docs.on} style={{ width: 44, height: 44 }} resizeMode="contain" />
-          </View>
-          <View className="flex-1">
-            <Text w="bold" className="text-base">
-              المستندات
-            </Text>
-            <Text className="text-xs text-muted">{docsCount > 0 ? `${docsCount} ملف • PDF وWord وExcel وصور` : "PDF وWord وExcel وصور"}</Text>
-          </View>
-          <Ionicons name="chevron-back" size={20} color="#94A3B8" />
-        </Pressable>
-    ),
+    docs: <DocsTile count={docsCount} onPress={() => router.push("/documents")} onLongPress={docsMenu} />,
     knowledge: (
         <Pressable onPress={() => router.push("/knowledge")} accessibilityLabel="المعرفة" className="bg-surface border border-line rounded-[24px] p-3">
           <View className="w-11 h-11 rounded-2xl items-center justify-center mb-2" style={{ backgroundColor: "#DBEAFE" }}>
@@ -314,12 +326,12 @@ export default function HomeScreen() {
               const node = blocks[it.id];
               if (it.hidden || !node) return null;
               return (
-                <View
+                <BlockBox
                   key={it.id}
-                  style={{ width: SPAN_PCT[it.span], marginBottom: 12, ...(it.height > 0 ? { height: it.height, overflow: "hidden" as const } : null) }}
+                  style={{ width: SPAN_PCT[effectiveSpan(it.id, it.span)], marginBottom: 12, ...(it.height > 0 ? { height: it.height, overflow: "hidden" as const } : null) }}
                 >
                   {node}
-                </View>
+                </BlockBox>
               );
             })}
           </View>

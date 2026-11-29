@@ -1,4 +1,5 @@
-import { Pressable } from "react-native";
+
+import { Pressable } from "@/components/ui/Press";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { PatientPanel } from "@/components/planner/PatientPanel";

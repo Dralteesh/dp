@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import type { ReactNode } from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/ui/Text";

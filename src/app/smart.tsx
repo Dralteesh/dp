@@ -1,4 +1,5 @@
-import { Pressable, View } from "react-native";
+import { Pressable } from "@/components/ui/Press";
+import { View } from "react-native";
 import { SuggestionRow } from "@/components/smart/SuggestionRow";
 import { SmartInput } from "@/components/smart/SmartInput";
 import { EmptyState } from "@/components/ui/EmptyState";

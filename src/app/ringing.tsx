@@ -171,7 +171,7 @@ export default function RingingScreen() {
   return (
     <View className="flex-1" style={{ backgroundColor: "#C2410C" }}>
       <StarField count={22} />
-      <ScrollView
+      <ScrollView keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           flexGrow: 1,
           flexDirection: land ? "row" : "column",

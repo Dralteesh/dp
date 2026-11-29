@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Linking, Pressable, Share, View } from "react-native";
+import { Linking, Share, View } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Screen } from "@/components/ui/Screen";

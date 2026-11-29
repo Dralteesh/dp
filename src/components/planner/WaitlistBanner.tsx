@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Linking, Pressable, ScrollView, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { PCard } from "@/components/planner/kit";
@@ -89,7 +90,7 @@ export function WaitlistBanner({ day }: { day: string }) {
       </Pressable>
       {open ? (
         <View style={{ marginTop: 8 }}>
-          <ScrollView style={{ maxHeight: 230 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>
+          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 230 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>
             {forDay.map((c) => (
               <Row key={c.entry.id} c={c} strong />
             ))}

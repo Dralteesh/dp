@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { FlatList, Image, Pressable, ScrollView, TextInput, View } from "react-native";
+import { FlatList, Image, ScrollView, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { PatientPanel } from "@/components/planner/PatientPanel";
@@ -86,7 +87,7 @@ export default function PlannerPatients() {
       </View>
       </View>
       {isWide ? (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+        <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
           {sel ? (
             <PatientPanel id={sel} />
           ) : (
@@ -107,7 +108,7 @@ function FlatListLazy({ list, onPick }: { list: Patient[]; onPick?: (id: string)
   const appointments = useClinic((s) => s.appointments);
   const sessions = useClinic((s) => s.sessions);
   return (
-    <FlatList
+    <FlatList keyboardShouldPersistTaps="handled"
       data={list}
       keyExtractor={(p) => p.id}
       showsVerticalScrollIndicator={false}

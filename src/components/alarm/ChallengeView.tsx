@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Accelerometer } from "expo-sensors";
 import * as Location from "expo-location";

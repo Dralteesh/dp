@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useRef, useState, type ComponentProps } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Alert, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Field } from "@/components/ui/Field";
 import { appendText, dictationAvailable, startDictation, stopDictation, useDictationEvent } from "@/lib/dictation";

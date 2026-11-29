@@ -1,13 +1,14 @@
+import { Pressable } from "@/components/ui/Press";
 import { memo, useCallback, useRef, useState } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Alert, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/ui/Text";
-import { BLOCKS, SPAN_LABEL, SPAN_PCT, useHomeLayout, type BlockId, type HomeItem } from "@/store/useHomeLayout";
+import { BLOCKS, SPAN_LABEL, SPAN_PCT, effectiveSpan, useHomeLayout, type BlockId, type HomeItem } from "@/store/useHomeLayout";
 
 const ACCENT = "#6366F1";
-const TILE_H = 112;
+const TILE_H = 160;
 const GAP = 12;
 type Rect = { x: number; y: number; width: number; height: number };
 const DEF = new Map(BLOCKS.map((b) => [b.id, b]));
@@ -61,19 +62,19 @@ const Tile = memo(function Tile({ item, hovered, layouts, onMove, onDrop, onClea
   }));
 
   const heightLabel = item.height === 0 ? "تلقائي" : String(item.height);
-  const btn = { flex: 1, height: 30, borderRadius: 10, backgroundColor: "#F1F3F7", alignItems: "center", justifyContent: "center" } as const;
+  const btn = { flex: 1, height: 42, borderRadius: 12, backgroundColor: "#F1F3F7", alignItems: "center", justifyContent: "center" } as const;
 
   return (
     <Animated.View
       onLayout={(e) => {
         layouts.current[item.id] = e.nativeEvent.layout;
       }}
-      style={[{ width: SPAN_PCT[item.span], height: TILE_H, marginBottom: GAP }, anim]}
+      style={[{ width: SPAN_PCT[effectiveSpan(item.id, item.span)], height: TILE_H, marginBottom: GAP }, anim]}
     >
-      <View style={{ flex: 1, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: hovered ? 2 : 1, borderColor: hovered ? ACCENT : "#E3E6EB", padding: 8, gap: 8 }}>
+      <View style={{ flex: 1, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: hovered ? 2 : 1, borderColor: hovered ? ACCENT : "#E3E6EB", padding: 8, gap: 6 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <GestureDetector gesture={pan}>
-            <View accessibilityLabel="اسحب لتغيير الترتيب" style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#EEF2FF", alignItems: "center", justifyContent: "center" }}>
+            <View accessibilityLabel="اسحب لتغيير الترتيب" style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: "#EEF2FF", alignItems: "center", justifyContent: "center" }}>
               <Ionicons name="reorder-three" size={24} color={ACCENT} />
             </View>
           </GestureDetector>
@@ -81,19 +82,19 @@ const Tile = memo(function Tile({ item, hovered, layouts, onMove, onDrop, onClea
             {def?.title ?? item.id}
           </Text>
         </View>
+        <Pressable onPress={() => cycleSpan(item.id)} accessibilityLabel="تغيير العرض" style={btn}>
+          <Text w="semi" style={{ fontSize: 12.5, color: ACCENT }}>
+            العرض: {SPAN_LABEL[effectiveSpan(item.id, item.span)]}
+          </Text>
+        </Pressable>
         <View style={{ flexDirection: "row", gap: 6 }}>
-          <Pressable onPress={() => cycleSpan(item.id)} accessibilityLabel="تغيير العرض" style={btn}>
-            <Text w="semi" style={{ fontSize: 10.5, color: ACCENT }}>
-              {SPAN_LABEL[item.span]}
-            </Text>
-          </Pressable>
           <Pressable onPress={() => cycleHeight(item.id)} accessibilityLabel="تغيير الارتفاع" style={btn}>
-            <Text w="semi" style={{ fontSize: 10.5, color: ACCENT }}>
+            <Text w="semi" style={{ fontSize: 12.5, color: ACCENT }} numberOfLines={1}>
               {heightLabel}
             </Text>
           </Pressable>
           <Pressable onPress={() => toggleHidden(item.id)} accessibilityLabel="إخفاء" style={btn}>
-            <Ionicons name="eye-off-outline" size={16} color="#DC2626" />
+            <Ionicons name="eye-off-outline" size={20} color="#DC2626" />
           </Pressable>
         </View>
       </View>

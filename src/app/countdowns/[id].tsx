@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useRef, useState } from "react";
-import { Alert, Modal, Pressable, ScrollView, View } from "react-native";
+import { Alert, Modal, ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
@@ -94,7 +95,7 @@ export default function CountdownDetail() {
         </View>
       }
     >
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
         <View ref={shot} collapsable={false}>
           <CountdownFace cd={cd} v={v} forShare={sharing} />
         </View>

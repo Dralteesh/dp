@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, FlatList, Pressable, ScrollView, TextInput, View } from "react-native";
+import { Alert, FlatList, ScrollView, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/ui/Text";
@@ -107,12 +108,12 @@ export default function CountdownsScreen() {
         ) : null}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {FILTERS.map((f) => (
           <SoftChip key={f.v} label={f.l} selected={filter === f.v} onPress={() => setFilter(f.v)} mode={mode} />
         ))}
       </ScrollView>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: "center" }}>
+      <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: "center" }}>
         <Ionicons name="swap-vertical" size={16} color={s.soft} />
         {SORTS.map((o) => (
           <SoftChip key={o.v} label={o.l} selected={sort === o.v} onPress={() => setPrefs({ sort: o.v })} mode={mode} />
@@ -132,7 +133,7 @@ export default function CountdownsScreen() {
         </View>
       }
     >
-      <FlatList
+      <FlatList keyboardShouldPersistTaps="handled"
         data={data}
         keyExtractor={(c) => c.id}
         ListHeaderComponent={header}

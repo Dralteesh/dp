@@ -107,6 +107,9 @@ src/
 - **ألوان الأنواع:** `constants/shiftTypes.ts` (`TYPE_META`, `applyTypeSettings`) تتبع إعدادات أماكن العمل؛ استدعِ `hooks/useTheme` في أي مكوّن يقرأها. أصناف Tailwind المخصّصة: `bg-hospital`, `bg-private`, `text-private-ink`, `bg-private-soft`... (`tailwind.config.js`).
 - **الهوية:** كحلي `#0B4F73`، أزرق `#66ABCF/#0E6FA5`، كريمي `#FFF9C9`، خلفية `#F2F8FC`، حدود 2px وزوايا كبيرة.
 - **مكوّنات الواجهة:** `components/ui` (Screen, Card, Chip, Button, Field/FieldRow, Sheet, Text `w="bold|semi"`, EmptyState/SectionHeader, Fab، وSegmented داخل Chip.tsx؛ والمنتقيات DateField/TimeField في `components/pickers.tsx`). استعملها بدل بناء عناصر جديدة.
+- **الضغط:** استورد `Pressable` من `@/components/ui/Press` (لا من react-native): منطقة ضغط أوسع وتسامح مع انزياح الإصبع. أي ScrollView/FlatList جديد يحتاج `keyboardShouldPersistTaps="handled"` وإلا ضاعت أول ضغطة عند فتح الكيبورد. الحد الأدنى للهدف اللمسي 40-44dp.
+- **SVG بحجم النسبة المئوية:** لا تستعمل `<Svg width="100%" height="100%">` لملء حاوية متغيّرة (تدوير الشاشة يُبقي الحجم القديم على أندرويد)؛ استعمل `components/ui/FitSvg` الذي يقيس ويمرّر أرقامًا.
+- **بطاقات الرئيسية:** كل كتلة داخل `BlockBox` (يقيس العرض)؛ استعمل `useCompact()` لشكل مدمج، وسجّل الحد الأدنى لعرضها في `MIN_SPAN` (`store/useHomeLayout.ts`).
 - **منطق نقي أولًا:** ضع الحسابات في `src/lib` بلا React/مخازن، والواجهة تستدعيها (مثال: `needs.ts`, `periodic.ts`, `clinicLink.ts`).
 - لا تستعمل `useSmartPatient` للعرض فقط (ينشئ مواعيد تلقائية)؛ استعمل `usePatientTypes`.
 

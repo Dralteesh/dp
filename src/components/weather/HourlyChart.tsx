@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useEffect, useRef } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import Svg, { Circle, Line, Path } from "react-native-svg";
 import { Text } from "@/components/ui/Text";
 import { hourOf, type HourPoint, type Theme } from "@/lib/weather";
@@ -23,7 +24,7 @@ export function HourlyChart({
   theme: Theme;
   units?: Units;
 }) {
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<ScrollView keyboardShouldPersistTaps="handled">(null);
   const n = hours.length;
   const W = n * COL;
   const temps = hours.map((h) => h.temp);
@@ -59,7 +60,7 @@ export function HourlyChart({
   const sy = Y(hours[selected]?.temp ?? lo);
 
   return (
-    <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} style={{ direction: "ltr" }} contentContainerStyle={{ direction: "ltr" }}>
+    <ScrollView keyboardShouldPersistTaps="handled" ref={ref} horizontal showsHorizontalScrollIndicator={false} style={{ direction: "ltr" }} contentContainerStyle={{ direction: "ltr" }}>
       <View style={{ width: W, direction: "ltr" }}>
         <Svg width={W} height={CH + 60} style={{ position: "absolute", top: 0, left: 0 }}>
           <Path d={d} stroke={theme.ink} strokeWidth={2.2} fill="none" strokeLinecap="round" />

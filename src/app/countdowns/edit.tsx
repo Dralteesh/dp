@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, Switch, View } from "react-native";
+import { Alert, ScrollView, Switch, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -174,7 +175,7 @@ export default function EditCountdown() {
       <Field label="العنوان" value={draft.title} onChangeText={(t) => set({ title: t })} placeholder="مثال: امتحان الأسنان" maxLength={60} />
       <Field label="وصف (اختياري)" value={draft.description} onChangeText={(t) => set({ description: t })} multiline maxLength={240} />
       <FieldRow label="الرمز">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {CD_EMOJIS.map((e) => (
             <Pressable
               key={e}

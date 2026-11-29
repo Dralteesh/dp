@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Linking, Pressable, TextInput, View } from "react-native";
+import { Linking, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { ProcedureGlyph } from "@/components/clinic/ProcedureIcon";

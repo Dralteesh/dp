@@ -1,3 +1,4 @@
+import { FitSvg } from "@/components/ui/FitSvg";
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -40,15 +41,19 @@ export function CountdownBackground({ cd, animate }: Props) {
   const gid = `g${cd.id}`;
   return (
     <>
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={c1} />
-            <Stop offset="1" stopColor={c2} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${gid})`} />
-      </Svg>
+      <FitSvg>
+        {(w, h) => (
+          <Svg key={`${w}x${h}`} width={w} height={h}>
+            <Defs>
+              <LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+                <Stop offset="0" stopColor={c1} />
+                <Stop offset="1" stopColor={c2} />
+              </LinearGradient>
+            </Defs>
+            <Rect width={w} height={h} fill={`url(#${gid})`} />
+          </Svg>
+        )}
+      </FitSvg>
       {(kind === "image" || kind === "video") && overlay}
     </>
   );

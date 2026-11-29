@@ -1,4 +1,5 @@
-import { Linking, Pressable, View } from "react-native";
+import { Pressable } from "@/components/ui/Press";
+import { Linking, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Card } from "@/components/ui/Card";

@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useRef } from "react";
-import { PanResponder, Pressable, View } from "react-native";
+import { PanResponder, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/ui/Text";
 import { DAYS_SHORT, MONTHS, WEEK_ORDER } from "@/constants/arabic";

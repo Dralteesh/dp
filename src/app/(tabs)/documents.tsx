@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, TextInput, View } from "react-native";
+import { Alert, ScrollView, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { Ionicons } from "@expo/vector-icons";
@@ -112,7 +113,7 @@ export default function DocsTab() {
       )}
 
       {docs.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
           {FILTERS.filter((f) => f.v === "all" || (counts[f.v] ?? 0) > 0).map((f) => (
             <Chip key={f.v} label={`${f.label} ${counts[f.v] ?? 0}`} selected={filter === f.v} color={BLUE} onPress={() => setFilter(f.v)} />
           ))}

@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Image, Pressable, ScrollView, View } from "react-native";
+import { ActivityIndicator, Alert, Image, ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as FileSystem from "expo-file-system/legacy";
@@ -124,11 +125,11 @@ export default function DocViewer() {
       ) : loading ? (
         <ActivityIndicator style={{ marginTop: 60 }} color="#0E6FA5" />
       ) : kind === "image" ? (
-        <ScrollView maximumZoomScale={5} minimumZoomScale={1} contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}>
+        <ScrollView keyboardShouldPersistTaps="handled" maximumZoomScale={5} minimumZoomScale={1} contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}>
           <Image source={{ uri: doc.uri }} style={{ width: "100%", height: 600 }} resizeMode="contain" />
         </ScrollView>
       ) : kind === "text" ? (
-        <ScrollView contentContainerStyle={{ padding: 16 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16 }}>
           <Text className="leading-7" selectable>
             {text}
           </Text>

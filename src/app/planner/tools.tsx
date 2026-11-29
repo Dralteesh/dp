@@ -1,4 +1,5 @@
-import { Pressable, View } from "react-native";
+import { Pressable } from "@/components/ui/Press";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { PlannerShell, SectionTitle } from "@/components/planner/kit";
 import { ToolGrid, type ToolItem } from "@/components/planner/ToolGrid";

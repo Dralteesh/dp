@@ -93,7 +93,7 @@ export function LockGate() {
       }}
       accessibilityViewIsModal
     >
-     <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 32 }}>
+     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 32 }}>
       <Logo size={96} app />
       <Text w="bold" className="text-2xl mt-4">
         Dentist Planner

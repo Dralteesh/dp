@@ -1,5 +1,7 @@
+import { Pressable } from "@/components/ui/Press";
+import { FitSvg } from "@/components/ui/FitSvg";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Animated, FlatList, Pressable, StyleSheet, Switch, View, useWindowDimensions } from "react-native";
+import { Alert, Animated, FlatList, StyleSheet, Switch, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -210,7 +212,7 @@ export default function AlarmsScreen() {
 
   return (
     <View style={[s.root, { backgroundColor: screenBg() }]}>
-      <FlatList
+      <FlatList keyboardShouldPersistTaps="handled"
         data={shown}
         keyExtractor={(a) => a.id}
         style={{ paddingTop: insets.top }}
@@ -240,15 +242,19 @@ export default function AlarmsScreen() {
 
       {/* تلاشي أسفل القائمة تحت الزر العائم */}
       <View pointerEvents="none" style={[s.fade, land ? { height: 90 } : null]}>
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={screenBg()} stopOpacity={0} />
-              <Stop offset="1" stopColor={screenBg()} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#fade)" />
-        </Svg>
+        <FitSvg>
+          {(w, h) => (
+            <Svg key={`${w}x${h}`} width={w} height={h}>
+              <Defs>
+                <LinearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor={screenBg()} stopOpacity={0} />
+                  <Stop offset="1" stopColor={screenBg()} stopOpacity={1} />
+                </LinearGradient>
+              </Defs>
+              <Rect width={w} height={h} fill="url(#fade)" />
+            </Svg>
+          )}
+        </FitSvg>
       </View>
 
     </View>

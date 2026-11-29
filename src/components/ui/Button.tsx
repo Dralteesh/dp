@@ -63,6 +63,7 @@ export function Button({
     <PressableScale
       onPress={onPress}
       disabled={disabled}
+      style={{ minHeight: small ? 40 : 46 }}
       className={`flex-row items-center justify-center gap-2 rounded-xl ${bg} ${border} ${
         small ? "px-3 py-2" : "px-4 py-3"
       } ${disabled ? "opacity-40" : ""} ${className}`}

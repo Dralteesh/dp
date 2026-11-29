@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Modal, Pressable, Share, TextInput, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Modal, Share, TextInput, View, useWindowDimensions } from "react-native";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -61,7 +62,7 @@ function IndexView({ onOpen }: { onOpen: (p: number) => void }) {
   );
   return (
     <NightShell title="القرآن الكريم">
-      <FlatList
+      <FlatList keyboardShouldPersistTaps="handled"
         data={rows}
         keyExtractor={(r) => String(r.n)}
         contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 60 }}
@@ -121,7 +122,7 @@ function Reader({ startPage, onList }: { startPage: number; onList: () => void }
   const [sel, setSel] = useState<PageAyah | null>(null);
   const [saved, setSaved] = useState<Set<number>>(new Set());
   const [progress, setProgress] = useState<number | null>(null);
-  const listRef = useRef<FlatList<number>>(null);
+  const listRef = useRef<FlatList keyboardShouldPersistTaps="handled"<number>>(null);
 
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
@@ -204,7 +205,7 @@ function Reader({ startPage, onList }: { startPage: number; onList: () => void }
       </View>
 
       {/* الصفحات */}
-      <FlatList
+      <FlatList keyboardShouldPersistTaps="handled"
         ref={listRef}
         data={PAGES}
         keyExtractor={(p) => String(p)}

@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
-import { Image, Keyboard, Pressable, View } from "react-native";
+import { Image, Keyboard, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { NAV_ICONS } from "@/constants/icons";

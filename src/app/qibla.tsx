@@ -88,7 +88,7 @@ export default function QiblaScreen() {
 
   return (
     <NightShell title="القبلة">
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
         {weak ? (
           <GlassCard style={{ flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: "rgba(251,191,36,0.16)" }}>
             <Ionicons name="warning" size={22} color={DS.warn} />

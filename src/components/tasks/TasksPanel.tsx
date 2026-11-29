@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
+import { ScrollView, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { NoteSheet } from "@/components/NoteSheet";
 import { TaskItem } from "@/components/TaskItem";
@@ -138,7 +139,7 @@ export function TasksPanel({ mode, addSignal }: { mode: TasksMode; addSignal: nu
             ) : null}
           </View>
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3">
+          <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} className="mb-3">
             <View className="flex-row gap-2">
               {FILTERS.map((f) => (
                 <Chip key={f.value} label={f.label} selected={filter === f.value} onPress={() => setFilter(f.value)} />

@@ -1,5 +1,6 @@
+import { Pressable } from "@/components/ui/Press";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Animated, Easing, Modal, Pressable, ScrollView, View } from "react-native";
+import { Animated, Easing, Modal, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/Text";

@@ -90,7 +90,7 @@ function PageViewBase({ page, width, fontSize, theme, tajweed, selected, marked,
         </View>
       ) : null}
       {data ? (
-        <ScrollView contentContainerStyle={{ paddingVertical: 14, paddingHorizontal: 6, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingVertical: 14, paddingHorizontal: 6, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
           <View style={{ borderWidth: 1.5, borderColor: theme.frame, borderRadius: 14, padding: 10 }}>
             {groups.map((g, gi) =>
               g.banner ? (
