@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useFocusEffect, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -119,15 +119,23 @@ export default function PrayerScreen() {
   const SCENE_W = 360;
   const SCENE_H = 300;
   const RING_TOP = theme.discY - 98 - 6; // أعلى نقطة في المدار (بوحدات المشهد)
-  const sceneBottom = height - panelH + 40; // الحافة السفلية للمشهد (إحداثي الشاشة)
+  // الوضع الأفقي: السماء والعدّاد في جهة، ولوح الصلوات عمود جانبي قابل للتمرير في الجهة الأخرى
+  const land = width > height;
+  const side = Math.max(insets.left, insets.right); // هامش النتوء/الإيماءات
+  const panelW = land ? Math.min(Math.round(width * 0.46), 440) : width;
+  const skyW = land ? width - panelW : width;
+  const sceneGap = land ? 16 : panelH - 40; // المسافة بين أسفل المشهد وأسفل الشاشة
+  const sceneBottom = height - sceneGap; // الحافة السفلية للمشهد (إحداثي الشاشة)
   const fitScale = (sceneBottom - topH - 6) / (SCENE_H - RING_TOP);
-  const scale = Math.max(0.5, Math.min(width / SCENE_W, fitScale));
+  const scale = Math.max(0.5, Math.min(skyW / SCENE_W, fitScale));
   const sceneH = SCENE_H * scale;
   // حدود نطاق الغيوم: من أسفل العدّاد إلى خط الأفق (سطوح المباني)
-  const sceneTop = height - (panelH - 40) - sceneH;
+  const sceneTop = height - sceneGap - sceneH;
   const zoneTop = Math.round(topH + 6);
   const zoneBottom = Math.max(zoneTop + 80, Math.round(sceneTop + 168 * scale));
-  const sceneBox = { position: "absolute", left: 0, right: 0, bottom: panelH - 40, height: sceneH } as const;
+  const sceneBox = land
+    ? ({ position: "absolute", start: 0, width: skyW, bottom: sceneGap, height: sceneH } as const)
+    : ({ position: "absolute", left: 0, right: 0, bottom: sceneGap, height: sceneH } as const);
   const layer = {
     kind: wKind,
     level: wLevel,
@@ -139,145 +147,8 @@ export default function PrayerScreen() {
     zoneBottom,
   };
 
-  return (
-    <View style={{ flex: 1 }}>
-      {focused ? <StatusBar style="light" /> : null}
-      <CrossSky colors={skyColors} />
-      {theme.night ? (
-        <Animated.View
-          key="stars"
-          pointerEvents="none"
-          entering={FadeIn.duration(1500)}
-          exiting={FadeOut.duration(1500)}
-          style={StyleSheet.absoluteFill}
-        >
-          <Fade to={dim.stars}>
-            <StarField />
-          </Fade>
-        </Animated.View>
-      ) : null}
-
-      {/* الشمس/القمر وتوهّجهما (يخفتان بسلاسة خلف الغيوم) */}
-      <View pointerEvents="none" style={sceneBox}>
-        <Fade to={dim.glow}>
-          <SceneGlow sky={sky} />
-        </Fade>
-        <Fade to={dim.disc}>
-          <SceneDisc sky={sky} />
-        </Fade>
-      </View>
-
-      {/* الغيوم والطيور: بين الشمس وأفق المباني */}
-      {focused ? <WeatherBehind {...layer} ambient={theme.clouds} birds={theme.birds} /> : null}
-
-      {/* مدار التقدّم ثم الأفق */}
-      <View pointerEvents="none" style={sceneBox}>
-        <SceneRing sky={sky} progress={progress} />
-        <SceneFront sky={sky} />
-      </View>
-
-      {/* المطر والثلج والضباب والبرق: فوق كل شيء ما عدا النصوص */}
-      {focused ? <WeatherFront {...layer} /> : null}
-
-      {/* الترويسة */}
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16 }} onLayout={(e) => setTopH(e.nativeEvent.layout.height)}>
-        <View className="flex-row items-center justify-between">
-          <View style={{ width: 84, alignItems: "flex-start" }}>
-            <Pressable
-              onPress={() => setToolsOpen(true)}
-              hitSlop={8}
-              className="w-9 h-9 rounded-full items-center justify-center"
-              style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
-              accessibilityLabel="أدوات الصلاة"
-            >
-              <Ionicons name="apps-outline" size={18} color="#FFFFFF" />
-            </Pressable>
-          </View>
-          <Pressable onPress={openWeather} className="items-center" accessibilityLabel="فتح الطقس">
-            <Text w="semi" className="text-white">
-              الصلاة القادمة
-            </Text>
-            <Text className="text-white text-xs" style={{ opacity: 0.8 }}>
-              {location?.name ?? CITY.name} • {PRAYER_METHODS[prayerMethod].label}
-            </Text>
-          </Pressable>
-          <View className="flex-row gap-2" style={{ width: 84, justifyContent: "flex-end" }}>
-            <Pressable
-              onPress={() => router.push({ pathname: "/reminders-prayer", params: { only: "dhikr" } } as never)}
-              hitSlop={8}
-              className="w-9 h-9 rounded-full items-center justify-center"
-              style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
-              accessibilityLabel="الأذكار"
-            >
-              <Ionicons name="sparkles-outline" size={18} color="#FFFFFF" />
-            </Pressable>
-            <Pressable
-              onPress={() => router.push("/prayer-settings" as never)}
-              hitSlop={8}
-              className="w-9 h-9 rounded-full items-center justify-center"
-              style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
-              accessibilityLabel="إعدادات الصلاة"
-            >
-              <Ionicons name="settings-outline" size={18} color="#FFFFFF" />
-            </Pressable>
-          </View>
-        </View>
-
-        <Pressable onPress={openWeather} accessibilityLabel="فتح الطقس">
-          <Text
-            w="bold"
-            className="text-white text-center"
-            style={{ fontSize: 50, lineHeight: 64, marginTop: 6, fontVariant: ["tabular-nums"] }}
-          >
-            {fmtCountdown(remaining)}
-          </Text>
-          <Text className="text-white text-center" style={{ opacity: 0.92 }}>
-            {PRAYER_LABELS[next.key]} • {fmtTimeDate(next.time)}
-          </Text>
-        </Pressable>
-      </View>
-
-      {/* السماء نفسها: الضغط عليها يفتح الطقس */}
-      <Pressable style={{ flex: 1 }} onPress={openWeather} accessibilityLabel="فتح الطقس" />
-
-      {/* شارة الطقس: تلميح بصري بأن السماء تفتح الطقس */}
-      <Pressable
-        onPress={openWeather}
-        hitSlop={8}
-        accessibilityLabel="فتح الطقس"
-        style={{
-          position: "absolute",
-          bottom: panelH + 10,
-          start: 16,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 6,
-          paddingHorizontal: 12,
-          paddingVertical: 7,
-          borderRadius: 18,
-          backgroundColor: "rgba(255,255,255,0.2)",
-        }}
-      >
-        <Ionicons name={(wx ? ICON_OF[kindOf(wx.now.code)] : "partly-sunny") as never} size={16} color="#FFFFFF" />
-        <Text w="semi" className="text-white text-xs">
-          {wx && wxFresh ? `${fmtTemp(wx.now.temp, units)} • ${labelOf(wx.now.code, wx.now.isDay)}` : "الطقس"}
-        </Text>
-        <Ionicons name="chevron-back" size={14} color="#FFFFFF" style={{ opacity: 0.8 }} />
-      </Pressable>
-
-      {/* اللوح السفلي: التاريخ + الصلوات */}
-      <View
-        onLayout={(e) => setPanelH(e.nativeEvent.layout.height)}
-        style={{
-          backgroundColor: theme.glass,
-          borderTopLeftRadius: 28,
-          borderTopRightRadius: 28,
-          paddingTop: 14,
-          paddingHorizontal: 14,
-          // مساحة للشريط السفلي العائم
-          paddingBottom: 12 + 86 + insets.bottom,
-        }}
-      >
+  const panelBody = (
+    <>
         <View className="flex-row items-center justify-between px-1 mb-1.5">
           <Pressable hitSlop={10} onPress={() => setIso(addDays(iso, -1))}>
             <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
@@ -366,6 +237,170 @@ export default function PrayerScreen() {
         >
           قارن الأوقات بمسجدك، وعدّل طريقة الحساب من إعدادات الصلاة
         </Text>
+    </>
+  );
+
+  return (
+    <View style={{ flex: 1 }}>
+      {focused ? <StatusBar style="light" /> : null}
+      <CrossSky colors={skyColors} />
+      {theme.night ? (
+        <Animated.View
+          key="stars"
+          pointerEvents="none"
+          entering={FadeIn.duration(1500)}
+          exiting={FadeOut.duration(1500)}
+          style={StyleSheet.absoluteFill}
+        >
+          <Fade to={dim.stars}>
+            <StarField />
+          </Fade>
+        </Animated.View>
+      ) : null}
+
+      {/* الشمس/القمر وتوهّجهما (يخفتان بسلاسة خلف الغيوم) */}
+      <View pointerEvents="none" style={sceneBox}>
+        <Fade to={dim.glow}>
+          <SceneGlow sky={sky} />
+        </Fade>
+        <Fade to={dim.disc}>
+          <SceneDisc sky={sky} />
+        </Fade>
+      </View>
+
+      {/* الغيوم والطيور: بين الشمس وأفق المباني */}
+      {focused ? <WeatherBehind {...layer} ambient={theme.clouds} birds={theme.birds} /> : null}
+
+      {/* مدار التقدّم ثم الأفق */}
+      <View pointerEvents="none" style={sceneBox}>
+        <SceneRing sky={sky} progress={progress} />
+        <SceneFront sky={sky} />
+      </View>
+
+      {/* المطر والثلج والضباب والبرق: فوق كل شيء ما عدا النصوص */}
+      {focused ? <WeatherFront {...layer} /> : null}
+
+      {/* الترويسة */}
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16 + side, marginEnd: land ? panelW : 0 }} onLayout={(e) => setTopH(e.nativeEvent.layout.height)}>
+        <View className="flex-row items-center justify-between">
+          <View style={{ width: 84, alignItems: "flex-start" }}>
+            <Pressable
+              onPress={() => setToolsOpen(true)}
+              hitSlop={8}
+              className="w-9 h-9 rounded-full items-center justify-center"
+              style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
+              accessibilityLabel="أدوات الصلاة"
+            >
+              <Ionicons name="apps-outline" size={18} color="#FFFFFF" />
+            </Pressable>
+          </View>
+          <Pressable onPress={openWeather} className="items-center" accessibilityLabel="فتح الطقس">
+            <Text w="semi" className="text-white">
+              الصلاة القادمة
+            </Text>
+            <Text className="text-white text-xs" style={{ opacity: 0.8 }}>
+              {location?.name ?? CITY.name} • {PRAYER_METHODS[prayerMethod].label}
+            </Text>
+          </Pressable>
+          <View className="flex-row gap-2" style={{ width: 84, justifyContent: "flex-end" }}>
+            <Pressable
+              onPress={() => router.push({ pathname: "/reminders-prayer", params: { only: "dhikr" } } as never)}
+              hitSlop={8}
+              className="w-9 h-9 rounded-full items-center justify-center"
+              style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
+              accessibilityLabel="الأذكار"
+            >
+              <Ionicons name="sparkles-outline" size={18} color="#FFFFFF" />
+            </Pressable>
+            <Pressable
+              onPress={() => router.push("/prayer-settings" as never)}
+              hitSlop={8}
+              className="w-9 h-9 rounded-full items-center justify-center"
+              style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
+              accessibilityLabel="إعدادات الصلاة"
+            >
+              <Ionicons name="settings-outline" size={18} color="#FFFFFF" />
+            </Pressable>
+          </View>
+        </View>
+
+        <Pressable onPress={openWeather} accessibilityLabel="فتح الطقس">
+          <Text
+            w="bold"
+            className="text-white text-center"
+            style={{ fontSize: 50, lineHeight: 64, marginTop: 6, fontVariant: ["tabular-nums"] }}
+          >
+            {fmtCountdown(remaining)}
+          </Text>
+          <Text className="text-white text-center" style={{ opacity: 0.92 }}>
+            {PRAYER_LABELS[next.key]} • {fmtTimeDate(next.time)}
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* السماء نفسها: الضغط عليها يفتح الطقس */}
+      <Pressable style={{ flex: 1 }} onPress={openWeather} accessibilityLabel="فتح الطقس" />
+
+      {/* شارة الطقس: تلميح بصري بأن السماء تفتح الطقس */}
+      <Pressable
+        onPress={openWeather}
+        hitSlop={8}
+        accessibilityLabel="فتح الطقس"
+        style={{
+          position: "absolute",
+          bottom: land ? 20 : panelH + 10,
+          start: 16 + side,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 6,
+          paddingHorizontal: 12,
+          paddingVertical: 7,
+          borderRadius: 18,
+          backgroundColor: "rgba(255,255,255,0.2)",
+        }}
+      >
+        <Ionicons name={(wx ? ICON_OF[kindOf(wx.now.code)] : "partly-sunny") as never} size={16} color="#FFFFFF" />
+        <Text w="semi" className="text-white text-xs">
+          {wx && wxFresh ? `${fmtTemp(wx.now.temp, units)} • ${labelOf(wx.now.code, wx.now.isDay)}` : "الطقس"}
+        </Text>
+        <Ionicons name="chevron-back" size={14} color="#FFFFFF" style={{ opacity: 0.8 }} />
+      </Pressable>
+
+      {/* اللوح السفلي: التاريخ + الصلوات */}
+      <View
+        onLayout={(e) => setPanelH(e.nativeEvent.layout.height)}
+        style={
+          land
+            ? {
+                position: "absolute",
+                top: insets.top + 8,
+                bottom: 8,
+                end: 8 + side,
+                width: panelW - 16 - side,
+                backgroundColor: theme.glass,
+                borderRadius: 28,
+                paddingTop: 14,
+                paddingHorizontal: 14,
+                paddingBottom: 8,
+              }
+            : {
+                backgroundColor: theme.glass,
+                borderTopLeftRadius: 28,
+                borderTopRightRadius: 28,
+                paddingTop: 14,
+                paddingHorizontal: 14,
+                // مساحة للشريط السفلي العائم
+                paddingBottom: 12 + 86 + insets.bottom,
+              }
+        }
+      >
+        {land ? (
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 8 }}>
+            {panelBody}
+          </ScrollView>
+        ) : (
+          panelBody
+        )}
       </View>
       <PrayerToolsSheet visible={toolsOpen} onClose={() => setToolsOpen(false)} />
     </View>

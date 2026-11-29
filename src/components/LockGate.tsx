@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, View } from "react-native";
+import { AppState, ScrollView, View } from "react-native";
 import { usePathname } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Logo } from "@/components/Logo";
@@ -90,12 +90,10 @@ export function LockGate() {
         right: 0,
         bottom: 0,
         backgroundColor: "#F4F4F4",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 32,
       }}
       accessibilityViewIsModal
     >
+     <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 32 }}>
       <Logo size={96} app />
       <Text w="bold" className="text-2xl mt-4">
         Dentist Planner
@@ -110,6 +108,7 @@ export function LockGate() {
           </View>
         </>
       )}
+     </ScrollView>
     </View>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BackHandler, View } from "react-native";
+import { BackHandler, ScrollView, View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, {
   Easing,
@@ -29,6 +29,9 @@ export default function RingingScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const now = useNow(1000);
+  // الوضع الأفقي: عمودان (الوقت يمينًا، التحدّي والأزرار يسارًا) وكل شيء قابل للتمرير حتى يبقى زر الإيقاف في المتناول
+  const { width: winW, height: winH } = useWindowDimensions();
+  const land = winW > winH;
   const alarms = useAlarms((s) => s.alarms);
   const defaultChallenge = useSettings((s) => s.defaultAlarmChallenge);
 
@@ -90,18 +93,19 @@ export default function RingingScreen() {
     close();
   };
 
-  return (
-    <View className="flex-1 items-center justify-between px-6 py-14" style={{ backgroundColor: "#C2410C" }}>
-      <StarField count={22} />
-      <View className="items-center">
-        <Text w="bold" className="text-white text-6xl leading-[72px]" style={{ fontVariant: ["tabular-nums"] }}>
-          {fmtTimeDate(now)}
-        </Text>
-        <Text w="semi" className="text-orange-100 text-xl mt-1">
-          {alarm?.label ?? "منبّه"}
-        </Text>
-      </View>
+  const header = (
+    <View className="items-center">
+      <Text w="bold" className={land ? "text-white text-5xl leading-[56px]" : "text-white text-6xl leading-[72px]"} style={{ fontVariant: ["tabular-nums"] }}>
+        {fmtTimeDate(now)}
+      </Text>
+      <Text w="semi" className="text-orange-100 text-xl mt-1">
+        {alarm?.label ?? "منبّه"}
+      </Text>
+    </View>
+  );
 
+  const middle = (
+    <>
       {solved ? (
         <View className="items-center justify-center" style={{ width: 200, height: 200 }}>
           <Animated.View
@@ -128,6 +132,10 @@ export default function RingingScreen() {
         </View>
       ) : null}
 
+    </>
+  );
+
+  const actions = (
       <View className="w-full gap-3">
         {solved ? (
           <PressableScale onPress={stop} className="bg-white rounded-3xl py-5 items-center flex-row justify-center gap-2">
@@ -158,6 +166,39 @@ export default function RingingScreen() {
           <Text className="text-orange-100 text-center text-sm">استُهلكت الغفوات المسموحة</Text>
         )}
       </View>
+  );
+
+  return (
+    <View className="flex-1" style={{ backgroundColor: "#C2410C" }}>
+      <StarField count={22} />
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          flexDirection: land ? "row" : "column",
+          alignItems: "center",
+          justifyContent: land ? "center" : "space-between",
+          gap: land ? 28 : 20,
+          paddingHorizontal: 24,
+          paddingVertical: land ? 16 : 56,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        {land ? (
+          <>
+            <View style={{ flex: 1, alignItems: "center", gap: 14 }}>{header}</View>
+            <View style={{ flex: 1.3, alignItems: "center", gap: 14 }}>
+              {middle}
+              {actions}
+            </View>
+          </>
+        ) : (
+          <>
+            {header}
+            {middle}
+            {actions}
+          </>
+        )}
+      </ScrollView>
     </View>
   );
 }

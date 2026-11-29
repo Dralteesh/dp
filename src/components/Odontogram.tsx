@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { type LayoutChangeEvent, Pressable, View } from "react-native";
+import { type LayoutChangeEvent, Pressable, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Stop, Text as SvgText } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/ui/Text";
@@ -39,7 +39,8 @@ const SOFT = "rgba(30,58,79,0.08)";
 
 /** مخطط الأسنان (FDI): أسنان Toothmap الواقعية على بطاقة فاتحة، مع علامات وجسور. اضغط قرب سن لتحديده */
 export function Odontogram({ teeth, selected, onSelect, dentition: dentProp, onDentitionChange, birthYear, marks, bridges, onBridgesChange, highlight }: Props) {
-  const [W, setW] = useState(340);
+  const [boxW, setW] = useState(340);
+  const { height: winH } = useWindowDimensions();
   const [own, setOwn] = useState<Dentition | null>(null);
   const [chainMode, setChainMode] = useState(false);
   const [draft, setDraft] = useState<string[]>([]);
@@ -63,7 +64,9 @@ export function Odontogram({ teeth, selected, onSelect, dentition: dentProp, onD
 
   const frame = frameOf(dentition);
   const VB = frame.vb;
-  const k = W / VB.w; // وحدات الرسم ← بكسل
+  // الارتفاع لا يتجاوز ~78% من ارتفاع الشاشة (الوضع الأفقي: العرض كبير والارتفاع قصير)
+  const k = Math.min(boxW / VB.w, (winH * 0.78) / VB.h); // وحدات الرسم ← بكسل
+  const W = Math.round(VB.w * k);
   const shapesH = Math.round(VB.h * k);
   const u = (px: number) => px / k; // بكسل ← وحدات الرسم
 
@@ -249,6 +252,7 @@ export function Odontogram({ teeth, selected, onSelect, dentition: dentProp, onD
 
       <View style={{ direction: "ltr", marginTop: 6 }}>
         <Pressable
+          style={{ alignSelf: "center" }}
           onPress={(e) => {
             const code = pickShape(e.nativeEvent.locationX, e.nativeEvent.locationY);
             if (code) onTap(code);

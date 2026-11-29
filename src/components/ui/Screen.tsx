@@ -46,7 +46,7 @@ export function Screen({ title, subtitle, back, right, children, scroll = true, 
   };
 
   return (
-    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: pl ? PL.bg : "#F4F4F4" }}>
+    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: pl ? PL.bg : "#F4F4F4" }}>
       {(title || back) && (
         <View className="flex-row items-center gap-3 px-4 pt-2 pb-3">
           {back && (

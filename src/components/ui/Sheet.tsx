@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { Text } from "@/components/ui/Text";
 
 type Props = {
@@ -11,6 +11,9 @@ type Props = {
 
 /** نافذة سفلية منزلقة */
 export function Sheet({ visible, onClose, title, children }: Props) {
+  // الوضع الأفقي: النافذة لا تتمدد بعرض الشاشة كلها، وارتفاعها أكبر لأن الشاشة قصيرة
+  const { width, height } = useWindowDimensions();
+  const landscape = width > height;
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -23,7 +26,7 @@ export function Sheet({ visible, onClose, title, children }: Props) {
         />
         <View
           className="bg-surface rounded-t-3xl px-5 pt-3 pb-6"
-          style={{ maxHeight: "88%" }}
+          style={{ maxHeight: landscape ? "96%" : "88%", width: "100%", maxWidth: 640, alignSelf: "center" }}
         >
           <View className="self-center w-10 h-1.5 rounded-full bg-slate-300 mb-3" />
           {title ? (
