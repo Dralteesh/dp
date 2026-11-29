@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { View } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { AddEventSheet } from "@/components/AddEventSheet";
 import { AgendaRow } from "@/components/AgendaRow";
@@ -26,6 +26,8 @@ import { usePlanner } from "@/store/usePlanner";
 
 export default function CalendarScreen() {
   useTheme();
+  const { width: winW, height: winH } = useWindowDimensions();
+  const land = winW > winH;
   const types = useActiveTypes();
   const input = useAgendaInput();
   const open = useOpenAgendaItem();
@@ -141,7 +143,8 @@ export default function CalendarScreen() {
           onOpen={open}
         />
       ) : (
-        <>
+        <View style={{ flexDirection: land ? "row" : "column", gap: land ? 16 : 0, alignItems: "flex-start" }}>
+      <View style={{ flex: land ? 1 : undefined, width: land ? undefined : "100%" }}>
       <MonthGrid
         year={ym.y}
         month={ym.m}
@@ -158,6 +161,8 @@ export default function CalendarScreen() {
       />
 
       {/* عدّاد الأيام لكل نوع في هذا الشهر */}
+      </View>
+      <View style={{ flex: land ? 1 : undefined, width: land ? undefined : "100%" }}>
       <View className="flex-row flex-wrap gap-2 mt-3">
         {types.map((t) => {
           const m = TYPE_META[t];
@@ -184,8 +189,8 @@ export default function CalendarScreen() {
       ) : (
         dayAgenda.map((it) => <AgendaRow key={it.key} item={it} onPress={() => open(it)} />)
       )}
-
-        </>
+      </View>
+        </View>
       )}
         </>
       )}

@@ -46,7 +46,7 @@ export function QuickAddSheet() {
             onPress={hide}
             style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, backgroundColor: "rgba(15,23,42,0.45)" }}
           />
-          <View className="bg-surface rounded-t-3xl px-5 pt-3 pb-6" style={{ maxHeight: "90%" }}>
+          <View className="bg-surface rounded-t-3xl px-5 pt-3 pb-6" style={{ maxHeight: "94%", width: "100%", maxWidth: 640, alignSelf: "center" }}>
             <View className="self-center w-10 h-1.5 rounded-full bg-slate-300 mb-3" />
             <View className="flex-row items-center justify-between mb-3">
               <Text w="bold" className="text-xl">

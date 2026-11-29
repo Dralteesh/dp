@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Animated, FlatList, Pressable, StyleSheet, Switch, View } from "react-native";
+import { Alert, Animated, FlatList, Pressable, StyleSheet, Switch, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -48,6 +48,10 @@ const timeParts = (a: AlarmItem): [string, string] => {
 export default function AlarmsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  // الوضع الأفقي: الشاشة قصيرة، فنصغّر التلاشي السفلي ونقرّب الزر العائم ونحترم النتوء
+  const { width: winW, height: winH } = useWindowDimensions();
+  const land = winW > winH;
+  const side = Math.max(insets.left, insets.right);
   const alarms = useAlarms((s) => s.alarms);
   const updateAlarm = useAlarms((s) => s.updateAlarm);
   const toggleAlarm = useAlarms((s) => s.toggleAlarm);
@@ -210,7 +214,7 @@ export default function AlarmsScreen() {
         data={shown}
         keyExtractor={(a) => a.id}
         style={{ paddingTop: insets.top }}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 220, gap: 12 }}
+        contentContainerStyle={{ paddingHorizontal: 20 + side, paddingTop: 12, paddingBottom: land ? 120 : 220, gap: 12, ...(land ? { maxWidth: 760, width: "100%", alignSelf: "center" } : null) }}
         ListHeaderComponent={header}
         ListEmptyComponent={
           selDay !== null ? (
@@ -235,7 +239,7 @@ export default function AlarmsScreen() {
       />
 
       {/* تلاشي أسفل القائمة تحت الزر العائم */}
-      <View pointerEvents="none" style={s.fade}>
+      <View pointerEvents="none" style={[s.fade, land ? { height: 90 } : null]}>
         <Svg width="100%" height="100%">
           <Defs>
             <LinearGradient id="fade" x1="0" y1="0" x2="0" y2="1">

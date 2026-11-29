@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { Illustration } from "@/components/weather/Illustration";
 import { WeatherGlyph } from "@/components/weather/WeatherGlyph";
 import { Glass } from "@/components/ui/Glass";
@@ -40,22 +40,24 @@ export function PurpleToday({ w, cityName, units, T, hours, sel, setSel, code, t
   const kind = kindOf(code);
   const tabs: Array<["today" | "tomorrow" | "week", string]> = [["today", "اليوم"], ["tomorrow", "غدًا"], ["week", "الأسبوع"]];
   const now = new Date();
+  const { width: winW, height: winH } = useWindowDimensions();
+  const land = winW > winH;
   return (
-    <View style={{ height: "100%", paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 16, gap: 12 }}>
-      <Glass colors={["#4F46E5", "#2A2780"]} radius={34} style={{ flex: 1, padding: 20 }}>
+    <View style={{ height: "100%", paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 16, gap: 12, flexDirection: land ? "row" : "column" }}>
+      <Glass colors={["#4F46E5", "#2A2780"]} radius={34} style={{ flex: 1, padding: land ? 14 : 20 }}>
         <Text w="bold" style={{ fontSize: 30, color: W }}>اليوم</Text>
         <Text style={{ fontSize: 13, color: W, opacity: 0.7 }}>{now.toLocaleDateString("ar", { weekday: "long", day: "numeric", month: "long" })}</Text>
         <View style={{ flexDirection: "row", alignItems: "flex-start", direction: "ltr", alignSelf: "flex-start", marginTop: 8 }}>
-          <Text style={{ fontSize: 88, lineHeight: 96, color: W, fontVariant: ["tabular-nums"] }}>{T(temp).replace("°", "")}</Text>
+          <Text style={{ fontSize: land ? 56 : 88, lineHeight: land ? 62 : 96, color: W, fontVariant: ["tabular-nums"] }}>{T(temp).replace("°", "")}</Text>
           <Text style={{ fontSize: 30, color: W, marginTop: 10 }}>°{units.temp === "f" ? "F" : "C"}</Text>
         </View>
         <Text style={{ fontSize: 15, color: W, opacity: 0.85 }}>{cityName} · {labelOf(code, isDay)}</Text>
         <View pointerEvents="none" style={{ position: "absolute", end: -6, bottom: -4 }}>
-          <Illustration kind={kind} isDay={isDay} size={236} />
+          <Illustration kind={kind} isDay={isDay} size={land ? 120 : 236} />
         </View>
       </Glass>
 
-      <View style={{ backgroundColor: "#FBF6EE", borderRadius: 32, paddingTop: 16, paddingBottom: 14 }}>
+      <View style={{ backgroundColor: "#FBF6EE", borderRadius: 32, paddingTop: 16, paddingBottom: 14, ...(land ? { flex: 1.2, alignSelf: "center" } : {}) }}>
         <View style={{ flexDirection: "row", justifyContent: "space-around", marginBottom: 12 }}>
           {tabs.map(([k, label]) => (
             <Pressable key={k} onPress={() => setTab(k)} hitSlop={6}>

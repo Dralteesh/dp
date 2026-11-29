@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, Pressable, ScrollView, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { ActivityIndicator, BackHandler, Pressable, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -126,6 +126,10 @@ function DialArc({ size, C, R, START, END, cur, lo, hi }: { size: number; C: num
 
 export default function WeatherScreen() {
   const insets = useSafeAreaInsets();
+  // الوضع الأفقي: هوامش أقل وعمودان في الصفحات بدل صفحات رأسية مضغوطة
+  const { width: winW, height: winH } = useWindowDimensions();
+  const land = winW > winH;
+  const side = Math.max(insets.left, insets.right);
   const router = useRouter();
   const units = useWeather((s) => s.units);
   const rainAlert = useWeather((s) => s.rainAlert);
@@ -236,8 +240,8 @@ export default function WeatherScreen() {
     }
   };
 
-  const topPad = insets.top + 62;
-  const botPad = Math.max(insets.bottom, 10) + 96;
+  const topPad = land ? insets.top + 52 : insets.top + 62;
+  const botPad = land ? Math.max(insets.bottom, 8) + 8 : Math.max(insets.bottom, 10) + 96;
 
   const stat = (icon: string, value: string, label: string) => (
     <View style={{ flex: 1, alignItems: "center", gap: 4 }}>
@@ -274,7 +278,7 @@ export default function WeatherScreen() {
       <View pointerEvents="none" style={{ position: "absolute", top: -170, alignSelf: "center", width: 520, height: 420, borderRadius: 260, backgroundColor: sky[0], opacity: 0.28 }} />
 
       {/* الترويسة (ثابتة فوق الصفحات) */}
-      <View style={{ position: "absolute", top: insets.top + 8, start: 16, end: 16, zIndex: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+      <View style={{ position: "absolute", top: insets.top + 8, start: 16 + side, end: 16 + side, zIndex: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         {roundBtn("options-outline", "الوحدات والتنبيهات", () => setOptSheet(true))}
         <View style={{ alignItems: "center" }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -323,7 +327,104 @@ export default function WeatherScreen() {
           {H > 0 ? (
             <ScrollView ref={pager} pagingEnabled showsVerticalScrollIndicator={false} onMomentumScrollEnd={onEnd} bounces={false} decelerationRate="fast">
               {/* ───────── الصفحة 1: الآن + الساعات ───────── */}
-              <View style={{ height: H, paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 16, gap: 12 }}>
+              <View style={{ height: H, paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 16 + side, gap: 12, flexDirection: land ? "row" : "column" }}>
+                {land ? (
+                  <>
+                    <View style={{ flex: 1 }}>
+                {/* بطاقة البطل */}
+                <Glass colors={sky} style={{ flex: 1, paddingVertical: 14, paddingHorizontal: 16, justifyContent: "space-between" }} radius={34}>
+                  <View style={{ alignItems: "center" }}>
+                    <WeatherGlyph code={code} isDay={isDay} size={land ? 72 : H < 700 ? 130 : 168} />
+                    <Text style={{ fontSize: land ? 54 : H < 700 ? 84 : 104, lineHeight: land ? 60 : H < 700 ? 92 : 112, color: W, fontVariant: ["tabular-nums"], marginTop: -4 }}>{T(temp)}</Text>
+                    <Text w="bold" style={{ fontSize: 22, color: W }}>
+                      {labelOf(code, isDay)}
+                    </Text>
+                    <Text style={{ fontSize: 12.5, color: W, opacity: 0.75, marginTop: 2 }}>
+                      {showNow ? `يُحسّ كـ ${T(w.now.feels)}` : `${pick.time.slice(0, 10) === todayKey ? "اليوم" : "غدًا"} · الساعة ${timeOf(pick.time)}`}
+                      {today ? ` · العظمى ${T(today.max)} · الصغرى ${T(today.min)}` : ""}
+                    </Text>
+                  </View>
+                  <View style={{ flexDirection: "row", borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.18)", paddingTop: 12 }}>
+                    {stat("flag-outline", fmtWind(w.now.wind, units), "الرياح")}
+                    {stat("water-outline", `${Math.round(w.now.humidity)}%`, "الرطوبة")}
+                    {stat("umbrella-outline", `${Math.round(pop)}%`, "احتمال المطر")}
+                  </View>
+                </Glass>
+
+                    </View>
+                    <View style={{ flex: 1, gap: 12, justifyContent: "center" }}>
+                {hasBanner ? (
+                  <View style={{ gap: 6 }}>
+                    {alerts.slice(0, 1).map((a) => (
+                      <View key={a.kind} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: a.level === 2 ? "#DC2626" : "#F59E0B", borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 }}>
+                        <Ionicons name="warning" size={20} color={W} />
+                        <Text w="bold" numberOfLines={1} style={{ color: W, fontSize: 13, flex: 1 }}>
+                          {a.title} · {whenText(w, a.time)}
+                        </Text>
+                      </View>
+                    ))}
+                    {rain && rain.state !== "none" ? (
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: DS.glassStrong, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 }}>
+                        <Ionicons name="rainy-outline" size={20} color={W} />
+                        <Text w="semi" numberOfLines={1} style={{ color: W, fontSize: 13, flex: 1 }}>
+                          {rain.text}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+                ) : null}
+
+                {/* لوحة الساعات: اليوم / غدًا / 7 أيام */}
+                <Glass style={{ padding: 12, gap: 10 }} radius={28}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    {(
+                      [
+                        { k: "today", label: "اليوم" },
+                        { k: "tomorrow", label: "غدًا" },
+                      ] as const
+                    ).map((t) => (
+                      <Pressable key={t.k} onPress={() => pickTab(t.k)} style={{ paddingHorizontal: 16, paddingVertical: 6, borderRadius: 16, backgroundColor: tab === t.k ? W : "transparent" }}>
+                        <Text w={tab === t.k ? "bold" : "semi"} style={{ fontSize: 13, color: tab === t.k ? DS.night : W, opacity: tab === t.k ? 1 : 0.75 }}>
+                          {t.label}
+                        </Text>
+                      </Pressable>
+                    ))}
+                    <View style={{ flex: 1 }} />
+                    <Pressable onPress={() => goPage(2)} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                      <Text w="semi" style={{ fontSize: 12.5, color: W, opacity: 0.75 }}>
+                        7 أيام
+                      </Text>
+                      <Ionicons name="chevron-down" size={14} color={W} style={{ opacity: 0.75 }} />
+                    </Pressable>
+                  </View>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                    {hourList.length === 0 ? (
+                      <Text style={{ color: W, opacity: 0.6, paddingVertical: 20 }}>لا بيانات لهذا اليوم</Text>
+                    ) : (
+                      hourList.map(({ h, i }) => {
+                        const on = i === sel;
+                        const hrDay = isDayAt(h.time, w.days, true);
+                        return (
+                          <Pressable
+                            key={h.time}
+                            onPress={() => setSel(i)}
+                            style={{ width: 64, paddingVertical: 10, borderRadius: 22, alignItems: "center", gap: 3, backgroundColor: on ? W : DS.glass, borderWidth: on ? 0 : 1, borderColor: DS.glassBorder }}
+                          >
+                            <Text style={{ fontSize: 11, color: on ? DS.night : W, opacity: on ? 0.8 : 0.7 }}>{i === 0 ? "الآن" : timeOf(h.time)}</Text>
+                            <WeatherGlyph code={h.code} isDay={hrDay} size={34} />
+                            <Text w="bold" style={{ fontSize: 15, color: on ? DS.night : W }}>
+                              {T(h.temp)}
+                            </Text>
+                          </Pressable>
+                        );
+                      })
+                    )}
+                  </ScrollView>
+                </Glass>
+                    </View>
+                  </>
+                ) : (
+                  <>
                 {hasBanner ? (
                   <View style={{ gap: 6 }}>
                     {alerts.slice(0, 1).map((a) => (
@@ -348,8 +449,8 @@ export default function WeatherScreen() {
                 {/* بطاقة البطل */}
                 <Glass colors={sky} style={{ flex: 1, paddingVertical: 14, paddingHorizontal: 16, justifyContent: "space-between" }} radius={34}>
                   <View style={{ alignItems: "center" }}>
-                    <WeatherGlyph code={code} isDay={isDay} size={H < 700 ? 130 : 168} />
-                    <Text style={{ fontSize: H < 700 ? 84 : 104, lineHeight: H < 700 ? 92 : 112, color: W, fontVariant: ["tabular-nums"], marginTop: -4 }}>{T(temp)}</Text>
+                    <WeatherGlyph code={code} isDay={isDay} size={land ? 72 : H < 700 ? 130 : 168} />
+                    <Text style={{ fontSize: land ? 54 : H < 700 ? 84 : 104, lineHeight: land ? 60 : H < 700 ? 92 : 112, color: W, fontVariant: ["tabular-nums"], marginTop: -4 }}>{T(temp)}</Text>
                     <Text w="bold" style={{ fontSize: 22, color: W }}>
                       {labelOf(code, isDay)}
                     </Text>
@@ -412,6 +513,8 @@ export default function WeatherScreen() {
                     )}
                   </ScrollView>
                 </Glass>
+                  </>
+                )}
               </View>
 
               {/* ───────── الصفحة 2: اليوم (نيلي) ───────── */}
@@ -435,9 +538,9 @@ export default function WeatherScreen() {
               </View>
 
               {/* ───────── الصفحة 3: غدًا + الأسبوع ───────── */}
-              <View style={{ height: H, paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 16, gap: 12 }}>
+              <View style={{ height: H, paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 16 + side, gap: 12, flexDirection: land ? "row" : "column" }}>
                 {tmr ? (
-                  <Glass colors={skyOf(kindOf(tmr.code), true)} style={{ padding: 16 }} radius={32}>
+                  <Glass colors={skyOf(kindOf(tmr.code), true)} style={land ? { padding: 16, flex: 1 } : { padding: 16 }} radius={32}>
                     <View style={{ flexDirection: "row", alignItems: "center" }}>
                       <WeatherGlyph code={tmr.code} isDay size={92} />
                       <View style={{ flex: 1, alignItems: "flex-end" }}>
