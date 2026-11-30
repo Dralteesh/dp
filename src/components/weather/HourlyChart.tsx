@@ -24,7 +24,7 @@ export function HourlyChart({
   theme: Theme;
   units?: Units;
 }) {
-  const ref = useRef<ScrollView keyboardShouldPersistTaps="handled">(null);
+  const ref = useRef<ScrollView>(null);
   const n = hours.length;
   const W = n * COL;
   const temps = hours.map((h) => h.temp);

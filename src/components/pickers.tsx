@@ -117,7 +117,7 @@ function Wheel({
   onPick: (n: number) => void;
   format: (n: number) => string;
 }) {
-  const ref = useRef<FlatList keyboardShouldPersistTaps="handled"<number>>(null);
+  const ref = useRef<FlatList<number>>(null);
 
   useEffect(() => {
     const idx = Math.max(0, data.indexOf(value));

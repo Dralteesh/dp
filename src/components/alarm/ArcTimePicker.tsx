@@ -22,7 +22,7 @@ type WheelProps = {
 /** دولاب أرقام يتبع قوسًا دائريًا: الأرقام البعيدة تنحني نحو الخارج وتخفت */
 function ArcWheel({ values, index, onIndex, side, centerX, fontSize }: WheelProps) {
   const n = values.length;
-  const ref = useRef<ScrollView keyboardShouldPersistTaps="handled">(null);
+  const ref = useRef<ScrollView>(null);
   const mid = Math.floor(CYCLES / 2);
   const [offset, setOffset] = useState((mid * n + index) * ROW);
   const last = useRef(index);

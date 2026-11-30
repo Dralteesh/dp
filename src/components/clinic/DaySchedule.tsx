@@ -49,7 +49,7 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
   const update = useClinic((s) => s.updateAppointment);
   const [w, setW] = useState(0);
   const [editOpen, setEditOpen] = useState(false);
-  const scroller = useRef<ScrollView keyboardShouldPersistTaps="handled">(null);
+  const scroller = useRef<ScrollView>(null);
   const current = useRef(idxOf(date, today));
 
   const days = useMemo(() => Array.from({ length: SPAN * 2 + 1 }, (_, i) => addDays(today, SPAN - i)), [today]);

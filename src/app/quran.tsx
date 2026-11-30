@@ -122,7 +122,7 @@ function Reader({ startPage, onList }: { startPage: number; onList: () => void }
   const [sel, setSel] = useState<PageAyah | null>(null);
   const [saved, setSaved] = useState<Set<number>>(new Set());
   const [progress, setProgress] = useState<number | null>(null);
-  const listRef = useRef<FlatList keyboardShouldPersistTaps="handled"<number>>(null);
+  const listRef = useRef<FlatList<number>>(null);
 
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);

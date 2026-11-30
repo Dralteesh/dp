@@ -181,7 +181,7 @@ export default function WeatherScreen() {
   const [daysCount, setDaysCount] = useState(7);
   const [H, setH] = useState(0);
   const [page, setPage] = useState(0);
-  const pager = useRef<ScrollView keyboardShouldPersistTaps="handled">(null);
+  const pager = useRef<ScrollView>(null);
   useEffect(() => {
     setSel(0);
     setTab("today");

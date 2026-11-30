@@ -95,7 +95,7 @@ function Wheel({
   const base = count * (REPEATS / 2); // من مضاعفات count
   const half = Math.floor(VISIBLE / 2);
   const data = useMemo(() => Array.from({ length: total }, (_, i) => i), [total]);
-  const listRef = useRef<FlatList keyboardShouldPersistTaps="handled"<number>>(null);
+  const listRef = useRef<FlatList<number>>(null);
   const [center, setCenter] = useState(base + initialValue);
   const mod = (n: number) => ((n % count) + count) % count;
 
