@@ -52,7 +52,7 @@ src/
 ## 4) دورة حياة التطبيق (`src/app/_layout.tsx`)
 1. `setupRTL()` يفرض RTL (أول تشغيل على هاتف غير عربي يحتاج إعادة فتح؛ تظهر رسالة).
 2. تُحمَّل الخطوط (Cairo، AmiriQuran) وتُنتظر **ترطيب المخازن** `useHydrated([...])` (`lib/hydration.ts`): planner, clinic, settings, alarms, device, prayerLog, extras, countdowns. لا يُعرض شيء قبل `ready`.
-3. بعد الجاهزية: إخفاء الـSplash، **ترحيل العيادة** `runClinicLinkMigration()` (مرة واحدة)، فتح الواجهة المناسبة حسب `settings.uiMode` (`"planner"` الجديدة أو `"classic"`؛ القيمة الافتراضية في `useSettings`)، ومعالجة ضغط الإشعارات.
+3. بعد الجاهزية: إخفاء الـSplash، **ترحيل العيادة** `runClinicLinkMigration()` (مرة واحدة)، فتح الواجهة المناسبة حسب `settings.uiMode` (`"classic"` الافتراضية، أو `"planner"` الجديدة باختيار المستخدم؛ أول فتح بعد التحديث يحوّل مرة واحدة إلى الكلاسيكية عبر العلامة `dp.ui.classic-default.v1`)، ومعالجة ضغط الإشعارات.
 4. الشجرة: `GestureHandlerRootView > ThemeRoot > [AppSync, CloudSync] > Stack(tabs, ringing) + QuickAddSheet + LockGate`.
    - `ThemeRoot`: يحقن ألوان الأنواع كمتغيرات CSS (`bg-hospital`، `bg-private`...).
    - `AppSync` (بلا واجهة): يعيد جدولة **الإشعارات والمنبّه والودجتات** كلما تغيّرت البيانات أو عاد التطبيق للواجهة.

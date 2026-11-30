@@ -23,6 +23,7 @@ import { Text } from "@/components/ui/Text";
 import { getAlarmModule } from "@/lib/alarm";
 import { handlePrayerResponse } from "@/lib/notifications";
 import { useHydrated } from "@/lib/hydration";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { runClinicLinkMigration } from "@/lib/migrateClinic";
 import { setupRTL } from "@/lib/rtl";
 import { useAlarms } from "@/store/useAlarms";
@@ -38,6 +39,7 @@ SplashScreen.preventAutoHideAsync();
 
 // يجب أن يُنفَّذ قبل أول رسم للواجهة
 const RTL_OK = setupRTL();
+const CLASSIC_DEFAULT_KEY = "dp.ui.classic-default.v1";
 
 export default function RootLayout() {
   const router = useRouter();
@@ -48,16 +50,26 @@ export default function RootLayout() {
   const hydrated = useHydrated([usePlanner, useClinic, useSettings, useAlarms, useDevice, usePrayerLog, useExtras, useCountdowns]);
   const ready = fontsLoaded && hydrated;
 
-  // عند أول فتح: الواجهة الجديدة هي الافتراضية، والكلاسيكية خيار بديل (من الإعدادات أو زر التبديل)
+  // عند أول فتح: الواجهة الكلاسيكية هي الافتراضية، والجديدة خيار بديل (من الإعدادات أو زر التبديل)
   const launched = useRef(false);
   useEffect(() => {
     if (!ready || launched.current) return;
     launched.current = true;
-    // بعد تحويل احتياطي تلقائي في الجلسة السابقة: جرّب الواجهة الأساسية مجددًا
-    if (useSettings.getState().uiFallback) useSettings.getState().update({ uiMode: "planner", uiFallback: false });
-    if (useSettings.getState().uiMode === "planner" && (pathname === "/" || pathname === "")) {
-      router.replace("/planner/home" as never);
-    }
+    (async () => {
+      const st = useSettings.getState();
+      // مرة واحدة: اعتماد الكلاسيكية للمستخدمين الحاليين (كانت الجديدة افتراضية سابقًا). بعدها اختيارهم يُحترم.
+      try {
+        if (!(await AsyncStorage.getItem(CLASSIC_DEFAULT_KEY))) {
+          if (st.uiMode !== "classic" || st.uiFallback) st.update({ uiMode: "classic", uiFallback: false });
+          await AsyncStorage.setItem(CLASSIC_DEFAULT_KEY, "1");
+        }
+      } catch {}
+      // بعد تحويل احتياطي تلقائي من الواجهة الجديدة (عطل فيها): جرّبها مجددًا في الفتح التالي
+      if (useSettings.getState().uiFallback) useSettings.getState().update({ uiMode: "planner", uiFallback: false });
+      if (useSettings.getState().uiMode === "planner" && (pathname === "/" || pathname === "")) {
+        router.replace("/planner/home" as never);
+      }
+    })();
   }, [ready, pathname, router]);
 
   useEffect(() => {

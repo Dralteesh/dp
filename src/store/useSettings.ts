@@ -64,7 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   quickAdd: null,
   prayerTools: null,
   clinicTools: null,
-  uiMode: "planner",
+  uiMode: "classic",
   uiFallback: false,
   timeline: DEFAULT_TIMELINE,
   procedures: null,
