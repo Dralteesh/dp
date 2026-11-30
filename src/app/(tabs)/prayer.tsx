@@ -25,11 +25,35 @@ import { usePrayerTools } from "@/store/usePrayerTools";
 import { useSettings } from "@/store/useSettings";
 import { useWeather } from "@/store/useWeather";
 
+type NextT = ReturnType<typeof nextPrayer>;
+
+/** العدّاد بالثانية (ساعته الخاصة) */
+function LiveCountdown({ next }: { next: NextT }) {
+  const now = useNow(1000);
+  const remaining = Math.max(0, next.time.getTime() - now.getTime());
+  return (
+    <Text w="bold" className="text-white text-center" style={{ fontSize: 50, lineHeight: 64, marginTop: 6, fontVariant: ["tabular-nums"] }}>
+      {fmtCountdown(remaining)}
+    </Text>
+  );
+}
+
+/** مدار التقدّم (يتحرك كل ثانية) */
+function LiveRing({ sky, next }: { sky: Parameters<typeof SceneRing>[0]["sky"]; next: NextT }) {
+  const now = useNow(1000);
+  const remaining = next.time.getTime() - now.getTime();
+  const span = next.time.getTime() - next.previous.getTime();
+  const progress = Math.min(1, Math.max(0, 1 - remaining / span));
+  return <SceneRing sky={sky} progress={progress} />;
+}
+
 export default function PrayerScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const now = useNow(1000);
+  // الشاشة تتجدد كل 15 ثانية (يكفي لتغيّر الصلاة والسماء)؛ العدّاد والمدار لهما ساعتهما الخاصة (LiveCountdown/LiveRing)
+  // حتى لا تُعاد رسم الشاشة كلها كل ثانية فتتأخر الضغطات
+  const now = useNow(15_000);
   const prayerMethod = useSettings((s) => s.prayerMethod);
   const madhab = useSettings((s) => s.madhab);
   const prayerAdjust = useSettings((s) => s.prayerAdjust);
@@ -107,9 +131,6 @@ export default function PrayerScreen() {
     router.push("/weather" as never);
   }, [router]);
 
-  const remaining = next.time.getTime() - now.getTime();
-  const span = next.time.getTime() - next.previous.getTime();
-  const progress = Math.min(1, Math.max(0, 1 - remaining / span));
 
   // اللوح السفلي يتحدد ارتفاعه بمحتواه، والمشهد يستند إليه ويدخل تحته قليلًا
   const [panelH, setPanelH] = useState(340);
@@ -274,7 +295,7 @@ export default function PrayerScreen() {
 
       {/* مدار التقدّم ثم الأفق */}
       <View pointerEvents="none" style={sceneBox}>
-        <SceneRing sky={sky} progress={progress} />
+        <LiveRing sky={sky} next={next} />
         <SceneFront sky={sky} />
       </View>
 
@@ -326,13 +347,7 @@ export default function PrayerScreen() {
         </View>
 
         <Pressable onPress={openWeather} accessibilityLabel="فتح الطقس">
-          <Text
-            w="bold"
-            className="text-white text-center"
-            style={{ fontSize: 50, lineHeight: 64, marginTop: 6, fontVariant: ["tabular-nums"] }}
-          >
-            {fmtCountdown(remaining)}
-          </Text>
+          <LiveCountdown next={next} />
           <Text className="text-white text-center" style={{ opacity: 0.92 }}>
             {PRAYER_LABELS[next.key]} • {fmtTimeDate(next.time)}
           </Text>
