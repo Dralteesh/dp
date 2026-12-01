@@ -9,6 +9,7 @@ import { useRouter } from "expo-router";
 import { useProcedures } from "@/hooks/useProcedures";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Segmented } from "@/components/ui/Chip";
 import { Field } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { SectionHeader } from "@/components/ui/EmptyState";
@@ -143,7 +144,7 @@ function LogoPicker({
   title: string;
   hint: string;
   uri: string;
-  icon: "medkit" | "storefront";
+  icon: "medkit" | "storefront" | "ribbon";
   onChange: (v: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -246,6 +247,38 @@ export default function AppearanceScreen() {
           uri={s.clinicLogo}
           icon="storefront"
           onChange={(v) => s.update({ clinicLogo: v })}
+        />
+      </Card>
+
+      <SectionHeader title="مستندات PDF (وصفة، فاتورة، كشف حساب...)" />
+      <Card>
+        <Text className="text-xs text-muted mb-2 leading-5">تظهر هذه البيانات في ترويسة كل مستند. اترك الحقل فارغًا لإخفائه.</Text>
+        <Field
+          label="الاختصاص"
+          value={s.clinicSpecialty}
+          onChangeText={(v) => s.update({ clinicSpecialty: v })}
+          placeholder="طبيب أسنان — جراحة الفم والفكين"
+        />
+        <Field label="هاتف العيادة" value={s.clinicPhone} onChangeText={(v) => s.update({ clinicPhone: v })} keyboardType="phone-pad" placeholder="+963 ..." />
+        <Field label="العنوان" value={s.clinicAddress} onChangeText={(v) => s.update({ clinicAddress: v })} placeholder="المدينة - الشارع - بجانب ..." />
+        <Field label="رقم الترخيص / التسجيل" value={s.clinicLicense} onChangeText={(v) => s.update({ clinicLicense: v })} />
+        <LogoPicker
+          title="الختم (اختياري)"
+          hint="صورة الختم تظهر في خانة الختم أسفل المستند؛ دونها تبقى الخانة فارغة للختم اليدوي"
+          uri={s.clinicStamp}
+          icon="ribbon"
+          onChange={(v) => s.update({ clinicStamp: v })}
+        />
+        <Text w="semi" className="text-sm mt-3 mb-1.5">
+          لغة المستندات
+        </Text>
+        <Segmented
+          value={s.docLang}
+          onChange={(v) => s.update({ docLang: v })}
+          options={[
+            { value: "ar", label: "عربي فقط" },
+            { value: "both", label: "عربي + English" },
+          ]}
         />
       </Card>
       <SectionHeader title="شعارات العيادة في الخط الزمني" />

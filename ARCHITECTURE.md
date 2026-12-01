@@ -110,6 +110,7 @@ src/
 - **الضغط:** استورد `Pressable` من `@/components/ui/Press` (لا من react-native): منطقة ضغط أوسع وتسامح مع انزياح الإصبع. أي ScrollView/FlatList جديد يحتاج `keyboardShouldPersistTaps="handled"` وإلا ضاعت أول ضغطة عند فتح الكيبورد. الحد الأدنى للهدف اللمسي 40-44dp.
 - **SVG بحجم النسبة المئوية:** لا تستعمل `<Svg width="100%" height="100%">` لملء حاوية متغيّرة (تدوير الشاشة يُبقي الحجم القديم على أندرويد)؛ استعمل `components/ui/FitSvg` الذي يقيس ويمرّر أرقامًا.
 - **بطاقات الرئيسية:** كل كتلة داخل `BlockBox` (يقيس العرض)؛ استعمل `useCompact()` لشكل مدمج، وسجّل الحد الأدنى لعرضها في `MIN_SPAN` (`store/useHomeLayout.ts`).
+- **مستندات PDF:** القوالب في `lib/pdfHtml.ts` (HTML موحّد: `page()` + `patientBlock/cards/teethChart`)، والسياق من `lib/docCtx.ts: buildDocCtx()` (هوية العيادة من الإعدادات + ترقيم `RX-2026-0007` عبر `docSeq`). التصدير `lib/pdf.ts: sharePdf` (A4 + تضمين خط Cairo + `pdfStamp.restampPdf` للهوامش والترقيم). أي مستند جديد: دالة HTML تستعمل `page(ctx, kind, title, body)` ثم `sharePdf`، وأضف حالة في `scripts/test-pdf.ts`. لا تعتمد على `@page` للهوامش (أندرويد يتجاهله).
 - **منطق نقي أولًا:** ضع الحسابات في `src/lib` بلا React/مخازن، والواجهة تستدعيها (مثال: `needs.ts`, `periodic.ts`, `clinicLink.ts`).
 - لا تستعمل `useSmartPatient` للعرض فقط (ينشئ مواعيد تلقائية)؛ استعمل `usePatientTypes`.
 

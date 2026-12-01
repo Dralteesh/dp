@@ -1,3 +1,4 @@
+import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { Alert, View } from "react-native";
@@ -38,7 +39,7 @@ export default function ProfitScreen() {
   const r = useMemo(() => buildProfit(month, { sessions, payments, expenses, plans, patients }), [month, sessions, payments, expenses, plans, patients]);
   const byId = useMemo(() => new Map(patients.map((p) => [p.id, p.name])), [patients]);
 
-  const ctx = (): DocCtx => ({ clinicName: se.clinicName, doctorName: se.doctorName, logo: se.clinicLogo || undefined, currency, dateISO: toISO(new Date()) });
+  const ctx = (): DocCtx => buildDocCtx();
 
   const pdf = async () => {
     if (busy) return;

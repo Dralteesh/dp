@@ -58,6 +58,10 @@ jobs:
       - name: Finance tests
         run: npx --yes tsx scripts/test-finance.ts
 
+      # قوالب مستندات PDF (HTML) وإعادة الترقيم/الهوامش: تُفشل البناء إن فسدت الترويسة أو الترقيم أو الهروب من HTML
+      - name: PDF tests
+        run: npx --yes tsx scripts/test-pdf.ts
+
       # تحذير مبكر بأخطاء قاتلة (تعريف مكرّر/اسم غير معرّف) دون إيقاف البناء؛ بوّابة النجاح الفعلية هي Check JS bundle
       - name: Check types (fatal only)
         continue-on-error: true

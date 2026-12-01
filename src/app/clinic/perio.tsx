@@ -1,3 +1,4 @@
+import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, TextInput, View } from "react-native";
@@ -42,7 +43,7 @@ export default function PerioScreen() {
 
   if (!patient) return <Screen title="اللثة" back><Text className="text-muted">المريض غير موجود.</Text></Screen>;
   const mine = charts.filter((c) => c.patientId === patient.id).sort((a, b) => (a.date < b.date ? 1 : -1));
-  const ctx = (): DocCtx => ({ clinicName, doctorName, logo: clinicLogo || undefined, currency, dateISO: todayISO() });
+  const ctx = (): DocCtx => buildDocCtx();
 
   const pdf = async (date: string, teeth: Record<string, PerioTooth>) => {
     setBusy(true);

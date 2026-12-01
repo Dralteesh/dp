@@ -1,3 +1,4 @@
+import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { Alert, View } from "react-native";
@@ -70,7 +71,7 @@ export default function PatientDocsScreen() {
     });
 
   const exportSelected = async () => {
-    const ctx: DocCtx = { clinicName, doctorName, logo: clinicLogo || undefined, currency, dateISO: todayISO() };
+    const ctx: DocCtx = buildDocCtx();
     const docs: string[] = [];
     if (sel.has("statement"))
       docs.push(statementHtml(ctx, patient, sessions.filter((s) => s.patientId === patient.id), payments.filter((p) => p.patientId === patient.id), patientPlanFinance(plansAll, payments, expensesAll, patient.id).plans));

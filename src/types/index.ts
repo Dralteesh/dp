@@ -516,6 +516,20 @@ export type Settings = {
   clinicName: string;
   /** شعار العيادة الخاصة كنص data:image */
   clinicLogo: string;
+  /** هاتف العيادة (يظهر في ترويسة كل مستند PDF) */
+  clinicPhone: string;
+  /** عنوان العيادة */
+  clinicAddress: string;
+  /** رقم الترخيص/التسجيل المهني */
+  clinicLicense: string;
+  /** الاختصاص (مثل: طبيب أسنان — جراحة الفم والفكين) */
+  clinicSpecialty: string;
+  /** صورة الختم كنص data:image (اختياري، تظهر في خانة الختم) */
+  clinicStamp: string;
+  /** لغة تسميات المستندات: عربي فقط أو عربي مع الإنجليزية */
+  docLang: "ar" | "both";
+  /** عدّاد ترقيم المستندات لكل (نوع-سنة): RX-2026 ← آخر رقم مُصدَر */
+  docSeq: Record<string, number>;
   /** سعر الدولار بعملة العيادة (0 = غير مضبوط) */
   usdRate: number;
   /** أجر المناوبة/الدوام الواحد لكل نوع (بعملة العيادة) */

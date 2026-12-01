@@ -1,3 +1,4 @@
+import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, View } from "react-native";
@@ -40,7 +41,7 @@ export default function ConsentsScreen() {
 
   if (!patient) return <Screen title="الموافقات" back><Text className="text-muted">المريض غير موجود.</Text></Screen>;
   const list = all.filter((c) => c.patientId === patient.id).sort((a, b) => b.createdAt - a.createdAt);
-  const ctx = (): DocCtx => ({ clinicName, doctorName, logo: clinicLogo || undefined, currency, dateISO: todayISO() });
+  const ctx = (): DocCtx => buildDocCtx();
 
   const print = async (title: string, body: string) => {
     setBusy(true);

@@ -1,3 +1,4 @@
+import { buildDocCtx } from "@/lib/docCtx";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import { DateField } from "@/components/pickers";
@@ -41,7 +42,7 @@ export function PatientDocs({ patient }: { patient: Patient }) {
   const green = TYPE_META.private.hex;
 
   const rxList = allRx.filter((r) => r.patientId === patient.id).sort((a, b) => (a.date < b.date ? 1 : -1));
-  const ctx = (): DocCtx => ({ clinicName, doctorName, logo: clinicLogo || undefined, currency, dateISO: todayISO() });
+  const ctx = (): DocCtx => buildDocCtx();
 
   const run = async (html: string, name: string) => {
     setBusy(true);

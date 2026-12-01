@@ -1,3 +1,4 @@
+import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, View } from "react-native";
@@ -93,7 +94,7 @@ export default function InvoicesScreen() {
     setDate(todayISO());
   };
 
-  const ctx = (): DocCtx => ({ clinicName, doctorName, logo: clinicLogo || undefined, currency, dateISO: todayISO() });
+  const ctx = (): DocCtx => buildDocCtx();
   const pdf = async (inv: Pick<Invoice, "number" | "date" | "lines" | "discount" | "notes" | "patientId">) => {
     const p = byId.get(inv.patientId);
     if (!p) return;

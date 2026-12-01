@@ -1,3 +1,4 @@
+import { buildDocCtx } from "@/lib/docCtx";
 import { todayISO } from "@/lib/dates";
 import { sharePdf } from "@/lib/pdf";
 import { patientPlanFinance } from "@/lib/planFinance";
@@ -13,7 +14,7 @@ export async function shareReceipt(paymentId: string): Promise<string | null> {
   const patient = st.patients.find((p) => p.id === payment.patientId);
   if (!patient) return "المريض غير موجود.";
   const se = useSettings.getState();
-  const ctx: DocCtx = { clinicName: se.clinicName, doctorName: se.doctorName, logo: se.clinicLogo || undefined, currency: se.currency, dateISO: todayISO() };
+  const ctx: DocCtx = buildDocCtx();
   const fin = patientPlanFinance(st.plans, st.payments, st.expenses, patient.id);
   const pf = payment.planId ? fin.plans.find((x) => x.plan.id === payment.planId) : undefined;
   const balance = patientBalance(patient.id, st.sessions, st.payments).balance;
