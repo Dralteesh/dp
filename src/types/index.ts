@@ -496,6 +496,8 @@ export type Settings = {
   quickAdd: QuickAddItem[] | null;
   /** أدوات نافذة الصلاة (ضغط مطوّل على تبويب الصلاة) بترتيب المستخدم؛ null = الافتراضي */
   prayerTools: string[] | null;
+  /** واجهة الصلاة: الكلاسيكية (classic) أو الجبلية (scenic) */
+  prayerUi: "classic" | "scenic";
   /** أدوات نافذة العيادة (ضغط مطوّل على تبويب العيادة)؛ null = الكل بالترتيب الافتراضي */
   clinicTools: string[] | null;
   /** الواجهة المعتمدة عند فتح التطبيق: الجديدة (planner) أو الكلاسيكية (classic) */

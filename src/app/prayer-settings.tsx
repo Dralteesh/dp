@@ -67,6 +67,12 @@ export default function PrayerSettingsScreen() {
   return (
     <Screen title={`إعدادات الصلاة • ${s.location?.name ?? CITY.name}`} back>
       <Card>
+        <FieldRow label="واجهة الصلاة">
+          <View className="flex-row gap-2">
+            <Chip label="الكلاسيكية" selected={s.prayerUi !== "scenic"} color="#16A34A" onPress={() => s.update({ prayerUi: "classic" })} />
+            <Chip label="الجبلية" selected={s.prayerUi === "scenic"} color="#16A34A" onPress={() => s.update({ prayerUi: "scenic" })} />
+          </View>
+        </FieldRow>
         <FieldRow label="الموقع (للمواقيت والقبلة)">
           <View className="flex-row gap-2">
             <View className="flex-1">
