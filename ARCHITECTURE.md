@@ -78,6 +78,8 @@ src/
 
 **TimeGrid (`components/calendar/TimeGrid.tsx`):** غلاف المكتبة: يحوّل `agendaFor` إلى أحداث (نافذة ±21 يومًا)، السحب يحدّث `useClinic.updateAppointment` أو `usePlanner.updateEvent` بعد فحص `findClashes`؛ المتكرّر/الأطول من يوم لا يُسحب. يُستعمل في `(tabs)/calendar` (وضع «أسبوع») و`planner/schedule` (زر «أسبوع»). المكتبة لا تدعم RTL فنفرض `direction:ltr` داخلها. اعتماديات: luxon, rrule, lodash.*, expo-haptics.
 
+**التوقيع بالإصبع:** `components/ui/SignaturePad.tsx` + `lib/signature.ts` (مسارات SVG فقط، تُتحقَّق بنمط صارم قبل التضمين). يُخزَّن في `ConsentRecord.signature` (اختياري، بلا ترحيل) ويظهر في `consentHtml`. لم يُربط بعدُ بالإيصالات.
+
 ## 6) المخازن (zustand + persist)
 | المخزن | مفتاح التخزين | ما يحفظه | التخزين |
 |---|---|---|---|

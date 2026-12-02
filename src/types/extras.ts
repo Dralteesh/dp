@@ -116,6 +116,8 @@ export type ConsentRecord = {
   date: string;
   /** وُقّع على الورق/الشاشة */
   signed: boolean;
+  /** توقيع المريض المرسوم على الشاشة (مسارات SVG) */
+  signature?: { w: number; h: number; paths: string[] };
   createdAt: number;
 };
 

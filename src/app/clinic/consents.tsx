@@ -11,12 +11,14 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
+import { SignaturePad } from "@/components/ui/SignaturePad";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { CONSENT_TEMPLATES, fillConsent } from "@/lib/consents";
 import { fmtDateShort, todayISO } from "@/lib/dates";
 import { sharePdf } from "@/lib/pdf";
 import { consentHtml, type DocCtx } from "@/lib/pdfHtml";
+import type { ConsentRecord } from "@/types/extras";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
@@ -38,14 +40,15 @@ export default function ConsentsScreen() {
   const [pick, setPick] = useState(false);
   const [draft, setDraft] = useState<{ templateId: string; title: string; body: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [signingId, setSigningId] = useState<string | null>(null);
 
   if (!patient) return <Screen title="الموافقات" back><Text className="text-muted">المريض غير موجود.</Text></Screen>;
   const list = all.filter((c) => c.patientId === patient.id).sort((a, b) => b.createdAt - a.createdAt);
   const ctx = (): DocCtx => buildDocCtx();
 
-  const print = async (title: string, body: string) => {
+  const print = async (title: string, body: string, signature?: ConsentRecord["signature"]) => {
     setBusy(true);
-    const err = await sharePdf(consentHtml(ctx(), patient, title, body), `${title}-${patient.name}`);
+    const err = await sharePdf(consentHtml(ctx(), patient, title, body, signature), `${title}-${patient.name}`);
     setBusy(false);
     if (err) Alert.alert("PDF", err);
   };
@@ -71,8 +74,9 @@ export default function ConsentsScreen() {
                 </View>
               </View>
               <View className="flex-row flex-wrap gap-2 mt-3">
-                <Chip label="PDF" icon="share-outline" color={green} onPress={() => !busy && print(c.title, c.body)} />
-                <Chip label={c.signed ? "إلغاء التوقيع" : "تم التوقيع"} icon="checkmark" onPress={() => update(c.id, { signed: !c.signed })} />
+                <Chip label="PDF" icon="share-outline" color={green} onPress={() => !busy && print(c.title, c.body, c.signature)} />
+                <Chip label="وقّع على الشاشة" icon="create-outline" color={green} onPress={() => setSigningId(c.id)} />
+                <Chip label={c.signed ? "إلغاء التوقيع" : "تم التوقيع"} icon="checkmark" onPress={() => update(c.id, { signed: !c.signed, ...(c.signed ? { signature: undefined } : {}) })} />
                 <Pressable
                   hitSlop={8}
                   className="justify-center"
@@ -90,6 +94,16 @@ export default function ConsentsScreen() {
           ))
         )}
       </View>
+
+      <SignaturePad
+        visible={!!signingId}
+        title={`توقيع ${patient.name}`}
+        onCancel={() => setSigningId(null)}
+        onSave={(sig) => {
+          if (signingId) update(signingId, { signature: sig, signed: true });
+          setSigningId(null);
+        }}
+      />
 
       <Sheet visible={pick} onClose={() => setPick(false)} title="اختر النموذج">
         {CONSENT_TEMPLATES.map((t) => (
