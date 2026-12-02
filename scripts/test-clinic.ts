@@ -1,0 +1,116 @@
+/**
+ * اختبارات منطق الربط في العيادة (clinicLink / workflows / needs): npx --yes tsx scripts/test-clinic.ts
+ * تُشغَّل في GitHub Actions قبل البناء. أي فشل يوقف البناء.
+ * ملاحظة: completeVisit نفسها تقرأ المخازن (zustand + SecureStore) فلا تعمل خارج التطبيق؛ نختبر هنا الدوال النقية التي تعتمد عليها.
+ */
+import { findOpenFor, isPlanProcedure, itemTeeth, itemsForTeeth, openItems, scheduledItemIds, splitTeeth } from "../src/lib/clinicLink";
+import { computeNeeds } from "../src/lib/needs";
+import { flowPosOf, nextStepAfter } from "../src/lib/workflows";
+
+let failed = 0;
+const eq = (name: string, got: unknown, want: unknown) => {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  if (!ok) failed++;
+  console.log(`${ok ? "✓" : "✗"} ${name}${ok ? "" : `\n    got:  ${JSON.stringify(got)}\n    want: ${JSON.stringify(want)}`}`);
+};
+
+const TODAY = "2026-12-01";
+const patient = (id: string, status = "active") => ({ id, name: `م${id}`, status }) as any;
+const item = (id: string, procedure: string, extra: Record<string, unknown> = {}) => ({ id, procedure, cost: 100, done: false, ...extra }) as any;
+const plan = (id: string, patientId: string, items: any[]) => ({ id, patientId, title: id, items, createdAt: 1 }) as any;
+const appt = (id: string, patientId: string, date: string, extra: Record<string, unknown> = {}) =>
+  ({ id, patientId, date, startTime: "10:00", durationMin: 30, procedure: "x", status: "scheduled", createdAt: 1, ...extra }) as any;
+const base = { patients: [patient("p1")], plans: [] as any[], appointments: [] as any[], sessions: [] as any[], labOrders: [] as any[], orthoCases: [] as any[], waitlist: [] as any[], today: TODAY };
+
+// ── clinicLink ──
+eq("الكشف لا يُنشئ بند خطة", isPlanProcedure("كشف"), false);
+eq("المراجعة لا تُنشئ بند خطة", isPlanProcedure("مراجعة تقويم"), false);
+eq("الحشو بند خطة", isPlanProcedure("حشو ضوئي"), true);
+eq("إجراء فارغ ليس بند خطة", isPlanProcedure("  "), false);
+eq("أسنان من tooth قديم", itemTeeth({ tooth: "16، 17-18" } as any), ["16", "17", "18"]);
+eq("teeth تغلب tooth", itemTeeth({ teeth: ["26"], tooth: "16" } as any), ["26"]);
+eq("splitTeeth يتجاهل غير الأرقام", splitTeeth("علوي 16 / x"), ["16"]);
+eq("بند لكل سنّ", itemsForTeeth("حشو", ["16", "17"], [], 1).map((x) => x.teeth), [["16"], ["17"]]);
+eq("بلا أسنان = بند واحد بلا سنّ", itemsForTeeth("حشو", [], [], 1).length, 1);
+
+// منع تكرار البند المفتوح لنفس (الإجراء، السنّ)
+{
+  const opens = openItems([plan("A", "p1", [item("i1", "حشو", { teeth: ["16"] }), item("i2", "حشو", { teeth: ["17"], done: true }), item("i3", "قلع")])], "p1");
+  eq("المنجز لا يظهر مفتوحًا", opens.map((o) => o.item.id), ["i1", "i3"]);
+  eq("نفس الإجراء والسنّ = موجود", findOpenFor(opens, "حشو", "16")?.item.id, "i1");
+  eq("سنّ مختلف = غير موجود", findOpenFor(opens, "حشو", "17"), undefined);
+  eq("إجراء مختلف = غير موجود", findOpenFor(opens, "تلبيس", "16"), undefined);
+  eq("بلا سنّ يطابق بندًا بلا أسنان", findOpenFor(opens, "قلع", undefined)?.item.id, "i3");
+  eq("بلا سنّ لا يطابق بندًا بأسنان", findOpenFor(opens, "حشو", undefined), undefined);
+  eq("بنود مريض آخر لا تظهر", openItems([plan("B", "p2", [item("z", "حشو")])], "p1"), []);
+}
+
+// البند المجدول
+{
+  const s = scheduledItemIds(
+    [
+      appt("a1", "p1", "2026-12-05", { planItemIds: ["i1"] }),
+      appt("a2", "p1", "2026-11-20", { planItemIds: ["i2"] }), // ماضٍ
+      appt("a3", "p1", "2026-12-06", { planItemIds: ["i3"], status: "cancelled" }),
+      appt("a4", "p1", TODAY, { planItemIds: ["i4"], status: "arrived" }),
+    ],
+    TODAY,
+  );
+  eq("المجدول القادم والواصل فقط", [...s].sort(), ["i1", "i4"]);
+}
+
+// ── workflows: المرحلة التالية ──
+eq("زرع - جراحة ← اندماج بعد 90 يومًا", nextStepAfter(item("x", "زرع - جراحة"), "2026-12-01")?.dueOn, "2027-03-01");
+eq("اسم المرحلة التالية", nextStepAfter(item("x", "زرع - جراحة"), "2026-12-01")?.label, "زرع - كشف اندماج وطبعة");
+eq("عصب - فتح ← حشو قنوات بعد 7", nextStepAfter(item("x", "عصب - فتح وتنظيف"), "2026-12-01")?.dueOn, "2026-12-08");
+eq("آخر مرحلة ← لا تالية", nextStepAfter(item("x", "زرع - تركيب تاج"), "2026-12-01"), null);
+eq("إجراء بلا مسار ← لا تالية", nextStepAfter(item("x", "حشو ضوئي"), "2026-12-01"), null);
+eq("flow الصريح يغلب الاسم", nextStepAfter(item("x", "أي اسم", { flow: { id: "crown", step: 0 } }), "2026-12-01")?.label, "تاج - تجربة");
+eq("المرحلة المتقدمة تغلب العامة", flowPosOf(item("x", "تركيب تاج زرع"))?.step, 2);
+eq("نهاية الشهر تُحسب صحيحًا", nextStepAfter(item("x", "عصب - فتح وتنظيف"), "2026-12-28")?.dueOn, "2027-01-04");
+
+// ── needs: «يحتاجون موعدًا» ──
+{
+  const plans = [plan("A", "p1", [item("i1", "حشو", { teeth: ["16"] }), item("i2", "حشو", { teeth: ["17"] })])];
+  const r = computeNeeds({ ...base, plans });
+  eq("بنود بلا موعد تُجمَّع في صف واحد", r.length, 1);
+  eq("الصف يضم البندين وأسنانهما", [r[0].planItemIds, r[0].teeth], [["i1", "i2"], ["16", "17"]]);
+
+  const booked = computeNeeds({ ...base, plans, appointments: [appt("a1", "p1", "2026-12-03", { planItemIds: ["i1"] })] });
+  eq("البند المجدول يختفي ويبقى الآخر", booked[0].planItemIds, ["i2"]);
+
+  const allBooked = computeNeeds({ ...base, plans, appointments: [appt("a1", "p1", "2026-12-03", { planItemIds: ["i1", "i2"] })] });
+  eq("كل البنود مجدولة ← لا صفوف", allBooked.length, 0);
+
+  const afterCancel = computeNeeds({ ...base, plans, appointments: [appt("a1", "p1", "2026-12-03", { planItemIds: ["i1", "i2"], status: "cancelled" })] });
+  eq("إلغاء الموعد يعيد البنود", afterCancel[0].planItemIds, ["i1", "i2"]);
+
+  const done = computeNeeds({ ...base, plans: [plan("A", "p1", [item("i1", "حشو", { done: true })])] });
+  eq("المنجز لا يظهر", done.length, 0);
+}
+{
+  const mk = (dueOn?: string) => [plan("A", "p1", [item("i1", "عصب - حشو قنوات", { dueOn })])];
+  eq("بند بتاريخ بعد النافذة لا يظهر", computeNeeds({ ...base, plans: mk("2026-12-20") }).length, 0);
+  eq("النافذة 30 يومًا تُظهره", computeNeeds({ ...base, plans: mk("2026-12-20"), windowDays: 30 }).length, 1);
+  const late = computeNeeds({ ...base, plans: mk("2026-11-28") })[0];
+  eq("متأخر", [late.overdue, late.reason], [true, "متأخر 3 يومًا"]);
+  eq("اليوم", computeNeeds({ ...base, plans: mk(TODAY) })[0].reason, "اليوم");
+  eq("بند بلا تاريخ يظهر", computeNeeds({ ...base, plans: mk(undefined) })[0].reason, "بند خطة بلا موعد");
+  eq("مريض غير نشط لا يظهر", computeNeeds({ ...base, patients: [patient("p1", "archived")], plans: mk(TODAY) }).length, 0);
+}
+{
+  const plans = [
+    plan("A", "p1", [item("a", "حشو", { dueOn: "2026-12-05" })]),
+    plan("B", "p1", [item("b", "قلع", { dueOn: "2026-11-25" })]),
+    plan("C", "p1", [item("c", "تبييض")]),
+  ];
+  eq("الأعجل أولًا (المتأخر ثم القريب ثم بلا تاريخ)", computeNeeds({ ...base, plans }).map((r) => r.planItemIds[0]), ["b", "a", "c"]);
+}
+{
+  const w = { id: "w1", patientId: "p1", procedure: "تبييض", status: "waiting", createdAt: 1 } as any;
+  eq("قائمة الانتظار اليدوية", computeNeeds({ ...base, waitlist: [w] }).map((r) => r.kind), ["manual"]);
+  eq("المنتهية لا تظهر", computeNeeds({ ...base, waitlist: [{ ...w, status: "done" }] }).length, 0);
+}
+
+if (failed) throw new Error(`${failed} اختبار فشل`);
+console.log("\nكل الاختبارات نجحت");

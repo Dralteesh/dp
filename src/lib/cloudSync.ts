@@ -32,16 +32,29 @@ function listSlice<S>(
   table: string,
   store: { getState: () => S; setState: (fn: (s: S) => Partial<S>) => void },
   key: keyof S,
+  /** حقول تبقى على الجهاز ولا تُرفع للسحابة (توقيعات المرضى)، وتُحفظ محليًا عند الدمج */
+  localOnly: string[] = [],
 ): Slice {
+  const strip = (i: Item): Item => {
+    if (!localOnly.length) return i;
+    const c = { ...i };
+    for (const f of localOnly) delete c[f];
+    return c;
+  };
   return {
     table,
-    get: () => (store.getState()[key] as unknown as Item[]) ?? [],
+    get: () => (((store.getState()[key] as unknown as Item[]) ?? []) as Item[]).map(strip),
     merge: (ups, rm) =>
       store.setState((s) => {
         const cur = (s[key] as unknown as Item[]) ?? [];
-        const upMap = new Map(ups.map((u) => [u.id, u]));
+        const upMap = new Map(ups.map((u) => [u.id, strip(u)]));
         const rmSet = new Set(rm);
-        const next = cur.filter((i) => !rmSet.has(i.id)).map((i) => upMap.get(i.id) ?? i);
+        const keep = (mine: Item, up: Item): Item => {
+          const o = { ...up };
+          for (const f of localOnly) if (mine[f] !== undefined) o[f] = mine[f];
+          return o;
+        };
+        const next = cur.filter((i) => !rmSet.has(i.id)).map((i) => (upMap.has(i.id) ? keep(i, upMap.get(i.id)!) : i));
         const have = new Set(cur.map((i) => i.id));
         for (const u of ups) if (!have.has(u.id)) next.push(u);
         return { [key]: next } as unknown as Partial<S>;
@@ -142,7 +155,8 @@ const SLICES: Slice[] = [
   listSlice("clinic_waitlist", useExtras as any, "waitlist" as any),
   listSlice("clinic_sterilization", useExtras as any, "sterilization" as any),
   listSlice("clinic_ortho_cases", useExtras as any, "orthoCases" as any),
-  listSlice("clinic_consents", useExtras as any, "consents" as any),
+  // التوقيع بالإصبع بيانات حسّاسة: يبقى على الجهاز ولا يُرفع (النسخ الاحتياطي المشفّر يحمله)
+  listSlice("clinic_consents", useExtras as any, "consents" as any, ["signature"]),
   listSlice("clinic_install_plans", useExtras as any, "installPlans" as any),
   listSlice("clinic_lab_orders", useExtras as any, "labOrders" as any),
   listSlice("clinic_perio_charts", useExtras as any, "perioCharts" as any),
