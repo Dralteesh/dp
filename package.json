@@ -27,6 +27,7 @@
     "expo-document-picker": "~14.0.0",
     "expo-file-system": "~19.0.0",
     "expo-font": "~14.0.0",
+    "expo-haptics": "~15.0.0",
     "expo-image-manipulator": "~14.0.0",
     "expo-image-picker": "~17.0.0",
     "expo-linking": "~8.0.0",
@@ -43,9 +44,13 @@
     "expo-status-bar": "~3.0.0",
     "expo-video": "~3.0.0",
     "fzstd": "^0.1.1",
-    "pdf-lib": "^1.17.1",
+    "lodash.debounce": "^4.0.8",
+    "lodash.isequal": "^4.5.0",
+    "lodash.merge": "^4.6.2",
+    "luxon": "^3.4.4",
     "mammoth": "^1.8.0",
     "nativewind": "^4.2.0",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "3.11.174",
     "react": "19.1.0",
     "react-native": "0.81.5",
@@ -60,15 +65,20 @@
     "react-native-view-shot": "4.0.3",
     "react-native-webview": "13.15.0",
     "react-native-worklets": "0.5.1",
+    "rrule": "^2.8.1",
     "tailwindcss": "^3.4.17",
     "xlsx": "^0.18.5",
     "zustand": "^5.0.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
+    "@types/crypto-js": "4.2.2",
+    "@types/lodash.debounce": "^4.0.9",
+    "@types/lodash.isequal": "^4.5.8",
+    "@types/lodash.merge": "^4.6.9",
+    "@types/luxon": "^3.4.2",
     "@types/react": "~19.1.0",
     "babel-preset-expo": "~54.0.0",
-    "typescript": "~5.9.2",
-    "@types/crypto-js": "4.2.2"
+    "typescript": "~5.9.2"
   }
 }

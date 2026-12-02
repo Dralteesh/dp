@@ -8,6 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { PatientPanel } from "@/components/planner/PatientPanel";
 import { PlannerShell, ProcAvatar } from "@/components/planner/kit";
 import { WaitlistBanner } from "@/components/planner/WaitlistBanner";
+import { TimeGrid } from "@/components/calendar/TimeGrid";
 import { Text } from "@/components/ui/Text";
 import { PL } from "@/design/planner";
 import { useLayout } from "@/hooks/useLayout";
@@ -115,6 +116,7 @@ export default function PlannerSchedule() {
   const [date, setDate] = useState(toISO(new Date()));
   const [scrollOn, setScrollOn] = useState(true);
   const [hover, setHover] = useState<number | null>(null);
+  const [view, setView] = useState<"day" | "week">("day");
   const patients = useClinic((s) => s.patients);
   const appointments = useClinic((s) => s.appointments);
   const updateAppointment = useClinic((s) => s.updateAppointment);
@@ -183,6 +185,37 @@ export default function PlannerSchedule() {
     >
       <View style={{ flex: 1, flexDirection: "row", gap: 16 }}>
       <View style={{ flex: 1 }}>
+      <View style={{ flexDirection: "row", gap: 8, marginBottom: 10 }}>
+        {(["day", "week"] as const).map((v) => (
+          <Pressable
+            key={v}
+            onPress={() => setView(v)}
+            style={{ flex: 1, alignItems: "center", paddingVertical: 8, borderRadius: 999, backgroundColor: view === v ? PL.navy : PL.card, borderWidth: 1, borderColor: view === v ? PL.navy : PL.border }}
+          >
+            <Text w="semi" style={{ fontSize: 13, color: view === v ? "#fff" : PL.navy }}>
+              {v === "day" ? "يوم" : "أسبوع (اسحب بين الأيام)"}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      {view === "week" ? (
+        <TimeGrid
+          date={date}
+          input={{ events: [], appointments, patients }}
+          days={isWide ? 7 : 3}
+          shadeShifts={false}
+          onDateChange={setDate}
+          onOpen={(it) => {
+            const a = appointments.find((x) => x.id === it.refId);
+            const p = a ? byId.get(a.patientId) : undefined;
+            if (!p) return;
+            if (isWide) setSelPatient(p.id);
+            else router.push({ pathname: "/planner/patient/[id]", params: { id: p.id } } as never);
+          }}
+          onAdd={(d, t) => router.push({ pathname: "/clinic/appointment-form", params: { date: d, startTime: t } } as never)}
+        />
+      ) : (
+      <>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 }}>
         <Pressable onPress={() => setDate(addDays(date, 1))} hitSlop={8}>
           <Ionicons name="chevron-forward" size={22} color={PL.navy} />
@@ -280,6 +313,8 @@ export default function PlannerSchedule() {
           })}
         </View>
       </ScrollView>
+      </>
+      )}
       </View>
       {isWide ? (
         <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>

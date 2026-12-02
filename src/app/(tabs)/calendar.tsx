@@ -4,7 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { AddEventSheet } from "@/components/AddEventSheet";
 import { AgendaRow } from "@/components/AgendaRow";
 import { DayCards } from "@/components/calendar/DayCards";
-import { WeekSchedule } from "@/components/calendar/WeekSchedule";
+import { TimeGrid } from "@/components/calendar/TimeGrid";
 import { TasksPanel } from "@/components/tasks/TasksPanel";
 import { Segmented } from "@/components/ui/Chip";
 import { MonthGrid } from "@/components/MonthGrid";
@@ -136,11 +136,12 @@ export default function CalendarScreen() {
           <DayCards start={weekStart} input={input} onOpen={open} onAdd={(iso) => setAddDate(iso)} />
         </>
       ) : mode === "week" ? (
-        <WeekSchedule
-          start={weekStart}
+        <TimeGrid
+          date={weekStart}
           input={input}
-          onShift={(d) => setWeekStart(addDays(weekStart, d))}
+          days={land ? 7 : 3}
           onOpen={open}
+          onAdd={(iso) => setAddDate(iso)}
         />
       ) : (
         <View style={{ flexDirection: land ? "row" : "column", gap: land ? 16 : 0, alignItems: "flex-start" }}>

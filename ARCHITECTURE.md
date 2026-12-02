@@ -46,6 +46,7 @@ src/
   design/          tokens.ts (نظام التصميم), kit.tsx, planner.ts (ألوان الواجهة الجديدة)
   widgets/         ودجتات أندرويد + widgetData.ts (لقطة بيانات) + updateWidgets.ts
   data/            quran-text/tafsir/tajweed.json (مولَّدة)
+  vendor/calendar-kit/  نسخة من مكتبة @howljs/calendar-kit 2.5.6 (MIT) — جدول زمني بالسحب والإفلات؛ عُدّل فيها HapticProxy فقط. لا تعدّلها؛ استعملها عبر components/calendar/TimeGrid.tsx
   _dormant/        كود احتياطي غير مستخدم (سمات، كتالوج ودجتات) — لا يستورده أحد
 ```
 
@@ -74,6 +75,8 @@ src/
 **المعرفة وأماكني:** `knowledge`, `knowledge-read` (مكتبة نصية بحث عربي مطبَّع `lib/knowledge`), `zim`, `zim-read` (قارئ ZIM/Kiwix بجافاسكربت `lib/zim.ts`), `places` (أماكن ومسارات `lib/geo`, `usePlaces`).
 **المساعد الذكي:** `smart`, `components/smart/*`, `lib/smart.ts` (اقتراحات من بيانات التطبيق كلها، تتجدد كل دقيقة), `smartParse.ts` (محلّل جمل عربية: «غدًا الساعة 5 موعد مع سارة حشوة»), `smartActions/smartRun`, `useSmart` (ما تجاهله المستخدم).
 **النظام:** `settings`, `appearance` (ألوان/شعار), `security` (قفل + تشفير النسخ), `account` و`connect` (Supabase Auth/ربط), `income` (دخل).
+
+**TimeGrid (`components/calendar/TimeGrid.tsx`):** غلاف المكتبة: يحوّل `agendaFor` إلى أحداث (نافذة ±21 يومًا)، السحب يحدّث `useClinic.updateAppointment` أو `usePlanner.updateEvent` بعد فحص `findClashes`؛ المتكرّر/الأطول من يوم لا يُسحب. يُستعمل في `(tabs)/calendar` (وضع «أسبوع») و`planner/schedule` (زر «أسبوع»). المكتبة لا تدعم RTL فنفرض `direction:ltr` داخلها. اعتماديات: luxon, rrule, lodash.*, expo-haptics.
 
 ## 6) المخازن (zustand + persist)
 | المخزن | مفتاح التخزين | ما يحفظه | التخزين |
