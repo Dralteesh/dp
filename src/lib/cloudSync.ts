@@ -179,6 +179,11 @@ const K = {
 type Snap = Record<string, Record<string, string>>;
 type PullMap = Record<string, string>;
 
+/** جداول العيادة مشتركة بين أعضاء العيادة (clinic_id)؛ الباقي شخصي (user_id) */
+const isClinicTable = (table: string) => table.startsWith("clinic_");
+/** مفتاح اللقطة/المؤشر: جداول العيادة منفصلة لكل عيادة كي لا تختلط عند التبديل */
+const skey = (slice: Slice, clinicId: string | null) => (isClinicTable(slice.table) && clinicId ? `${slice.table}@${clinicId}` : slice.table);
+
 /** لقطة المزامنة تحوي نسخة من بيانات المرضى، فتُقرأ وتُكتب عبر التخزين المشفّر */
 async function readJSON<T>(key: string, fallback: T, secure = false): Promise<T> {
   try {
@@ -213,17 +218,20 @@ function isMissingTable(error: { code?: string; message?: string }): boolean {
   return error.code === "PGRST205" || error.code === "42P01" || /could not find the table/i.test(error.message ?? "");
 }
 
-async function pull(userId: string, snap: Snap) {
+async function pull(userId: string, snap: Snap, clinicId: string | null) {
   const pullMap = await readJSON<PullMap>(K.pull(userId), {});
 
   for (const slice of SLICES) {
-    const last = pullMap[slice.table] ?? "1970-01-01T00:00:00Z";
+    const clinicScoped = isClinicTable(slice.table);
+    if (clinicScoped && !clinicId) continue;
+    const key = skey(slice, clinicId);
+    const last = pullMap[key] ?? "1970-01-01T00:00:00Z";
     const rows: { id: string; data: Item; deleted: boolean; updated_at: string }[] = [];
     let missing = false;
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await supabase
-        .from(slice.table)
-        .select("id,data,deleted,updated_at")
+      let q = supabase.from(slice.table).select("id,data,deleted,updated_at");
+      if (clinicScoped) q = q.eq("clinic_id", clinicId!);
+      const { data, error } = await q
         .gte("updated_at", last)
         .order("updated_at", { ascending: true })
         .range(from, from + 999);
@@ -240,7 +248,7 @@ async function pull(userId: string, snap: Snap) {
     if (missing || !rows.length) continue;
 
     const local = new Map(slice.get().map((i) => [i.id, i]));
-    const tableSnap = (snap[slice.table] ??= {});
+    const tableSnap = (snap[key] ??= {});
     const ups: Item[] = [];
     const rm: string[] = [];
 
@@ -280,26 +288,31 @@ async function pull(userId: string, snap: Snap) {
       }
     }
     if (ups.length || rm.length) slice.merge(ups, rm);
-    pullMap[slice.table] = rows[rows.length - 1].updated_at;
+    pullMap[key] = rows[rows.length - 1].updated_at;
   }
 
   await AsyncStorage.setItem(K.pull(userId), JSON.stringify(pullMap));
 }
 
-async function push(userId: string, snap: Snap) {
+async function push(userId: string, snap: Snap, clinicId: string | null) {
   for (const slice of SLICES) {
-    const tableSnap = (snap[slice.table] ??= {});
+    const clinicScoped = isClinicTable(slice.table);
+    if (clinicScoped && !clinicId) continue;
+    const key = skey(slice, clinicId);
+    const tableSnap = (snap[key] ??= {});
     const current = new Map(slice.get().map((i) => [i.id, i]));
-    const rows: { user_id: string; id: string; data: Item; deleted: boolean }[] = [];
+    const rows: Record<string, any>[] = [];
+    // جداول العيادة: لا نرسل user_id (يبقى كاتب السجل الأصلي)؛ المفتاح (clinic_id, id)
+    const owner = clinicScoped ? { clinic_id: clinicId } : { user_id: userId };
     const newSnap: Record<string, string> = {};
 
     for (const [id, item] of current) {
       const s = stable(item);
       newSnap[id] = s;
-      if (tableSnap[id] !== s) rows.push({ user_id: userId, id, data: item, deleted: false });
+      if (tableSnap[id] !== s) rows.push({ ...owner, id, data: item, deleted: false });
     }
     for (const id of Object.keys(tableSnap)) {
-      if (!current.has(id)) rows.push({ user_id: userId, id, data: {} as Item, deleted: true });
+      if (!current.has(id)) rows.push({ ...owner, id, data: {} as Item, deleted: true });
     }
     if (!rows.length) continue;
 
@@ -307,8 +320,13 @@ async function push(userId: string, snap: Snap) {
     for (let i = 0; i < rows.length; i += 200) {
       const { error } = await supabase
         .from(slice.table)
-        .upsert(rows.slice(i, i + 200), { onConflict: "user_id,id" });
+        .upsert(rows.slice(i, i + 200), { onConflict: clinicScoped ? "clinic_id,id" : "user_id,id" });
       if (error) {
+        // دور العضو لا يسمح بالكتابة في هذا الجدول (مثلًا بيانات طبية لسكرتيرة): نتخطاه بدل إيقاف كل المزامنة
+        if (clinicScoped && (error.code === "42501" || /row-level security/i.test(error.message ?? ""))) {
+          failed = true;
+          break;
+        }
         if (isMissingTable(error)) {
           failed = true;
           break;
@@ -317,15 +335,49 @@ async function push(userId: string, snap: Snap) {
       }
     }
     if (failed) continue;
-    snap[slice.table] = newSnap;
+    snap[key] = newSnap;
   }
+}
+
+/** قبل تحويل جداول العيادة إلى clinic_id كانت اللقطات بمفتاح الجدول فقط؛ تُنقل مرة واحدة إلى عيادة المستخدم الشخصية */
+async function migrateLegacyKeys(userId: string, snap: Snap, clinicId: string) {
+  const pm = await readJSON<PullMap>(K.pull(userId), {});
+  let touched = false;
+  for (const slice of SLICES) {
+    if (!isClinicTable(slice.table)) continue;
+    const nk = `${slice.table}@${clinicId}`;
+    if (snap[slice.table] && !snap[nk]) {
+      snap[nk] = snap[slice.table];
+      touched = true;
+    }
+    if (pm[slice.table] && !pm[nk]) {
+      pm[nk] = pm[slice.table];
+      touched = true;
+    }
+    delete snap[slice.table];
+    delete pm[slice.table];
+  }
+  if (touched) await AsyncStorage.setItem(K.pull(userId), JSON.stringify(pm));
+}
+
+/** يمسح بيانات عيادة معيّنة من الجهاز ولقطاتها (عند التبديل لعيادة أخرى أو الإزالة منها) */
+export async function forgetClinicLocal(userId: string, clinicId: string) {
+  useClinic.getState().resetAll();
+  useExtras.getState().resetAll();
+  const snap = await readJSON<Snap>(K.snap(userId), {}, true);
+  const pm = await readJSON<PullMap>(K.pull(userId), {});
+  for (const k of Object.keys(snap)) if (k.endsWith(`@${clinicId}`)) delete snap[k];
+  for (const k of Object.keys(pm)) if (k.endsWith(`@${clinicId}`)) delete pm[k];
+  secureStateStorage.setItem(K.snap(userId), JSON.stringify(snap));
+  await flushSecure();
+  await AsyncStorage.setItem(K.pull(userId), JSON.stringify(pm));
 }
 
 let running = false;
 let again = false;
 
 /** سحب ثم رفع. آمنة للاستدعاء المتكرر. */
-export async function syncAll(userId: string): Promise<void> {
+export async function syncAll(userId: string, clinicId: string | null = null, migrateLegacy = false): Promise<void> {
   if (running) {
     again = true;
     return;
@@ -335,9 +387,10 @@ export async function syncAll(userId: string): Promise<void> {
     do {
       again = false;
       const snap = await readJSON<Snap>(K.snap(userId), {}, true);
+      if (clinicId && migrateLegacy) await migrateLegacyKeys(userId, snap, clinicId);
       try {
-        await pull(userId, snap);
-        await push(userId, snap);
+        await pull(userId, snap, clinicId);
+        await push(userId, snap, clinicId);
       } finally {
         // نحفظ ما أُنجز حتى لو فشلت مرحلة لاحقة
         secureStateStorage.setItem(K.snap(userId), JSON.stringify(snap));

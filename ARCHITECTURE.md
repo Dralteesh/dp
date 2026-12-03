@@ -104,7 +104,7 @@ src/
 ## 8) قاعدة البيانات (Supabase) — `supabase/migrations`
 `0001` (مُعاد بناؤه): `profiles`, `planner_events|tasks|notes|alarms`, `clinic_patients|appointments|sessions|payments`. `0003` سحب صلاحيات anon من جداول العيادة. `0004` أدوية/وصفات/مخزون/حركات. `0005` خطط العلاج. `0006` مصاريف. `0007` قائمة الأسعار/الانتظار/التعقيم. `0008` تقويم/موافقات/أقساط/مخبر. `0009` لثة/فحوص/فواتير. `0010` مزامنة النوم/الصلاة/القرآن/الطقس. `0011` `countdowns`. (لا يوجد `0002` في المجلد.) أي حقل جديد في الكائنات لا يحتاج هجرة لأن البيانات jsonb؛ الهجرة مطلوبة فقط لجدول جديد.
 
-> **تعدد المستخدمين:** ترحيل `0013_clinics.sql` أضاف العيادات والأعضاء والأدوار (المرحلة 1، متوافق عكسيًا). التفاصيل والمراحل في `MULTIUSER-AR.md`.
+> **تعدد المستخدمين:** ترحيل `0013_clinics.sql` أضاف العيادات والأعضاء والأدوار (المرحلتان 1 و2: المفتاح `(clinic_id,id)`، `lib/clinicOrg.ts`، `lib/syncRunner.ts`، شاشة `clinic-members`). التفاصيل والمراحل في `MULTIUSER-AR.md`.
 
 ## 9) الودجتات
 `src/widgets/*`: Today, Tasks, Clinic, Prayer, Weather, Quran, Alarm, Countdown, CountdownList. سياق الودجت **لا يحمّل متاجر التطبيق**؛ لذلك تُغذّى من لقطة `widgetData.ts` (تقرأ التخزين عبر `peekSecure`) وتُحدَّث بـ`updateWidgets.ts`/`AppSync`. التسجيل في `widget-task-handler.tsx` وإضافة `react-native-android-widget` في `app.json`. إضافة ودجت = مكوّن + تسجيل + لقطة بيانات + إعادة بناء.

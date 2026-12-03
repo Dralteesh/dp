@@ -5,7 +5,10 @@ import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
-import { getOwner, setOwner, syncAll, wipeLocal } from "@/lib/cloudSync";
+import { getOwner, setOwner, wipeLocal } from "@/lib/cloudSync";
+import { clearLocalClinic, useOrg } from "@/lib/clinicOrg";
+import { runSync } from "@/lib/syncRunner";
+import { router } from "expo-router";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/store/useAuth";
 
@@ -43,6 +46,8 @@ export default function AccountScreen() {
             style: "destructive",
             onPress: async () => {
               wipeLocal();
+              useOrg.getState().reset();
+              await clearLocalClinic();
               await setOwner(userId);
               syncNow(userId);
             },
@@ -58,7 +63,7 @@ export default function AccountScreen() {
   const syncNow = async (userId: string) => {
     setSync({ syncStatus: "syncing", syncError: null });
     try {
-      await syncAll(userId);
+      await runSync(userId, true);
       setSync({ syncStatus: "ok", lastSyncAt: Date.now() });
     } catch (e: any) {
       setSync({ syncStatus: "error", syncError: e?.message ?? "تعذّرت المزامنة" });
@@ -213,6 +218,8 @@ export default function AccountScreen() {
           disabled={status === "syncing"}
           onPress={() => syncNow(session.user.id)}
         />
+        <View className="h-2" />
+        <Button label="العيادة والأعضاء" icon="people" variant="outline" onPress={() => router.push("/clinic-members" as never)} />
         <View className="h-2" />
         <Button
           label="تسجيل الخروج"

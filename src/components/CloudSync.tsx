@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { AppState } from "react-native";
-import { getOwner, syncAll } from "@/lib/cloudSync";
+import { getOwner } from "@/lib/cloudSync";
+import { useOrg } from "@/lib/clinicOrg";
+import { runSync } from "@/lib/syncRunner";
 import { useAlarms } from "@/store/useAlarms";
 import { useAuth } from "@/store/useAuth";
 import { useClinic } from "@/store/useClinic";
@@ -20,6 +22,10 @@ export function CloudSync() {
   const setSync = useAuth((s) => s.setSync);
 
   useEffect(() => init(), [init]);
+  // عند الخروج نمسح مؤشرات العيادة المحمّلة في الذاكرة
+  useEffect(() => {
+    if (!userId) useOrg.getState().reset();
+  }, [userId]);
 
   useEffect(() => {
     if (!userId) return;
@@ -31,7 +37,7 @@ export function CloudSync() {
       if ((await getOwner()) !== userId) return;
       setSync({ syncStatus: "syncing", syncError: null });
       try {
-        await syncAll(userId);
+        await runSync(userId);
         if (!cancelled) setSync({ syncStatus: "ok", lastSyncAt: Date.now() });
       } catch (e: any) {
         if (!cancelled) setSync({ syncStatus: "error", syncError: e?.message ?? "تعذّرت المزامنة" });
