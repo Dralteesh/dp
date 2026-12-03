@@ -23,6 +23,7 @@ import { periodRange, type Period } from "@/lib/reports";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
 import type { ExpenseCategory } from "@/types";
+import { useRole, withAccess } from "@/hooks/useRole";
 
 const PERIODS: { value: Period; label: string }[] = [
   { value: "week", label: "الأسبوع" },
@@ -31,9 +32,11 @@ const PERIODS: { value: Period; label: string }[] = [
 ];
 
 /** مصاريف العيادة: تُطرح من المقبوض لإظهار الربح الصافي في التقارير */
-export default function ExpensesScreen() {
+function ExpensesScreen() {
   useTheme();
   const currency = useSettings((s) => s.currency);
+  const { can } = useRole();
+  const canWrite = can("clinic_expenses", true);
   const expenses = useClinic((s) => s.expenses);
   const addExpense = useClinic((s) => s.addExpense);
   const removeExpense = useClinic((s) => s.removeExpense);
@@ -66,6 +69,7 @@ export default function ExpensesScreen() {
       subtitle={`${range.from} → ${range.to}`}
       back
       overlay={
+        canWrite ? (
         <Fab
           bottom={20}
           color={green}
@@ -76,6 +80,7 @@ export default function ExpensesScreen() {
             setOpen(true);
           }}
         />
+        ) : undefined
       }
     >
       <Segmented value={period} onChange={setPeriod} options={PERIODS} />
@@ -89,7 +94,7 @@ export default function ExpensesScreen() {
       </View>
 
       {list.length === 0 ? (
-        <EmptyState icon="wallet-outline" title="لا مصاريف" hint="اضغط + لتسجيل مصروف" />
+        <EmptyState icon="wallet-outline" title="لا مصاريف" hint={canWrite ? "اضغط + لتسجيل مصروف" : undefined} />
       ) : (
         list.map((x) => (
           <Card key={x.id} className="mb-2.5">
@@ -105,6 +110,7 @@ export default function ExpensesScreen() {
               <Text w="bold" className="me-3" style={{ fontVariant: ["tabular-nums"] }}>
                 {fmtMoney(x.amount, currency)}
               </Text>
+              {canWrite ? (
               <Pressable
                 hitSlop={10}
                 onPress={() =>
@@ -116,6 +122,7 @@ export default function ExpensesScreen() {
               >
                 <Ionicons name="trash-outline" size={18} color="#DC2626" />
               </Pressable>
+              ) : null}
             </View>
           </Card>
         ))
@@ -137,3 +144,5 @@ export default function ExpensesScreen() {
     </Screen>
   );
 }
+
+export default withAccess(ExpensesScreen, "clinic_expenses");

@@ -23,6 +23,7 @@ import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
 import type { InstallPlan, InstallmentItem } from "@/types/extras";
+import { withAccess } from "@/hooks/useRole";
 
 /** يقسّم المبلغ إلى n دفعات شهرية؛ الأخيرة تأخذ فرق التقريب */
 export function buildItems(total: number, n: number, firstDue: string): InstallmentItem[] {
@@ -40,7 +41,7 @@ export function buildItems(total: number, n: number, firstDue: string): Installm
 }
 
 /** الأقساط: خطط تقسيط للمريض مع متابعة المتأخر. السداد يسجّل دفعة في حساب المريض تلقائيًا. */
-export default function InstallmentsScreen() {
+function InstallmentsScreen() {
   const params = useLocalSearchParams<{ patientId?: string; planId?: string; amount?: string; title?: string }>();
   const plans = useExtras((s) => s.installPlans);
   const addPlan = useExtras((s) => s.addInstallPlan);
@@ -192,3 +193,5 @@ export default function InstallmentsScreen() {
     </Screen>
   );
 }
+
+export default withAccess(InstallmentsScreen, "clinic_install_plans");

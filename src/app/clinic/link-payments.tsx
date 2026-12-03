@@ -13,6 +13,7 @@ import { fmtMoney } from "@/lib/format";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
 import type { Payment, TreatmentPlan } from "@/types";
+import { withAccess } from "@/hooks/useRole";
 
 /** الخطة المقترحة لدفعة: أحدث خطة أُنشئت قبل تاريخ الدفعة، وإلا أقدم خطة للمريض */
 function suggestPlan(pay: Payment, plans: TreatmentPlan[]): string | undefined {
@@ -24,7 +25,7 @@ function suggestPlan(pay: Payment, plans: TreatmentPlan[]): string | undefined {
 }
 
 /** الدفعات القديمة بلا خطة: اقتراح خطة لكل دفعة وتطبيقها فرديًا أو دفعة واحدة */
-export default function LinkPaymentsScreen() {
+function LinkPaymentsScreen() {
   useTheme();
   const green = TYPE_META.private.hex;
   const currency = useSettings((s) => s.currency);
@@ -94,3 +95,5 @@ export default function LinkPaymentsScreen() {
     </Screen>
   );
 }
+
+export default withAccess(LinkPaymentsScreen, "clinic_payments", true);

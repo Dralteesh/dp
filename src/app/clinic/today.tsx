@@ -12,6 +12,7 @@ import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
 import { Text } from "@/components/ui/Text";
 import { STATUS_META } from "@/constants/clinic";
+import { useRole } from "@/hooks/useRole";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { itemTeeth } from "@/lib/clinicLink";
 import { fmtTime, toISO, toMinutes } from "@/lib/dates";
@@ -23,6 +24,10 @@ import { useSettings } from "@/store/useSettings";
 /** شاشة اليوم: مرضى اليوم بالترتيب، لكلٍّ أسنانه وإجراؤه وتنبيهاته ورصيده، وأزرار وصل ← إنهاء ← دفع */
 export default function TodayScreen() {
   const router = useRouter();
+  const { can } = useRole();
+  const canAppt = can("clinic_appointments", true);
+  const canPay = can("clinic_payments", true);
+  const seesMoney = can("clinic_payments");
   const currency = useSettings((s) => s.currency);
   const patients = useClinic((s) => s.patients);
   const appointments = useClinic((s) => s.appointments);
@@ -69,7 +74,9 @@ export default function TodayScreen() {
 
   return (
     <Screen title="اليوم في العيادة" subtitle={`${doneCount}/${list.length} منتهٍ • متوقع ${fmtMoney(expected, currency)}`} back>
-      <Button label="موعد جديد" icon="add" type="private" onPress={() => router.push({ pathname: "/clinic/appointment-form", params: { date: today } })} />
+      {canAppt ? (
+        <Button label="موعد جديد" icon="add" type="private" onPress={() => router.push({ pathname: "/clinic/appointment-form", params: { date: today } })} />
+      ) : null}
       <View className="mt-3">
         {list.length === 0 ? (
           <EmptyState icon="calendar-clear-outline" title="لا مواعيد اليوم" hint="اضغط «موعد جديد» أو راجع «يحتاجون موعدًا»" />
@@ -99,19 +106,21 @@ export default function TodayScreen() {
                   </View>
                 </View>
                 {p ? <MedicalAlertBar patient={p} compact /> : null}
-                <Text className="text-xs mt-1.5" style={{ color: bal > 0 ? "#DC2626" : "#16A34A" }}>
-                  {bal > 0 ? `على المريض ${fmtMoney(bal, currency)}` : "حسابه مسدَّد"}
-                  {costOf(a.planItemIds) ? ` • تكلفة اليوم ${fmtMoney(costOf(a.planItemIds), currency)}` : ""}
-                </Text>
+                {seesMoney ? (
+                  <Text className="text-xs mt-1.5" style={{ color: bal > 0 ? "#DC2626" : "#16A34A" }}>
+                    {bal > 0 ? `على المريض ${fmtMoney(bal, currency)}` : "حسابه مسدَّد"}
+                    {costOf(a.planItemIds) ? ` • تكلفة اليوم ${fmtMoney(costOf(a.planItemIds), currency)}` : ""}
+                  </Text>
+                ) : null}
                 <View className="flex-row flex-wrap gap-2 mt-3">
-                  {a.status === "scheduled" ? <Chip label="وصل" icon="log-in-outline" color={STATUS_META.arrived.hex} onPress={() => setStatus(a.id, "arrived")} /> : null}
-                  {a.status === "scheduled" || a.status === "arrived" ? (
+                  {canAppt && a.status === "scheduled" ? <Chip label="وصل" icon="log-in-outline" color={STATUS_META.arrived.hex} onPress={() => setStatus(a.id, "arrived")} /> : null}
+                  {canAppt && (a.status === "scheduled" || a.status === "arrived") ? (
                     <>
                       <Chip label="إنهاء" icon="checkmark-done" color={STATUS_META.done.hex} selected onPress={() => finish(a.id)} />
                       <Chip label="لم يحضر" onPress={() => setStatus(a.id, "no_show")} />
                     </>
                   ) : null}
-                  <Chip label="دفع" icon="cash-outline" color={green} onPress={() => { money.reset(); setPayFor(a.id); }} />
+                  {canPay ? <Chip label="دفع" icon="cash-outline" color={green} onPress={() => { money.reset(); setPayFor(a.id); }} /> : null}
                   {p?.phone ? (
                     <Chip label="اتصال" icon="call-outline" onPress={() => Linking.openURL(`tel:${p.phone}`)} />
                   ) : null}

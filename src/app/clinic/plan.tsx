@@ -36,9 +36,13 @@ import { patientBalance, useClinic } from "@/store/useClinic";
 import type { ExpenseCategory } from "@/types";
 import { useSettings } from "@/store/useSettings";
 import { useProcedures } from "@/hooks/useProcedures";
+import { useRole, withAccess } from "@/hooks/useRole";
 
 /** خطط علاج المريض: بنود مرتبة بتكلفة، وإنجاز البند يضيف جلسة لحساب المريض */
-export default function PlanScreen() {
+function PlanScreen() {
+  const { can } = useRole();
+  const canPlan = can("clinic_treatment_plans", true);
+  const canExp = can("clinic_expenses", true);
   useHideMoney();
   const procedures = useProcedures();
   useTheme();
@@ -214,9 +218,13 @@ export default function PlanScreen() {
           {bal.balance > 0 ? <Button small label="تذكير واتساب بالمتبقي" icon="logo-whatsapp" variant="soft" onPress={remindWhatsapp} /> : null}
         </View>
       </Card>
-      <Button label="خطة جديدة" icon="add" type="private" onPress={() => { setTitle(""); setNewOpen(true); }} />
-      <View className="h-2" />
-      <Button label="خطة معالجة لبية بالأسئلة" icon="pulse-outline" variant="soft" type="private" onPress={() => setWizardOpen(true)} />
+      {canPlan ? (
+        <>
+        <Button label="خطة جديدة" icon="add" type="private" onPress={() => { setTitle(""); setNewOpen(true); }} />
+        <View className="h-2" />
+        <Button label="خطة معالجة لبية بالأسئلة" icon="pulse-outline" variant="soft" type="private" onPress={() => setWizardOpen(true)} />
+        </>
+      ) : null}
 
       <View className="mt-3">
         {plans.length === 0 ? (
@@ -236,6 +244,7 @@ export default function PlanScreen() {
                   <Text w="bold" className="flex-1">
                     {plan.title}
                   </Text>
+                  {canPlan ? (
                   <Pressable
                     hitSlop={10}
                     onPress={() =>
@@ -247,6 +256,7 @@ export default function PlanScreen() {
                   >
                     <Ionicons name="trash-outline" size={18} color="#DC2626" />
                   </Pressable>
+                  ) : null}
                 </View>
                 <Text className="text-xs text-muted mt-1">
                   {done.length}/{plan.items.length} منجز • الصافي {fmtMoneyP(total, currency)}{f && f.discount > 0 ? ` (خصم ${fmtMoneyP(f.discount, currency)})` : ""} • المنجز {fmtMoneyP(doneCost, currency)}
@@ -281,6 +291,7 @@ export default function PlanScreen() {
                   </Text>
                 ) : null}
                 <View className="flex-row flex-wrap gap-2 mb-2">
+                  {canPlan ? (
                   <Button
                     small
                     label="خصم"
@@ -293,6 +304,8 @@ export default function PlanScreen() {
                       setDiscFor(plan.id);
                     }}
                   />
+                  ) : null}
+                  {canExp ? (
                   <Button
                     small
                     label="مصروف"
@@ -305,6 +318,7 @@ export default function PlanScreen() {
                       setExpFor(plan.id);
                     }}
                   />
+                  ) : null}
                   {f && f.remaining > 0 ? (
                     <Button
                       small
@@ -314,7 +328,7 @@ export default function PlanScreen() {
                       onPress={() => router.push({ pathname: "/clinic/installments", params: { patientId: patient.id, planId: plan.id, amount: String(Math.round(f.remaining)), title: plan.title } } as never)}
                     />
                   ) : null}
-                  <Button small label="حزمة" icon="gift-outline" variant="outline" onPress={() => setPkgFor(plan.id)} />
+                  {canPlan ? <Button small label="حزمة" icon="gift-outline" variant="outline" onPress={() => setPkgFor(plan.id)} /> : null}
                   <Button small label="فاتورة" icon="receipt-outline" variant="outline" onPress={() => router.push({ pathname: "/clinic/invoices", params: { patientId: patient.id, planId: plan.id } } as never)} />
                 </View>
                 {f && f.remaining > 0 && !installPlans.some((x) => x.treatmentPlanId === plan.id) ? (
@@ -358,6 +372,7 @@ export default function PlanScreen() {
                 {plan.items.map((it, n) => (
                   <View key={it.id} className="flex-row items-center gap-3 py-2 border-t border-line">
                     <Pressable
+                      disabled={!canPlan}
                       onPress={() => {
                         if (it.done) {
                           Alert.alert("التراجع عن الإنجاز", "ستُحذف الجلسة التي أُنشئت لهذا البند من حساب المريض.", [
@@ -383,14 +398,14 @@ export default function PlanScreen() {
                         {itemTeeth(it).length ? ` • سن ${itemTeeth(it).join("،")}` : it.tooth ? ` • سن ${it.tooth}` : ""}
                       </Text>
                       <Pressable
-                        disabled={it.done}
+                        disabled={it.done || !canPlan}
                         onPress={() => setCostEdit({ itemId: it.id, text: it.cost ? String(Math.round(it.cost)) : "", disc: it.discount ? String(Math.round(it.discount)) : "", note: it.discountNote ?? "", done: it.done })}
                         hitSlop={6}
                       >
                         <Text className="text-xs text-muted">
                           {it.discount ? `${fmtMoneyP(it.cost, currency)} − ${fmtMoneyP(it.discount, currency)} = ` : ""}
                           {fmtMoneyP(itemNet(it), currency)}
-                          {!it.done ? " ✎" : ""}
+                          {!it.done && canPlan ? " ✎" : ""}
                           {it.dueOn && !it.done ? ` • مستهدف ${it.dueOn}` : ""}
                           {it.discountNote ? ` • ${it.discountNote}` : ""}
                         </Text>
@@ -416,13 +431,14 @@ export default function PlanScreen() {
                         <Ionicons name="calendar-outline" size={20} color={green} />
                       </Pressable>
                     ) : null}
-                    {!it.done ? (
+                    {canPlan && !it.done ? (
                       <Pressable hitSlop={10} onPress={() => removePlanItem(plan.id, it.id)}>
                         <Ionicons name="close" size={18} color="#94A3B8" />
                       </Pressable>
                     ) : null}
                   </View>
                 ))}
+                {canPlan ? (
                 <View className="mt-2">
                   <Button
                     label="إضافة بند"
@@ -437,6 +453,7 @@ export default function PlanScreen() {
                     }}
                   />
                 </View>
+                ) : null}
               </Card>
             );
           })
@@ -561,3 +578,5 @@ export default function PlanScreen() {
     </Screen>
   );
 }
+
+export default withAccess(PlanScreen, "clinic_treatment_plans");

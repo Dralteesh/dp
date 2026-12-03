@@ -14,6 +14,7 @@ import { fmtMoney } from "@/lib/format";
 import { buildReport, periodRange, topDebtors, type Period } from "@/lib/reports";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
+import { withAccess } from "@/hooks/useRole";
 
 const PERIODS: { value: Period; label: string }[] = [
   { value: "today", label: "اليوم" },
@@ -36,7 +37,7 @@ function Stat({ label, value, bg, fg }: { label: string; value: string; bg: stri
 }
 
 /** تقارير العيادة: مقبوضات، مستحقات، إجراءات، حضور، وأكبر الذمم */
-export default function ReportsScreen() {
+function ReportsScreen() {
   useTheme();
   const router = useRouter();
   const currency = useSettings((s) => s.currency);
@@ -191,3 +192,5 @@ export default function ReportsScreen() {
     </Screen>
   );
 }
+
+export default withAccess(ReportsScreen, "clinic_payments");

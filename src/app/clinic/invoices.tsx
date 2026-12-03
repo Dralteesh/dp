@@ -25,11 +25,12 @@ import { patientBalance, useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
 import type { Invoice, InvoiceLine } from "@/types/extras";
+import { withAccess } from "@/hooks/useRole";
 
 const sumOf = (lines: InvoiceLine[], discount: number) => Math.max(0, lines.reduce((a, l) => a + l.qty * l.price, 0) - discount);
 
 /** الفواتير: مرقّمة، تُبنى من الجلسات غير المفوتَرة أو ببنود يدوية، وتُصدَّر PDF */
-export default function InvoicesScreen() {
+function InvoicesScreen() {
   const params = useLocalSearchParams<{ patientId?: string; planId?: string }>();
   const invoices = useExtras((s) => s.invoices);
   const addInvoice = useExtras((s) => s.addInvoice);
@@ -234,3 +235,5 @@ export default function InvoicesScreen() {
     </Screen>
   );
 }
+
+export default withAccess(InvoicesScreen, "clinic_invoices");

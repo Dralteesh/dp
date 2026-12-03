@@ -18,6 +18,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
+import { useRole } from "@/hooks/useRole";
 import { useTheme } from "@/hooks/useTheme";
 import { addDays, fmtDateFull, fmtTime, todayISO } from "@/lib/dates";
 import { appointmentsOn, recallCandidates } from "@/lib/followups";
@@ -30,6 +31,9 @@ type Tab = "remind" | "recall" | "periodic";
 /** تذكير مواعيد يوم معيّن واستدعاء المرضى الغائبين، برسائل واتساب جاهزة */
 export default function FollowupsScreen() {
   useTheme();
+  const { can } = useRole();
+  const canRules = can("clinic_patients", true);
+  const canBook = can("clinic_appointments", true);
   const patients = useClinic((s) => s.patients);
   const appointments = useClinic((s) => s.appointments);
   const sessions = useClinic((s) => s.sessions);
@@ -180,7 +184,7 @@ export default function FollowupsScreen() {
                       {d.hasUpcoming ? " • لديه موعد قادم" : ""}
                     </Text>
                     <View className="flex-row flex-wrap gap-2 mt-3">
-                      {!d.hasUpcoming ? (
+                      {canBook && !d.hasUpcoming ? (
                         <Chip
                           label="احجز"
                           icon="calendar"
@@ -197,13 +201,13 @@ export default function FollowupsScreen() {
                           onPress={() => open(whatsappLink(d.patient.phone!, `السلام عليكم ${d.patient.name}، حان موعد ${d.rule.label}. يسعدنا ترتيب موعد يناسبك.${sign}`))}
                         />
                       ) : null}
-                      <Chip label="تأجيل أسبوع" icon="time-outline" onPress={() => patchRule(d.patient, d.rule.id, { anchor: addDays(todayISO(), 7 - d.rule.everyDays) })} />
+                      {canRules ? <Chip label="تأجيل أسبوع" icon="time-outline" onPress={() => patchRule(d.patient, d.rule.id, { anchor: addDays(todayISO(), 7 - d.rule.everyDays) })} /> : null}
                     </View>
                   </Card>
                 ))
               )}
 
-              {suggestions.length ? (
+              {canRules && suggestions.length ? (
                 <View className="mt-2">
                   <Text w="semi" className="mb-2">
                     اقتراحات حسب نوع المريض
@@ -224,7 +228,7 @@ export default function FollowupsScreen() {
             </View>
           ) : (
             <View>
-              <Button label="قاعدة متابعة جديدة" icon="add" type="private" onPress={() => setRuleFor({ id: "", name: "", status: "active", teeth: {}, createdAt: 0 })} />
+              {canRules ? <Button label="قاعدة متابعة جديدة" icon="add" type="private" onPress={() => setRuleFor({ id: "", name: "", status: "active", teeth: {}, createdAt: 0 })} /> : null}
               <View className="mt-3">
                 {allRules.length === 0 ? (
                   <EmptyState icon="repeat-outline" title="لا قواعد بعد" hint="مثال: تقويم كل 5 أسابيع، تنظيف كل 6 أشهر" />
@@ -239,6 +243,8 @@ export default function FollowupsScreen() {
                             {rule.active ? "" : " • موقوفة"}
                           </Text>
                         </View>
+                        {canRules ? (
+                          <>
                         <Chip label={rule.active ? "إيقاف" : "تفعيل"} onPress={() => patchRule(patient, rule.id, { active: !rule.active })} />
                         <Pressable
                           hitSlop={10}
@@ -252,6 +258,8 @@ export default function FollowupsScreen() {
                         >
                           <Ionicons name="trash-outline" size={18} color="#94A3B8" />
                         </Pressable>
+                          </>
+                        ) : null}
                       </View>
                     </Card>
                   ))

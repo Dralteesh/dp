@@ -1,5 +1,5 @@
 import { Pressable } from "@/components/ui/Press";
-import { useRole } from "@/hooks/useRole";
+import { useRole, withAccess } from "@/hooks/useRole";
 import { useMemo, useState } from "react";
 import { Linking, Share, View } from "react-native";
 import { Button } from "@/components/ui/Button";
@@ -17,7 +17,7 @@ import { patientBalance, useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
 
 /** الإغلاق اليومي: المقبوض، الذمم الجديدة، المواعيد، ومن زارنا اليوم وبقي عليه رصيد */
-export default function DailyCloseScreen() {
+function DailyCloseScreen() {
   useTheme();
   const green = TYPE_META.private.hex;
   const currency = useSettings((s) => s.currency);
@@ -138,3 +138,5 @@ export default function DailyCloseScreen() {
     </Screen>
   );
 }
+
+export default withAccess(DailyCloseScreen, "clinic_payments");
