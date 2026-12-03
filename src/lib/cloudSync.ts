@@ -1,6 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { secureStateStorage, flushSecure } from "@/lib/secureStore";
 import { mergeItems, stable } from "@/lib/syncMerge";
+import { useOrg } from "@/lib/clinicOrg";
+import { omitClinic, pickClinic } from "@/lib/clinicSettings";
+import { canAccess } from "@/lib/permissions";
 import { supabase } from "@/lib/supabase";
 import { useAlarms } from "@/store/useAlarms";
 import { useClinic } from "@/store/useClinic";
@@ -26,6 +29,10 @@ type Slice = {
   merge: (upserts: Item[], removeIds: string[]) => void;
   /** سجل وحيد لكل مستخدم (الإعدادات): في أول مزامنة بجهاز جديد تتغلّب نسخة السحابة */
   singleton?: boolean;
+  /** true = نسخة السحابة هي المرجع دائمًا ولا يُحتفظ بتعديل محلي (لعضو لا يملك صلاحية الكتابة في هذا الجدول) */
+  cloudWins?: () => boolean;
+  /** false = لا نرفع هذا الجدول (دور العضو لا يكتب فيه؛ نتجنّب محاولة محكوم عليها بالرفض) */
+  canPush?: () => boolean;
 };
 
 function listSlice<S>(
@@ -116,7 +123,8 @@ const weatherSlice = singletonSlice(
     }),
 );
 
-const SETTINGS_KEYS = Object.keys(DEFAULT_SETTINGS);
+/** إعدادات المستخدم الشخصية فقط (user_settings). حقول العيادة تُزامَن في clinic_settings بمفتاح العيادة */
+const SETTINGS_KEYS = Object.keys(omitClinic(DEFAULT_SETTINGS));
 
 const settingsSlice: Slice = {
   table: "user_settings",
@@ -131,8 +139,25 @@ const settingsSlice: Slice = {
     const row = ups.find((u) => u.id === "main");
     if (!row) return;
     const { id: _id, ...patch } = row;
-    useSettings.setState(patch as any);
+    // صفوف قديمة (قبل 0017) تحوي حقول العيادة: نتجاهلها، المرجع الآن clinic_settings
+    useSettings.setState(omitClinic(patch) as any);
   },
+};
+
+const activeRole = () => useOrg.getState().active()?.role ?? null;
+
+/**
+ * إعدادات العيادة المشتركة (الاسم، الشعار، الدوام، العملة، بيانات المستندات): صف واحد لكل عيادة.
+ * المالك والطبيب يكتبان؛ السكرتارية والمساعد يقرآن فقط، فنسخة السحابة هي المرجع عندهم وتعديلاتهم المحلية تُهمَل.
+ */
+const clinicSettingsSlice: Slice = {
+  ...singletonSlice(
+    "clinic_settings",
+    () => pickClinic(useSettings.getState() as any),
+    (patch) => useSettings.setState(pickClinic(patch) as any),
+  ),
+  cloudWins: () => !canAccess(activeRole(), "clinic_settings", true),
+  canPush: () => canAccess(activeRole(), "clinic_settings", true),
 };
 
 const SLICES: Slice[] = [
@@ -167,6 +192,7 @@ const SLICES: Slice[] = [
   prayerDaysSlice,
   quranSlice,
   weatherSlice,
+  clinicSettingsSlice,
   settingsSlice,
 ];
 
@@ -261,7 +287,8 @@ async function pull(userId: string, snap: Snap, clinicId: string | null) {
       //    (بدون هذا الشرط يعود العنصر المحذوف من السحابة)
       let dirty = mine ? stable(mine) !== known : known !== undefined;
       // الإعدادات في جهاز جديد: القيم الافتراضية المحلية ليست «تعديلًا»، فنأخذ ما في السحابة
-      if (slice.singleton && known === undefined) dirty = false;
+      // وعضو بلا صلاحية كتابة في الجدول (إعدادات العيادة لسكرتيرة): السحابة هي المرجع دائمًا
+      if (slice.singleton && (known === undefined || slice.cloudWins?.())) dirty = false;
       if (dirty) {
         // تعديل محلي لم يُرفع بعد وتغيّرت النسخة السحابية أيضًا: ندمج حقلًا بحقل بدل أن يضيع تعديل الجهاز الآخر
         if (mine && known !== undefined && !r.deleted) {
@@ -298,6 +325,7 @@ async function push(userId: string, snap: Snap, clinicId: string | null) {
   for (const slice of SLICES) {
     const clinicScoped = isClinicTable(slice.table);
     if (clinicScoped && !clinicId) continue;
+    if (slice.canPush && !slice.canPush()) continue;
     const key = skey(slice, clinicId);
     const tableSnap = (snap[key] ??= {});
     const current = new Map(slice.get().map((i) => [i.id, i]));
@@ -364,6 +392,8 @@ async function migrateLegacyKeys(userId: string, snap: Snap, clinicId: string) {
 export async function forgetClinicLocal(userId: string, clinicId: string) {
   useClinic.getState().resetAll();
   useExtras.getState().resetAll();
+  // إعدادات العيادة (الاسم، الشعار، الدوام، العملة...) تخص العيادة السابقة: تُمسح لتحلّ محلها قيم العيادة الجديدة
+  useSettings.setState(pickClinic(DEFAULT_SETTINGS) as any);
   const snap = await readJSON<Snap>(K.snap(userId), {}, true);
   const pm = await readJSON<PullMap>(K.pull(userId), {});
   for (const k of Object.keys(snap)) if (k.endsWith(`@${clinicId}`)) delete snap[k];

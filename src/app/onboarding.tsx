@@ -10,15 +10,16 @@ import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { getOwner, setOwner, wipeLocal } from "@/lib/cloudSync";
-import { clearLocalClinic, renameClinic, useOrg } from "@/lib/clinicOrg";
+import { ROLE_LABEL, clearLocalClinic, joinClinic, orgError, renameClinic, useOrg, type ClinicRole } from "@/lib/clinicOrg";
 import { pickLogo } from "@/lib/logo";
 import * as LocalAuthentication from "expo-local-authentication";
 import { ensureNotificationPermission } from "@/lib/notifications";
 import { PRAYER_METHODS, setCity } from "@/lib/prayer";
 import { supabase } from "@/lib/supabase";
-import { runSync } from "@/lib/syncRunner";
+import { runSync, switchClinic } from "@/lib/syncRunner";
 import { DEFAULT_CITY } from "@/lib/weather";
 import { useAuth } from "@/store/useAuth";
+import { useClinic } from "@/store/useClinic";
 import { useDevice } from "@/store/useDevice";
 import { BLOCKS, useHomeLayout, type BlockId } from "@/store/useHomeLayout";
 import type { IconName } from "@/constants/shiftTypes";
@@ -26,7 +27,8 @@ import { useSettings } from "@/store/useSettings";
 import { useWeather } from "@/store/useWeather";
 import type { PrayerMethodKey, Settings } from "@/types";
 
-type Step = "account" | "clinic" | "work" | "prayer" | "ui" | "app";
+// join/me: مسار المدعو (سكرتيرة أو طبيب) — لا يُنشئ عيادة: يأخذ بيانات العيادة ودوره من الدعوة
+type Step = "account" | "join" | "me" | "clinic" | "work" | "prayer" | "ui" | "app";
 const STEPS: Step[] = ["account", "clinic", "work", "prayer", "ui", "app"];
 
 const DAYS = [
@@ -51,7 +53,7 @@ function toNum(v: string): number {
 }
 
 function Dots({ step }: { step: Step }) {
-  const at = STEPS.indexOf(step);
+  const at = STEPS.indexOf(step === "join" ? "account" : step === "me" ? "clinic" : step);
   return (
     <View className="flex-row justify-center gap-2 mb-4">
       {STEPS.map((s, i) => (
@@ -73,6 +75,10 @@ export default function OnboardingScreen() {
 
   const [step, setStep] = useState<Step>("account");
   const [busy, setBusy] = useState(false);
+
+  // الانضمام بدعوة
+  const [joinCode, setJoinCode] = useState("");
+  const [joinedRole, setJoinedRole] = useState<ClinicRole | null>(null);
 
   // الحساب
   const [email, setEmail] = useState("");
@@ -113,15 +119,24 @@ export default function OnboardingScreen() {
   const [placeName, setPlaceName] = useState<string | null>(saved.location?.name ?? null);
   const [notifOk, setNotifOk] = useState<boolean | null>(null);
 
+  /** الخطوة السابقة (null = لا رجوع). المدعو يتخطّى خطوتي العيادة والدوام لأنهما من إعدادات العيادة نفسها */
+  const prevOf = (s: Step): Step | null => {
+    if (s === "join") return "account";
+    if (s === "me") return null; // تم الانضمام: لا عودة إلى شاشة الرمز
+    if (s === "prayer" && joinedRole) return joinedRole === "doctor" ? "me" : "account";
+    const i = STEPS.indexOf(s);
+    return i > 0 ? STEPS[i - 1] : null;
+  };
+
   // زر الرجوع في أندرويد: لا يخرج من الشاشة، بل يرجع خطوة
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      const i = STEPS.indexOf(step);
-      if (i > 0) setStep(STEPS[i - 1]);
+      const p = prevOf(step);
+      if (p) setStep(p);
       return true;
     });
     return () => sub.remove();
-  }, [step]);
+  }, [step, joinedRole]);
 
   const finish = async (extra?: Partial<Settings>) => {
     useSettings.getState().update({ ...(extra ?? {}), onboarded: true });
@@ -182,7 +197,9 @@ export default function OnboardingScreen() {
     const ok = await claimDevice(userId);
     if (!ok) return;
     const st = useSettings.getState();
-    if (st.clinicName.trim()) {
+    // عضو في عيادة غيره (سكرتيرة/طبيب مدعو): بيانات العيادة جاءت من مالكها، فلا نطلب منه إعداد عيادة
+    const role = useOrg.getState().active()?.role;
+    if (st.clinicName.trim() || (role && role !== "owner")) {
       await finish();
       return;
     }
@@ -191,24 +208,98 @@ export default function OnboardingScreen() {
     setStep("clinic");
   };
 
-  const submit = async (mode: "in" | "up") => {
+  /** تسجيل دخول أو إنشاء حساب. يعيد معرّف المستخدم، أو null (بيانات ناقصة، أو بانتظار تأكيد البريد) */
+  const authenticate = async (mode: "in" | "up", afterConfirm = ""): Promise<string | null> => {
     if (!email.trim() || password.length < 8) {
       Alert.alert("بيانات ناقصة", "أدخل بريدًا صحيحًا وكلمة مرور من 8 أحرف على الأقل (بيانات المرضى حساسة).");
+      return null;
+    }
+    const creds = { email: email.trim(), password };
+    const res = mode === "in" ? await supabase.auth.signInWithPassword(creds) : await supabase.auth.signUp(creds);
+    if (res.error) throw res.error;
+    if (!res.data.session) {
+      Alert.alert("تحقق من بريدك", `أرسلنا رابط تأكيد. افتحه ثم عُد وسجّل الدخول. ${afterConfirm}`.trim());
+      return null;
+    }
+    setPassword("");
+    return res.data.session.user.id;
+  };
+
+  const submit = async (mode: "in" | "up") => {
+    setBusy(true);
+    try {
+      const uid = await authenticate(mode);
+      if (uid) await afterAuth(uid);
+    } catch (e: any) {
+      Alert.alert("تعذّر الدخول", e?.message ?? "حدث خطأ غير متوقع");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ── الانضمام بدعوة ──
+  /** بيانات مرضى على الجهاز تُرفع لعيادتك الشخصية ثم تُستبدل ببيانات العيادة المدعوّ إليها: نطلب تأكيدًا قبل ذلك */
+  const confirmLocalData = () =>
+    new Promise<boolean>((resolve) => {
+      if (!useClinic.getState().patients.length) {
+        resolve(true);
+        return;
+      }
+      Alert.alert(
+        "بيانات على هذا الجهاز",
+        "على هذا الجهاز بيانات مرضى. عند الانضمام تُرفع إلى عيادتك الشخصية في السحابة (تبقى محفوظة)، ثم تُستبدل على الجهاز ببيانات العيادة المدعوّ إليها.",
+        [
+          { text: "إلغاء", style: "cancel", onPress: () => resolve(false) },
+          { text: "متابعة", onPress: () => resolve(true) },
+        ],
+        { cancelable: false },
+      );
+    });
+
+  /** يربط الجهاز بالحساب، ينضم بالرمز، ثم يبدّل إلى العيادة المدعوّ إليها ويسحب بياناتها وإعداداتها (الاسم، الشعار، الدوام، العملة) */
+  const joinWithCode = async (userId: string) => {
+    if (!(await confirmLocalData())) return;
+    const ok = await claimDevice(userId);
+    if (!ok) return;
+    let cid: string;
+    try {
+      cid = await joinClinic(joinCode);
+    } catch (e) {
+      Alert.alert("تعذّر الانضمام", orgError(e));
+      return;
+    }
+    try {
+      await useOrg.getState().load(userId, true);
+      await switchClinic(userId, cid);
+    } catch {
+      // الدعوة استُهلكت والعضوية قائمة؛ التبديل يُعاد لاحقًا من «العيادة والأعضاء»
+      Alert.alert(
+        "تم الانضمام",
+        "انضممت إلى العيادة لكن تعذّر تحميل بياناتها الآن. عند توفر الاتصال افتح «الحساب والمزامنة ← العيادة والأعضاء» وبدّل إلى العيادة.",
+      );
+      await finish();
+      return;
+    }
+    const active = useOrg.getState().active();
+    const role = active?.role ?? null;
+    setJoinCode("");
+    setJoinedRole(role);
+    if (role) Alert.alert("تم الانضمام", `أنت الآن «${ROLE_LABEL[role]}» في «${active?.name ?? "العيادة"}».`);
+    setStep(role === "doctor" ? "me" : "prayer");
+  };
+
+  /** mode: تسجيل دخول/إنشاء حساب ثم انضمام؛ بلا mode = المستخدم مسجّل الدخول أصلًا */
+  const runJoin = async (mode?: "in" | "up") => {
+    if (joinCode.trim().length < 6) {
+      Alert.alert("رمز ناقص", "أدخل رمز الدعوة كاملًا.");
       return;
     }
     setBusy(true);
     try {
-      const creds = { email: email.trim(), password };
-      const res = mode === "in" ? await supabase.auth.signInWithPassword(creds) : await supabase.auth.signUp(creds);
-      if (res.error) throw res.error;
-      if (!res.data.session) {
-        Alert.alert("تحقق من بريدك", "أرسلنا رابط تأكيد. افتحه ثم عُد وسجّل الدخول.");
-        return;
-      }
-      setPassword("");
-      await afterAuth(res.data.session.user.id);
+      const uid = mode ? await authenticate(mode, "ثم أعد إدخال رمز الدعوة.") : (session?.user.id ?? null);
+      if (uid) await joinWithCode(uid);
     } catch (e: any) {
-      Alert.alert("تعذّر الدخول", e?.message ?? "حدث خطأ غير متوقع");
+      Alert.alert("تعذّرت العملية", orgError(e));
     } finally {
       setBusy(false);
     }
@@ -366,6 +457,8 @@ export default function OnboardingScreen() {
             </View>
             <Text className="text-muted text-sm mb-3">أنت مسجّل الدخول. تابع لإعداد العيادة.</Text>
             <Button label="متابعة" icon="arrow-back" disabled={busy} onPress={async () => { setBusy(true); try { await afterAuth(session.user.id); } finally { setBusy(false); } }} />
+            <View className="h-2" />
+            <Button label="لدي رمز دعوة لعيادة" icon="person-add" variant="ghost" disabled={busy} onPress={() => setStep("join")} />
           </Card>
         ) : (
           <>
@@ -398,12 +491,89 @@ export default function OnboardingScreen() {
               <Button label="نسيت كلمة المرور؟" variant="ghost" onPress={() => router.push("/account" as never)} />
             </Card>
             <View className="h-3" />
-            <Button label="المتابعة بدون حساب" variant="soft" icon="phone-portrait-outline" disabled={busy} onPress={() => setStep("clinic")} />
+            <Button label="لدي رمز دعوة (سكرتارية / طبيب مدعو)" variant="soft" icon="person-add" disabled={busy} onPress={() => setStep("join")} />
+            <View className="h-2" />
+            <Button label="المتابعة بدون حساب" variant="ghost" icon="phone-portrait-outline" disabled={busy} onPress={() => setStep("clinic")} />
             <Text className="text-muted text-xs text-center mt-2 leading-5">
               التطبيق يعمل بدون حساب، وتبقى البيانات على هذا الجهاز. يمكنك ربط حساب لاحقًا من «الحساب والمزامنة».
             </Text>
           </>
         )}
+      </Screen>
+    );
+  }
+
+  if (step === "join") {
+    return (
+      <Screen title="الانضمام إلى عيادة" subtitle="بدعوة من مالك العيادة">
+        <Dots step={step} />
+        <Card>
+          <Text className="text-muted mb-3 leading-6">
+            اطلب من مالك العيادة رمز دعوة (من «العيادة والأعضاء» في تطبيقه). تحصل على دورك وبيانات العيادة تلقائيًا، فلا تحتاج لإعداد عيادة جديدة.
+          </Text>
+          <Field
+            label="رمز الدعوة"
+            value={joinCode}
+            onChangeText={(t: string) => setJoinCode(t.toUpperCase())}
+            autoCapitalize="characters"
+            autoCorrect={false}
+          />
+          {session ? (
+            <>
+              <Text className="text-xs text-muted mb-3" numberOfLines={1}>
+                الحساب: {session.user.email}
+              </Text>
+              <Button label="انضمام" icon="enter" disabled={busy} onPress={() => runJoin()} />
+            </>
+          ) : (
+            <>
+              <Field
+                label="البريد الإلكتروني"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                textContentType="emailAddress"
+              />
+              <Field
+                label="كلمة المرور"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                textContentType="password"
+                hint="8 أحرف على الأقل"
+              />
+              <Button label="إنشاء حساب والانضمام" icon="person-add" disabled={busy} onPress={() => runJoin("up")} />
+              <View className="h-2" />
+              <Button label="لدي حساب — دخول والانضمام" icon="log-in" variant="outline" disabled={busy} onPress={() => runJoin("in")} />
+            </>
+          )}
+        </Card>
+        <View className="h-3" />
+        <Button label="رجوع" variant="ghost" onPress={() => setStep("account")} />
+      </Screen>
+    );
+  }
+
+  if (step === "me") {
+    return (
+      <Screen title="اسمك" subtitle="يظهر في الوصفات والمستندات التي تصدرها">
+        <Dots step={step} />
+        <Card>
+          <Field label="اسم الطبيب" value={doctorName} onChangeText={setDoctorName} placeholder="د. ..." />
+          <Text className="text-xs text-muted leading-5">اسمك شخصي. بيانات العيادة (الاسم والشعار والهاتف والعنوان) أخذتها من مالك العيادة.</Text>
+        </Card>
+        <View className="h-3" />
+        <Button
+          label="التالي"
+          icon="arrow-back"
+          onPress={() => {
+            useSettings.getState().update({ doctorName: doctorName.trim() });
+            setStep("prayer");
+          }}
+        />
       </Screen>
     );
   }
@@ -566,7 +736,7 @@ export default function OnboardingScreen() {
         <View className="h-3" />
         <Button label="التالي" icon="arrow-back" disabled={busy} onPress={nextFromPrayer} />
         <View className="h-2" />
-        <Button label="رجوع" variant="ghost" onPress={() => setStep("work")} />
+        <Button label="رجوع" variant="ghost" onPress={() => setStep(prevOf("prayer") ?? "account")} />
       </Screen>
     );
   }

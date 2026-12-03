@@ -10,6 +10,7 @@ import { Screen } from "@/components/ui/Screen";
 import { SectionHeader } from "@/components/ui/EmptyState";
 import { TimelinePrefsPanel } from "@/components/home/TimelinePrefsPanel";
 import { Text } from "@/components/ui/Text";
+import { useRole } from "@/hooks/useRole";
 import { setCity } from "@/lib/prayer";
 import { CITY, PRAYER_LABELS, PRAYER_METHODS, PRAYER_ORDER } from "@/lib/prayer";
 import { useClinic } from "@/store/useClinic";
@@ -45,6 +46,7 @@ function SettingsLink({ icon, title, hint, href, last }: LinkProps) {
 
 export default function SettingsScreen() {
   const s = useSettings();
+  const canEditClinic = useRole().can("clinic_settings", true);
 
   const resetPlanner = usePlanner((p) => p.resetAll);
   const resetClinic = useClinic((c) => c.resetAll);
@@ -69,6 +71,8 @@ export default function SettingsScreen() {
           value={s.currency}
           onChangeText={(v) => s.update({ currency: v })}
           placeholder="ل.س أو $"
+          editable={canEditClinic}
+          hint={canEditClinic ? undefined : "عملة العيادة يضبطها مالك العيادة أو الطبيب"}
         />
       </Card>
 

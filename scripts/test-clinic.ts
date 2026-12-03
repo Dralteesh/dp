@@ -8,6 +8,7 @@ import { computeNeeds } from "../src/lib/needs";
 import { flowPosOf, nextStepAfter } from "../src/lib/workflows";
 import { canAccess } from "../src/lib/permissions";
 import { doubleBookings } from "../src/lib/conflicts";
+import { CLINIC_SETTING_KEYS, isClinicSettingKey, omitClinic, pickClinic } from "../src/lib/clinicSettings";
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -147,6 +148,25 @@ eq("المساعد يقرأ المرضى", canAccess("assistant", "clinic_patien
 eq("المساعد لا يكتب المرضى", canAccess("assistant", "clinic_patients", true), false);
 eq("المساعد لا يرى الدفعات", canAccess("assistant", "clinic_payments"), false);
 eq("المساعد يقرأ التعقيم", canAccess("assistant", "clinic_sterilization"), true);
+
+// ── إعدادات العيادة المشتركة (clinic_settings، 0017) ──
+eq("المالك يكتب إعدادات العيادة", canAccess("owner", "clinic_settings", true), true);
+eq("الطبيب يكتب إعدادات العيادة", canAccess("doctor", "clinic_settings", true), true);
+eq("السكرتارية تقرأ إعدادات العيادة", canAccess("secretary", "clinic_settings", false), true);
+eq("السكرتارية لا تكتب إعدادات العيادة", canAccess("secretary", "clinic_settings", true), false);
+eq("المساعد يقرأ إعدادات العيادة", canAccess("assistant", "clinic_settings", false), true);
+eq("المساعد لا يكتب إعدادات العيادة", canAccess("assistant", "clinic_settings", true), false);
+eq("الوضع المحلي بلا قيود على إعدادات العيادة", canAccess(null, "clinic_settings", true), true);
+{
+  const all = { clinicName: "ع", clinicLogo: "data:x", currency: "$", usdRate: 1, workDays: [1], workFrom: "09:00", workTo: "17:00", doctorName: "د", prayerMethod: "mwl", docSeq: { "RX-2026": 3 }, onboarded: true };
+  eq("pickClinic يأخذ حقول العيادة فقط", Object.keys(pickClinic(all)).sort(), ["clinicLogo", "clinicName", "currency", "usdRate", "workDays", "workFrom", "workTo"]);
+  eq("omitClinic يُبقي الشخصي فقط", Object.keys(omitClinic(all)).sort(), ["docSeq", "doctorName", "onboarded", "prayerMethod"]);
+  eq("pickClinic لا يحمل undefined", "clinicPhone" in pickClinic(all), false);
+  eq("pick + omit = الكل بلا تداخل", Object.keys(pickClinic(all)).length + Object.keys(omitClinic(all)).length, Object.keys(all).length);
+}
+eq("docSeq شخصي (لا يُرفع لإعدادات العيادة)", isClinicSettingKey("docSeq"), false);
+eq("doctorName شخصي", isClinicSettingKey("doctorName"), false);
+eq("القائمة بلا تكرار", new Set(CLINIC_SETTING_KEYS).size, CLINIC_SETTING_KEYS.length);
 
 if (failed) throw new Error(`${failed} اختبار فشل`);
 console.log("\nكل الاختبارات نجحت");

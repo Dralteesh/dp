@@ -1,17 +1,17 @@
 import type { ClinicRole } from "@/lib/clinicOrg";
 
 /**
- * صلاحيات أدوار العيادة. يجب أن تطابق دالة private.clinic_can في supabase/migrations/0014 (الخادم هو المرجع؛ هذا للواجهة فقط).
+ * صلاحيات أدوار العيادة. يجب أن تطابق دالة private.clinic_can في supabase/migrations/0014 (وأحدث نسخة لها في 0017) (الخادم هو المرجع؛ هذا للواجهة فقط).
  * المفتاح الخاص "@analytics": الربح والإحصاءات (للمالك والطبيب فقط).
  */
 const OPS_RW = new Set([
   "clinic_patients", "clinic_appointments", "clinic_sessions", "clinic_payments", "clinic_waitlist",
   "clinic_lab_orders", "clinic_invoices", "clinic_install_plans", "clinic_inventory", "clinic_stock_moves",
 ]);
-const SEC_READ = new Set(["clinic_price_list", "clinic_packages", "clinic_treatment_plans", "clinic_expenses", "clinic_drugs"]);
+const SEC_READ = new Set(["clinic_price_list", "clinic_packages", "clinic_treatment_plans", "clinic_expenses", "clinic_drugs", "clinic_settings"]);
 const ASSISTANT_READ = new Set([
   "clinic_patients", "clinic_appointments", "clinic_waitlist", "clinic_lab_orders", "clinic_inventory",
-  "clinic_stock_moves", "clinic_sterilization", "clinic_drugs", "clinic_price_list",
+  "clinic_stock_moves", "clinic_sterilization", "clinic_drugs", "clinic_price_list", "clinic_settings",
 ]);
 
 export function canAccess(role: ClinicRole | null | undefined, table: string, write = false): boolean {

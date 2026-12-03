@@ -1,5 +1,5 @@
 import { Pressable } from "@/components/ui/Press";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Alert, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Logo } from "@/components/Logo";
@@ -17,12 +17,26 @@ import { Text } from "@/components/ui/Text";
 import { DEFAULT_TYPE_COLORS, PRESETS, SWATCHES, resolveTypeColors } from "@/constants/palette";
 import { BUILTIN_TYPES, TYPE_META } from "@/constants/shiftTypes";
 import { useActiveTypes } from "@/hooks/useActiveTypes";
+import { useRole } from "@/hooks/useRole";
 import { useTheme } from "@/hooks/useTheme";
 import { normalizeHex } from "@/lib/color";
 import { pickLogo } from "@/lib/logo";
 import { useSettings } from "@/store/useSettings";
 import type { ProcedureDef, ShiftType } from "@/types";
 
+
+/** بيانات العيادة مشتركة بين الأعضاء: يعدّلها المالك والطبيب فقط، وغيرهما يراها للقراءة (الخادم يرفض كتابتهم أصلًا) */
+function ClinicOnly({ editable, children }: { editable: boolean; children: ReactNode }) {
+  if (editable) return <>{children}</>;
+  return (
+    <View>
+      <Text className="text-xs text-muted mb-2 leading-5">بيانات العيادة يضبطها مالك العيادة أو الطبيب، وتظهر لك للقراءة فقط.</Text>
+      <View pointerEvents="none" style={{ opacity: 0.55 }}>
+        {children}
+      </View>
+    </View>
+  );
+}
 
 /** شعارات الإجراءات التي تظهر في الخط الزمني والمواعيد: اضغط شعارًا لتبديله أو قصّ صورة من المعرض */
 function ProcedureLogos() {
@@ -183,6 +197,7 @@ function LogoPicker({
 export default function AppearanceScreen() {
   useTheme();
   const s = useSettings();
+  const canEditClinic = useRole().can("clinic_settings", true);
   const typeColors = useSettings((x) => x.typeColors);
   const types = useActiveTypes();
 
@@ -234,6 +249,7 @@ export default function AppearanceScreen() {
       </Card>
 
       <SectionHeader title="العيادة الخاصة" />
+      <ClinicOnly editable={canEditClinic}>
       <Card>
         <Field
           label="اسم العيادة"
@@ -249,8 +265,10 @@ export default function AppearanceScreen() {
           onChange={(v) => s.update({ clinicLogo: v })}
         />
       </Card>
+      </ClinicOnly>
 
       <SectionHeader title="مستندات PDF (وصفة، فاتورة، كشف حساب...)" />
+      <ClinicOnly editable={canEditClinic}>
       <Card>
         <Text className="text-xs text-muted mb-2 leading-5">تظهر هذه البيانات في ترويسة كل مستند. اترك الحقل فارغًا لإخفائه.</Text>
         <Field
@@ -281,6 +299,7 @@ export default function AppearanceScreen() {
           ]}
         />
       </Card>
+      </ClinicOnly>
       <SectionHeader title="شعارات العيادة في الخط الزمني" />
       <ProcedureLogos />
       <Text className="text-xs text-muted mt-2 leading-5">
