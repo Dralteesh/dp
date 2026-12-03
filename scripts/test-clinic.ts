@@ -7,6 +7,7 @@ import { findOpenFor, isPlanProcedure, itemTeeth, itemsForTeeth, openItems, sche
 import { computeNeeds } from "../src/lib/needs";
 import { flowPosOf, nextStepAfter } from "../src/lib/workflows";
 import { canAccess } from "../src/lib/permissions";
+import { doubleBookings } from "../src/lib/conflicts";
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -111,6 +112,23 @@ eq("نهاية الشهر تُحسب صحيحًا", nextStepAfter(item("x", "ع�
   const w = { id: "w1", patientId: "p1", procedure: "تبييض", status: "waiting", createdAt: 1 } as any;
   eq("قائمة الانتظار اليدوية", computeNeeds({ ...base, waitlist: [w] }).map((r) => r.kind), ["manual"]);
   eq("المنتهية لا تظهر", computeNeeds({ ...base, waitlist: [{ ...w, status: "done" }] }).length, 0);
+}
+
+// ── حجز مزدوج (بعد مزامنة موظفين) ──
+{
+  const A = [
+    appt("a", "p1", "2026-12-05", { startTime: "10:00", durationMin: 30 }),
+    appt("b", "p2", "2026-12-05", { startTime: "10:15", durationMin: 30 }),
+    appt("c", "p3", "2026-12-05", { startTime: "10:30", durationMin: 30 }), // يبدأ حين ينتهي a: لا تعارض مع a
+    appt("d", "p4", "2026-12-06", { startTime: "09:00", durationMin: 60 }),
+    appt("e", "p5", "2026-12-06", { startTime: "09:30", durationMin: 30, status: "cancelled" }),
+    appt("f", "p1", "2026-12-07", { startTime: "09:00", durationMin: 60 }),
+    appt("g", "p1", "2026-12-07", { startTime: "09:30", durationMin: 30 }), // نفس المريض: لا يُعدّ
+  ];
+  const r = doubleBookings(A, "2026-12-01", 14);
+  eq("تعارض a/b و b/c فقط", r.map((x) => `${x.a.id}${x.b.id}`), ["ab", "bc"]);
+  eq("الملغى لا يُحسب", r.some((x) => x.a.id === "e" || x.b.id === "e"), false);
+  eq("خارج النافذة لا يظهر", doubleBookings(A, "2026-12-06", 1).length, 0);
 }
 
 // ── صلاحيات الأدوار (تطابق private.clinic_can في 0014) ──

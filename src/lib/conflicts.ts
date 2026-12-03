@@ -1,6 +1,6 @@
 import { agendaFor, type AgendaInput, type AgendaItem } from "@/lib/agenda";
 import { addDays, endDayWord, fmtTime, spanDaysOf, toMinutes, weekdayOf } from "@/lib/dates";
-import type { PlannerEvent } from "@/types";
+import type { Appointment, PlannerEvent } from "@/types";
 
 export type Clash = { date: string; item: AgendaItem };
 
@@ -89,4 +89,28 @@ export function summarizeClashes(list: Clash[], max = 3): string {
   const lines = list.slice(0, max).map((c) => `• ${c.date.slice(5)}: ${describeClash(c)}`);
   if (list.length > max) lines.push(`• و${list.length - max} أخرى`);
   return lines.join("\n");
+}
+
+export type DoubleBooking = { date: string; a: Appointment; b: Appointment };
+
+/**
+ * مواعيد متداخلة بين مريضين في الأيام [from, from+days): تظهر عند مزامنة عيادة بعدة موظفين
+ * (حجزان لنفس الوقت من جهازين). المواعيد الملغاة والمؤجلة وعدم الحضور لا تُحسب.
+ */
+export function doubleBookings(appointments: Appointment[], from: string, days = 14): DoubleBooking[] {
+  const end = addDays(from, days);
+  const live = appointments.filter((a) => a.date >= from && a.date < end && a.status !== "cancelled" && a.status !== "postponed" && a.status !== "no_show");
+  const byDate = new Map<string, Appointment[]>();
+  for (const a of live) (byDate.get(a.date) ?? byDate.set(a.date, []).get(a.date)!).push(a);
+  const out: DoubleBooking[] = [];
+  for (const [date, list] of byDate) {
+    list.sort((x, y) => toMinutes(x.startTime) - toMinutes(y.startTime));
+    for (let i = 0; i < list.length; i++) {
+      const aEnd = toMinutes(list[i].startTime) + Math.max(1, list[i].durationMin);
+      for (let j = i + 1; j < list.length && toMinutes(list[j].startTime) < aEnd; j++) {
+        if (list[j].patientId !== list[i].patientId) out.push({ date, a: list[i], b: list[j] });
+      }
+    }
+  }
+  return out.sort((x, y) => (x.date + x.a.startTime < y.date + y.a.startTime ? -1 : 1));
 }

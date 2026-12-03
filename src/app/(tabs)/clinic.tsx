@@ -25,6 +25,7 @@ import { useNeeds } from "@/hooks/useNeeds";
 import { useAgendaInput } from "@/hooks/useAgenda";
 import { Text } from "@/components/ui/Text";
 import { STATUS_META } from "@/constants/clinic";
+import { doubleBookings } from "@/lib/conflicts";
 import { addDays, fmtDateFull, fmtDateShort, fmtTime, minutesToTime, relativeDay, toISO, toMinutes } from "@/lib/dates";
 import { initial } from "@/lib/format";
 import { fmtMoneyP, useHideMoney } from "@/lib/privacy";
@@ -87,6 +88,7 @@ export default function ClinicScreen() {
   const agendaInput = useAgendaInput();
   const today = toISO(new Date());
   const byId = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients]);
+  const clashes = useMemo(() => doubleBookings(appointments, today), [appointments, today]);
 
   const dayAppts = useMemo(
     () =>
@@ -251,6 +253,18 @@ export default function ClinicScreen() {
       {/* ---------------- اليوم ---------------- */}
       {tab === "day" && (
         <View className="mt-4">
+          {clashes.length ? (
+            <View className="rounded-2xl p-3 mb-3" style={{ backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA" }}>
+              <Text w="semi" style={{ color: "#B91C1C" }}>
+                تعارض حجز ({clashes.length})
+              </Text>
+              {clashes.slice(0, 3).map((c, i) => (
+                <Text key={i} className="text-sm mt-1" onPress={() => setDate(c.date)}>
+                  {fmtDateShort(c.date)} · {fmtTime(c.a.startTime)}: {byId.get(c.a.patientId)?.name ?? "مريض"} و{byId.get(c.b.patientId)?.name ?? "مريض"}
+                </Text>
+              ))}
+            </View>
+          ) : null}
           <DaySchedule
             date={date}
             onDate={setDate}
