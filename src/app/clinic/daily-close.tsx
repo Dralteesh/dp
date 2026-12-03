@@ -1,4 +1,5 @@
 import { Pressable } from "@/components/ui/Press";
+import { useRole } from "@/hooks/useRole";
 import { useMemo, useState } from "react";
 import { Linking, Share, View } from "react-native";
 import { Button } from "@/components/ui/Button";
@@ -23,6 +24,8 @@ export default function DailyCloseScreen() {
   const clinicName = useSettings((s) => s.clinicName);
   const [date, setDate] = useState(toISO(new Date()));
   const closedThrough = useSettings((s) => s.closedThrough);
+  // قفل اليوم مشترك للعيادة (0018): يقفله ويفتحه المالك والطبيب فقط؛ غيرهما يرى الحالة
+  const canLock = useRole().can("clinic_settings", true);
   const updateSettings = useSettings((s) => s.update);
   const patients = useClinic((s) => s.patients);
   const appointments = useClinic((s) => s.appointments);
@@ -118,13 +121,13 @@ export default function DailyCloseScreen() {
           <>
             <Text w="semi" style={{ color: "#166534" }}>هذا اليوم مغلق ماليًا</Text>
             <Text className="text-xs text-muted mt-1 mb-2">تعديل أو حذف دفعاته وذممه يطلب تأكيدًا. (الإغلاق شامل حتى {closedThrough})</Text>
-            <Button small label="إلغاء الإغلاق من هذا اليوم" icon="lock-open-outline" variant="soft" onPress={() => updateSettings({ closedThrough: addDays(date, -1) })} />
+            {canLock ? <Button small label="إلغاء الإغلاق من هذا اليوم" icon="lock-open-outline" variant="soft" onPress={() => updateSettings({ closedThrough: addDays(date, -1) })} /> : null}
           </>
         ) : (
           <>
             <Text w="semi">إغلاق اليوم ماليًا</Text>
-            <Text className="text-xs text-muted mt-1 mb-2">يقفل هذا اليوم وما قبله: أي تعديل لاحق على دفعاته أو ذممه يطلب تأكيدًا صريحًا.</Text>
-            <Button small label="إغلاق وقفل" icon="lock-closed-outline" type="private" onPress={() => updateSettings({ closedThrough: date })} />
+            <Text className="text-xs text-muted mt-1 mb-2">{canLock ? "يقفل هذا اليوم وما قبله: أي تعديل لاحق على دفعاته أو ذممه يطلب تأكيدًا صريحًا." : "اليوم مفتوح. الإغلاق المالي يتم من مالك العيادة أو الطبيب."}</Text>
+            {canLock ? <Button small label="إغلاق وقفل" icon="lock-closed-outline" type="private" onPress={() => updateSettings({ closedThrough: date })} /> : null}
           </>
         )}
       </Card>

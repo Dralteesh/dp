@@ -13,6 +13,7 @@ import { Fab } from "@/components/ui/Fab";
 import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
+import { useRole } from "@/hooks/useRole";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useTheme } from "@/hooks/useTheme";
@@ -42,6 +43,7 @@ export default function WaitlistScreen() {
   useTheme();
   const router = useRouter();
   const green = TYPE_META.private.hex;
+  const rw = useRole().can("clinic_waitlist", true);
   const waitlist = useExtras((s) => s.waitlist);
   const addWait = useExtras((s) => s.addWait);
   const setWaitStatus = useExtras((s) => s.setWaitStatus);
@@ -101,7 +103,7 @@ export default function WaitlistScreen() {
       subtitle="خطة العلاج • التقويم • المخبر • الانتظار"
       back
       overlay={
-        <Fab
+        !rw ? undefined : <Fab
           color={green}
           onPress={() => {
             reset();
@@ -165,7 +167,7 @@ export default function WaitlistScreen() {
                   </View>
                 </View>
                 {w.notes ? <Text className="text-sm mt-2">{w.notes}</Text> : null}
-                <View className="flex-row flex-wrap gap-2 mt-3">
+                {rw ? <View className="flex-row flex-wrap gap-2 mt-3">
                   {w.status === "waiting" || w.status === "notified" ? (
                     <>
                       <Chip
@@ -210,7 +212,7 @@ export default function WaitlistScreen() {
                   >
                     <Ionicons name="trash-outline" size={18} color="#94A3B8" />
                   </Pressable>
-                </View>
+                </View> : null}
               </Card>
             );
           })

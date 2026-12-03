@@ -1,4 +1,5 @@
 import { Pressable } from "@/components/ui/Press";
+import { withAccess } from "@/hooks/useRole";
 import { useTheme } from "@/hooks/useTheme";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -40,7 +41,7 @@ import type { ApptExtra, AppointmentStatus } from "@/types";
 import { useProcedures } from "@/hooks/useProcedures";
 
 
-export default function AppointmentFormScreen() {
+function AppointmentFormScreen() {
   const procedures = useProcedures();
   useTheme();
   const router = useRouter();
@@ -511,3 +512,5 @@ export default function AppointmentFormScreen() {
     </Screen>
   );
 }
+
+export default withAccess(AppointmentFormScreen, "clinic_appointments", true);

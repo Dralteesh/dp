@@ -10,6 +10,7 @@ import { Fab } from "@/components/ui/Fab";
 import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
+import { useRole } from "@/hooks/useRole";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useTheme } from "@/hooks/useTheme";
@@ -22,6 +23,10 @@ import { useProcedures } from "@/hooks/useProcedures";
 
 /** قائمة أسعار الإجراءات: تُستعمل في «جلسة سريعة» داخل ملف المريض */
 export default function PricesScreen() {
+  const { can } = useRole();
+  const rw = can("clinic_price_list", true);
+  const canPkg = can("clinic_packages");
+  const canPkgW = can("clinic_packages", true);
   const procedures = useProcedures();
   useTheme();
   const currency = useSettings((s) => s.currency);
@@ -40,6 +45,7 @@ export default function PricesScreen() {
   const [pkgPrice, setPkgPrice] = useState("");
   const [pkgProcs, setPkgProcs] = useState<string[]>([]);
   const openPkg = (p?: TreatmentPackage) => {
+    if (!canPkgW) return;
     setPkgId(p?.id ?? null);
     setPkgName(p?.name ?? "");
     setPkgPrice(p ? String(p.price) : "");
@@ -71,6 +77,7 @@ export default function PricesScreen() {
     setOpen(true);
   };
   const openEdit = (p: PriceItem) => {
+    if (!rw) return;
     setEditId(p.id);
     setName(p.name);
     setPrice(String(p.price));
@@ -99,11 +106,11 @@ export default function PricesScreen() {
   const fmt = (p: PriceItem) => (p.currency === "USD" ? fmtUsd(p.price) : fmtMoney(p.price, currency));
 
   return (
-    <Screen title="أسعار الإجراءات" subtitle="لتسجيل الجلسات بنقرتين" back overlay={<Fab color={green} onPress={openNew} />}>
+    <Screen title="أسعار الإجراءات" subtitle="لتسجيل الجلسات بنقرتين" back overlay={rw ? <Fab color={green} onPress={openNew} /> : undefined}>
       {items.length === 0 ? (
         <>
           <EmptyState icon="pricetags-outline" title="لا أسعار بعد" hint="أضف الإجراءات التي تعملها مع أسعارها" />
-          <Button label="استيراد الإجراءات الشائعة" icon="download" variant="soft" type="private" onPress={importDefaults} />
+          {rw ? <Button label="استيراد الإجراءات الشائعة" icon="download" variant="soft" type="private" onPress={importDefaults} /> : null}
         </>
       ) : (
         <>
@@ -119,7 +126,7 @@ export default function PricesScreen() {
                 <Text w="bold" style={{ color: p.price > 0 ? "#14532D" : "#B45309" }}>
                   {p.price > 0 ? fmt(p) : "بلا سعر"}
                 </Text>
-                <Pressable hitSlop={10} onPress={() => updatePrice(p.id, { active: !p.active })}>
+                {rw ? <><Pressable hitSlop={10} onPress={() => updatePrice(p.id, { active: !p.active })}>
                   <Ionicons name={p.active ? "eye" : "eye-off"} size={20} color="#64748B" />
                 </Pressable>
                 <Pressable
@@ -132,16 +139,17 @@ export default function PricesScreen() {
                   }
                 >
                   <Ionicons name="trash-outline" size={20} color="#DC2626" />
-                </Pressable>
+                </Pressable></> : null}
               </View>
             </Card>
           ))}
-          <View className="mt-2">
+          {rw ? <View className="mt-2">
             <Button label="استيراد الإجراءات الشائعة" icon="download" variant="soft" small onPress={importDefaults} />
-          </View>
+          </View> : null}
         </>
       )}
 
+      {canPkg ? <>
       <Text w="bold" className="mt-6 mb-2">
         الحزم (سعر واحد لعدة إجراءات)
       </Text>
@@ -153,7 +161,7 @@ export default function PricesScreen() {
               <Text className="text-xs text-muted">{p.procedures.join(" + ")}</Text>
             </Pressable>
             <Text w="bold" style={{ color: "#14532D" }}>{fmtMoney(p.price, currency)}</Text>
-            <Pressable
+            {canPkgW ? <Pressable
               hitSlop={10}
               onPress={() =>
                 Alert.alert("حذف الحزمة", `حذف «${p.name}»؟`, [
@@ -163,11 +171,12 @@ export default function PricesScreen() {
               }
             >
               <Ionicons name="trash-outline" size={20} color="#DC2626" />
-            </Pressable>
+            </Pressable> : null}
           </View>
         </Card>
       ))}
-      <Button label="حزمة جديدة" icon="gift-outline" variant="soft" type="private" onPress={() => openPkg()} />
+      {canPkgW ? <Button label="حزمة جديدة" icon="gift-outline" variant="soft" type="private" onPress={() => openPkg()} /> : null}
+      </> : null}
 
       <Sheet visible={pkgOpen} onClose={() => setPkgOpen(false)} title={pkgId ? "تعديل الحزمة" : "حزمة جديدة"}>
         <Field label="اسم الحزمة" value={pkgName} onChangeText={setPkgName} placeholder="مثال: تبييض + تنظيف" />

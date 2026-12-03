@@ -17,6 +17,7 @@ import { Fab } from "@/components/ui/Fab";
 import { PressableScale } from "@/components/ui/PressableScale";
 import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
+import { useRole } from "@/hooks/useRole";
 import { ClinicToolsSheet } from "@/components/clinic/ClinicToolsSheet";
 import { DaySchedule } from "@/components/clinic/DaySchedule";
 import { NeedsList } from "@/components/clinic/NeedsList";
@@ -60,6 +61,19 @@ export default function ClinicScreen() {
   const setStatus = useClinic((s) => s.setAppointmentStatus);
 
   const [tab, setTab] = useState<Tab>("day");
+  // الأدوار: المساعد يقرأ فقط (الخادم يرفض كتابته)، ولا يرى المالية. تُخفى الأزرار التي لا تنفع دوره
+  const { can } = useRole();
+  const rwAppt = can("clinic_appointments", true);
+  const rwPat = can("clinic_patients", true);
+  const canPay = can("clinic_payments");
+  const tabOptions: { value: Tab; label: string }[] = [
+    { value: "day", label: "اليوم" },
+    { value: "patients", label: "المرضى" },
+    ...(canPay ? [{ value: "money" as Tab, label: "المالية" }] : []),
+  ];
+  useEffect(() => {
+    if (tab === "money" && !canPay) setTab("day");
+  }, [tab, canPay]);
   // فتح قسم محدّد من الرئيسية (اليوم / المرضى / المالية)
   const params = useLocalSearchParams<{ tab?: string; t?: string }>();
   useEffect(() => {
@@ -188,7 +202,7 @@ export default function ClinicScreen() {
       }
       overlay={
         <>
-          <Fab onPress={() => (tab === "money" ? setMoneyOpen(true) : setFabOpen(true))} color={TYPE_META.private.hex} />
+          {(tab === "money" ? can("clinic_payments", true) : rwAppt || rwPat) ? <Fab onPress={() => (tab === "money" ? setMoneyOpen(true) : setFabOpen(true))} color={TYPE_META.private.hex} /> : null}
         </>
       }
     >
@@ -243,11 +257,7 @@ export default function ClinicScreen() {
       <Segmented
         value={tab}
         onChange={setTab}
-        options={[
-          { value: "day", label: "اليوم" },
-          { value: "patients", label: "المرضى" },
-          { value: "money", label: "المالية" },
-        ]}
+        options={tabOptions}
       />
 
       {/* ---------------- اليوم ---------------- */}
@@ -307,7 +317,7 @@ export default function ClinicScreen() {
                   </Pressable>
 
                   <View className="flex-row flex-wrap gap-2 mt-3">
-                    {actions.map((x) => (
+                    {rwAppt && actions.map((x) => (
                       <Chip
                         key={x.status}
                         label={x.label}
@@ -319,7 +329,7 @@ export default function ClinicScreen() {
                         }}
                       />
                     ))}
-                    <Chip label="تأجيل" icon="time-outline" onPress={() => postpone(a)} />
+                    {rwAppt ? <Chip label="تأجيل" icon="time-outline" onPress={() => postpone(a)} /> : null}
                     {p?.phone ? (
                       <Chip label="واتساب" icon="logo-whatsapp" color="#16A34A" onPress={() => remind(a, p)} />
                     ) : null}
@@ -502,25 +512,29 @@ export default function ClinicScreen() {
 
       <Sheet visible={fabOpen} onClose={() => setFabOpen(false)} title="إضافة">
         <View className="gap-3">
-          <Button
-            label="موعد جديد"
-            icon="calendar"
-            type="private"
-            onPress={() => {
-              setFabOpen(false);
-              router.push({ pathname: "/clinic/appointment-form", params: { date } });
-            }}
-          />
-          <Button
-            label="مريض جديد"
-            icon="person-add"
-            variant="soft"
-            type="private"
-            onPress={() => {
-              setFabOpen(false);
-              router.push("/clinic/patient-form");
-            }}
-          />
+          {rwAppt ? (
+            <Button
+              label="موعد جديد"
+              icon="calendar"
+              type="private"
+              onPress={() => {
+                setFabOpen(false);
+                router.push({ pathname: "/clinic/appointment-form", params: { date } });
+              }}
+            />
+          ) : null}
+          {rwPat ? (
+            <Button
+              label="مريض جديد"
+              icon="person-add"
+              variant="soft"
+              type="private"
+              onPress={() => {
+                setFabOpen(false);
+                router.push("/clinic/patient-form");
+              }}
+            />
+          ) : null}
         </View>
       </Sheet>
 

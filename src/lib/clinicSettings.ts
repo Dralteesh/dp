@@ -24,6 +24,10 @@ export const CLINIC_SETTING_KEYS = [
   "workDays",
   "workFrom",
   "workTo",
+  // قفل مالي وهدف ونسب دخل: للعيادة كلها، يكتبها المالك والطبيب فقط (0018)
+  "closedThrough",
+  "collectionGoal",
+  "incomeSplit",
 ] as const satisfies readonly (keyof Settings)[];
 
 export type ClinicSettingKey = (typeof CLINIC_SETTING_KEYS)[number];

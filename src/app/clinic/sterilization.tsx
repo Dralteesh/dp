@@ -18,7 +18,7 @@ import { addDays, fmtDateShort, pad, todayISO } from "@/lib/dates";
 import { parseAmount } from "@/lib/format";
 import { LOAD_PRESETS, SPORE_EVERY_DAYS, activeSterileLoads, cycleExpiry, cycleState, logText, sporeStatus } from "@/lib/sterilization";
 import { useExtras } from "@/store/useExtras";
-import { withAccess } from "@/hooks/useRole";
+import { useRole, withAccess } from "@/hooks/useRole";
 
 const STATE_META = {
   valid: { label: "صالحة", bg: "#DCFCE7", fg: "#14532D" },
@@ -31,6 +31,7 @@ const STATE_META = {
 function SterilizationScreen() {
   useTheme();
   const green = TYPE_META.private.hex;
+  const rw = useRole().can("clinic_sterilization", true);
   const cycles = useExtras((s) => s.sterilization);
   const addCycle = useExtras((s) => s.addCycle);
   const removeCycle = useExtras((s) => s.removeCycle);
@@ -103,7 +104,7 @@ function SterilizationScreen() {
   };
 
   return (
-    <Screen title="سجل التعقيم" subtitle="دورات الأوتوكلاف والاختبار البيولوجي" back overlay={<Fab color={green} onPress={openNew} />}>
+    <Screen title="سجل التعقيم" subtitle="دورات الأوتوكلاف والاختبار البيولوجي" back overlay={rw ? <Fab color={green} onPress={openNew} /> : undefined}>
       {failedRecent.length > 0 ? (
         <View className="rounded-2xl p-3 mb-3" style={{ backgroundColor: "#FEE2E2" }}>
           <Text w="bold" style={{ color: "#991B1B" }}>
@@ -173,7 +174,7 @@ function SterilizationScreen() {
                         {c.kind === "spore" ? (c.passed ? "ناجح" : "فاشل") : st.label}
                       </Text>
                     </View>
-                    <Pressable
+                    {rw ? <Pressable
                       hitSlop={10}
                       onPress={() =>
                         Alert.alert("حذف السجل", "حذف هذا السجل؟", [
@@ -183,7 +184,7 @@ function SterilizationScreen() {
                       }
                     >
                       <Ionicons name="trash-outline" size={18} color="#94A3B8" />
-                    </Pressable>
+                    </Pressable> : null}
                   </View>
                   {c.notes ? <Text className="text-xs text-muted mt-2">{c.notes}</Text> : null}
                 </Card>

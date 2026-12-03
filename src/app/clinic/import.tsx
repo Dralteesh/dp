@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { withAccess } from "@/hooks/useRole";
 import { Alert, Switch, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
@@ -17,7 +18,7 @@ import { useSettings } from "@/store/useSettings";
 const BLUE = "#0E6FA5";
 
 /** استيراد ملف JSON من البرنامج السابق: معاينة أولًا ثم دمج دون حذف بياناتك الحالية */
-export default function ImportScreen() {
+function ImportScreen() {
   const router = useRouter();
   const currency = useSettings((s) => s.currency);
   const clinicName = useSettings((s) => s.clinicName);
@@ -175,3 +176,5 @@ export default function ImportScreen() {
     </Screen>
   );
 }
+
+export default withAccess(ImportScreen, "clinic_patients", true);

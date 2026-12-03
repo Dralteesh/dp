@@ -70,6 +70,17 @@ export default function PatientScreen() {
   const [addFile, setAddFile] = useState(false);
   const { can } = useRole();
   const medical = can("clinic_dental_exams");
+  // المساعد يقرأ فقط: تُخفى أزرار الإضافة والتعديل والحذف، وأقسام لا يقرؤها (الجلسات والدفعات)
+  const rwPat = can("clinic_patients", true);
+  const rwAppt = can("clinic_appointments", true);
+  const canSess = can("clinic_sessions");
+  const canPay = can("clinic_payments");
+  const sectionOptions: { value: Section; label: string }[] = [
+    { value: "overview", label: "نظرة" },
+    { value: "teeth", label: "الأسنان" },
+    ...(canSess ? [{ value: "sessions" as Section, label: "الجلسات" }] : []),
+    ...(canPay ? [{ value: "payments" as Section, label: "الدفعات" }] : []),
+  ];
   const orthoCases = useExtras((s) => s.orthoCases);
   const perioCharts = useExtras((s) => s.perioCharts);
   const labOrders = useExtras((s) => s.labOrders);
@@ -260,7 +271,7 @@ export default function PatientScreen() {
       subtitle={patient.status === "active" ? "قيد المعالجة" : "أنهى العلاج"}
       back
       right={
-        <IconButton icon="create-outline" onPress={() => router.push({ pathname: "/clinic/patient-form", params: { id: patient.id } })} />
+        rwPat ? <IconButton icon="create-outline" onPress={() => router.push({ pathname: "/clinic/patient-form", params: { id: patient.id } })} /> : undefined
       }
     >
       <MedicalAlertBar patient={patient} />
@@ -307,7 +318,7 @@ export default function PatientScreen() {
             </View>
           </>
         ) : null}
-        <View className="flex-1">
+        {rwAppt ? <View className="flex-1">
           <Button
             label="موعد"
             icon="calendar"
@@ -316,25 +327,20 @@ export default function PatientScreen() {
               router.push({ pathname: "/clinic/appointment-form", params: { patientId: patient.id } })
             }
           />
-        </View>
+        </View> : null}
       </View>
 
       <Segmented
         value={section}
         onChange={setSection}
-        options={[
-          { value: "overview", label: "نظرة" },
-          { value: "teeth", label: "الأسنان" },
-          { value: "sessions", label: "الجلسات" },
-          { value: "payments", label: "الدفعات" },
-        ]}
+        options={sectionOptions}
       />
 
       {/* ---------------- نظرة عامة ---------------- */}
       {section === "overview" && (
         <View className="mt-4">
           <PatientStatusHeader patientId={patient.id} />
-          {openItems(allPlans, patient.id).length ? (
+          {rwAppt && openItems(allPlans, patient.id).length ? (
             <View className="mt-3">
               <Button
                 label="احجز موعدًا لبنود الخطة"
@@ -350,7 +356,7 @@ export default function PatientScreen() {
               />
             </View>
           ) : null}
-          <PatientTypePanel patientId={patient.id} />
+          {rwPat ? <PatientTypePanel patientId={patient.id} /> : null}
           <View className="flex-row flex-wrap gap-2 mb-3">
             {[
               { l: "التقويم", i: "git-compare-outline", h: "/clinic/ortho", on: hasOrtho },
@@ -367,7 +373,7 @@ export default function PatientScreen() {
                   onPress={() => router.push({ pathname: x.h as never, params: { patientId: patient.id } })}
                 />
               ))}
-            {!(hasOrtho && hasPerio && hasLab) ? (
+            {rwPat && !(hasOrtho && hasPerio && hasLab) ? (
               <Chip label="إضافة ملف" icon="add" color="#64748B" onPress={() => setAddFile(true)} />
             ) : null}
           </View>
@@ -434,7 +440,7 @@ export default function PatientScreen() {
               return (
                 <Pressable
                   key={a.id}
-                  onPress={() => router.push({ pathname: "/clinic/appointment-form", params: { id: a.id } })}
+                  onPress={rwAppt ? () => router.push({ pathname: "/clinic/appointment-form", params: { id: a.id } }) : undefined}
                   className="flex-row items-center justify-between bg-surface border border-line rounded-2xl px-4 py-3 mb-2"
                 >
                   <View>
@@ -463,9 +469,9 @@ export default function PatientScreen() {
                 onPress={() => router.push({ pathname: "/clinic/patient-docs", params: { patientId: patient.id } })}
               />
             </View>
-            <View className="flex-1">
+            {rwPat ? <View className="flex-1">
               <Button label="حذف المريض" variant="danger" icon="trash-outline" onPress={confirmDelete} />
-            </View>
+            </View> : null}
           </View>
         </View>
       )}
@@ -479,10 +485,10 @@ export default function PatientScreen() {
             onSelect={setToothSel}
             birthYear={patient.birthYear}
             dentition={patient.dentition}
-            onDentitionChange={(d) => updatePatient(patient.id, { dentition: d })}
+            onDentitionChange={rwPat ? (d) => updatePatient(patient.id, { dentition: d }) : undefined}
             marks={patient.toothMarks}
             bridges={patient.bridges}
-            onBridgesChange={(b) => updatePatient(patient.id, { bridges: b })}
+            onBridgesChange={rwPat ? (b) => updatePatient(patient.id, { bridges: b }) : undefined}
           />
 
           {tooth ? (
@@ -490,6 +496,7 @@ export default function PatientScreen() {
               patient={patient}
               tooth={tooth}
               sessions={sessions}
+              readOnly={!rwPat}
               onSetStatus={(st) => setTooth(patient.id, tooth, st)}
               onToggleMark={(mk) => {
                 const all = { ...(patient.toothMarks ?? {}) };

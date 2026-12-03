@@ -10,6 +10,7 @@ import { Fab } from "@/components/ui/Fab";
 import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
+import { useRole } from "@/hooks/useRole";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useTheme } from "@/hooks/useTheme";
@@ -35,6 +36,7 @@ const state = (i: InventoryItem): { label: string; color: string; bg: string } =
 
 export default function InventoryScreen() {
   useTheme();
+  const rw = useRole().can("clinic_inventory", true);
   const inventory = useClinic((s) => s.inventory);
   const moves = useClinic((s) => s.stockMoves);
   const addItem = useClinic((s) => s.addInventoryItem);
@@ -59,6 +61,7 @@ export default function InventoryScreen() {
   const [note, setNote] = useState("");
 
   const openItem = (i?: InventoryItem) => {
+    if (!rw) return;
     setName(i?.name ?? "");
     setUnit(i?.unit ?? "قطعة");
     setQty(String(i?.quantity ?? 0));
@@ -92,7 +95,7 @@ export default function InventoryScreen() {
   const name_of = (id: string) => inventory.find((i) => i.id === id);
 
   return (
-    <Screen title="المخزون" subtitle="مواد العيادة وتنبيه النقص" back overlay={<Fab onPress={() => openItem()} color={green} bottom={20} />}>
+    <Screen title="المخزون" subtitle="مواد العيادة وتنبيه النقص" back overlay={rw ? <Fab onPress={() => openItem()} color={green} bottom={20} /> : undefined}>
       <View className="flex-row gap-2.5 mb-4">
         <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: TYPE_META.private.soft }}>
           <Text className="text-xs" style={{ color: TYPE_META.private.inkHex }}>
@@ -134,7 +137,7 @@ export default function InventoryScreen() {
                   </Text>
                 </View>
               </Pressable>
-              <View className="mt-2.5">
+              {rw ? <View className="mt-2.5">
                 <Button
                   label="حركة (وارد / صرف / جرد)"
                   icon="swap-vertical"
@@ -147,7 +150,7 @@ export default function InventoryScreen() {
                     setNote("");
                   }}
                 />
-              </View>
+              </View> : null}
             </Card>
           );
         })

@@ -158,15 +158,26 @@ eq("المساعد يقرأ إعدادات العيادة", canAccess("assistant
 eq("المساعد لا يكتب إعدادات العيادة", canAccess("assistant", "clinic_settings", true), false);
 eq("الوضع المحلي بلا قيود على إعدادات العيادة", canAccess(null, "clinic_settings", true), true);
 {
-  const all = { clinicName: "ع", clinicLogo: "data:x", currency: "$", usdRate: 1, workDays: [1], workFrom: "09:00", workTo: "17:00", doctorName: "د", prayerMethod: "mwl", docSeq: { "RX-2026": 3 }, onboarded: true };
-  eq("pickClinic يأخذ حقول العيادة فقط", Object.keys(pickClinic(all)).sort(), ["clinicLogo", "clinicName", "currency", "usdRate", "workDays", "workFrom", "workTo"]);
+  const all = { clinicName: "ع", clinicLogo: "data:x", currency: "$", usdRate: 1, workDays: [1], workFrom: "09:00", workTo: "17:00", closedThrough: "2026-12-01", collectionGoal: 5000, incomeSplit: { doctorPct: 40, materialsPct: 10 }, doctorName: "د", prayerMethod: "mwl", docSeq: { "RX-2026": 3 }, onboarded: true };
+  eq("pickClinic يأخذ حقول العيادة فقط", Object.keys(pickClinic(all)).sort(), ["clinicLogo", "clinicName", "closedThrough", "collectionGoal", "currency", "incomeSplit", "usdRate", "workDays", "workFrom", "workTo"]);
   eq("omitClinic يُبقي الشخصي فقط", Object.keys(omitClinic(all)).sort(), ["docSeq", "doctorName", "onboarded", "prayerMethod"]);
   eq("pickClinic لا يحمل undefined", "clinicPhone" in pickClinic(all), false);
   eq("pick + omit = الكل بلا تداخل", Object.keys(pickClinic(all)).length + Object.keys(omitClinic(all)).length, Object.keys(all).length);
 }
+eq("قفل اليوم والهدف ونسب الدخل للعيادة (0018)", ["closedThrough", "collectionGoal", "incomeSplit"].every(isClinicSettingKey), true);
 eq("docSeq شخصي (لا يُرفع لإعدادات العيادة)", isClinicSettingKey("docSeq"), false);
 eq("doctorName شخصي", isClinicSettingKey("doctorName"), false);
 eq("القائمة بلا تكرار", new Set(CLINIC_SETTING_KEYS).size, CLINIC_SETTING_KEYS.length);
+
+// ── المساعد قراءة فقط: الجداول التي أُخفيت أزرار كتابتها في الواجهة ──
+for (const t of ["clinic_patients", "clinic_appointments", "clinic_waitlist", "clinic_lab_orders", "clinic_inventory", "clinic_drugs", "clinic_price_list", "clinic_sterilization"]) {
+  eq(`المساعد يقرأ ${t}`, canAccess("assistant", t, false), true);
+  eq(`المساعد لا يكتب ${t}`, canAccess("assistant", t, true), false);
+}
+for (const t of ["clinic_payments", "clinic_sessions", "clinic_packages", "clinic_treatment_plans"]) {
+  eq(`المساعد لا يقرأ ${t} (يُخفى قسمها)`, canAccess("assistant", t, false), false);
+}
+eq("السكرتارية تكتب المواعيد والمرضى", canAccess("secretary", "clinic_appointments", true) && canAccess("secretary", "clinic_patients", true), true);
 
 if (failed) throw new Error(`${failed} اختبار فشل`);
 console.log("\nكل الاختبارات نجحت");

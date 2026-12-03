@@ -25,6 +25,8 @@ type Props = {
   onToggleMark: (mark: ToothMark) => void;
   onSaveNote: (note: string) => void;
   onAddSession: () => void;
+  /** قراءة فقط (المساعد): تُخفى أدوات تغيير الحالة والعلامات وإضافة علاج وتعديل الملاحظة */
+  readOnly?: boolean;
 };
 
 const BLUE = ODONTO_BG;
@@ -59,7 +61,7 @@ function ToothArt({ code, status }: { code: string; status?: ToothStatus }) {
 }
 
 /** لوح تفاصيل السن: حالته، سجل علاجاته، وملاحظته السريرية */
-export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark, onSaveNote, onAddSession }: Props) {
+export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark, onSaveNote, onAddSession, readOnly }: Props) {
   const status = patient.teeth[tooth];
   const meta = status ? TOOTH_STATUS[status] : null;
   const history = sessions.filter((x) => x.tooth === tooth); // مرتّبة مسبقًا: الأحدث أولًا
@@ -110,6 +112,7 @@ export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark
         </View>
       </Card>
 
+      {!readOnly ? <>
       {/* تغيير الحالة */}
       <Text w="bold" className="mt-4 mb-2" style={{ color: BLUE }}>
         حالة السن
@@ -130,6 +133,7 @@ export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark
           <Chip key={m} label={TOOTH_MARKS[m].label} selected={!!patient.toothMarks?.[tooth]?.includes(m)} color={TOOTH_MARKS[m].hex} onPress={() => onToggleMark(m)} />
         ))}
       </View>
+      </> : null}
 
       {/* سجل العلاج */}
       <Text w="bold" className="mt-5 mb-2" style={{ color: BLUE }}>
@@ -167,7 +171,7 @@ export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark
         ))
       )}
 
-      <PressableScale
+      {!readOnly ? <PressableScale
         className="mt-2 rounded-2xl py-3.5 flex-row items-center justify-center gap-2"
         style={{ backgroundColor: BLUE }}
         onPress={onAddSession}
@@ -176,7 +180,7 @@ export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark
         <Text w="bold" style={{ color: "#FFFFFF" }}>
           إضافة علاج لهذا السن
         </Text>
-      </PressableScale>
+      </PressableScale> : null}
 
       {/* الملاحظة */}
       <View className="flex-row items-center justify-between mt-5 mb-2">
@@ -186,7 +190,7 @@ export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark
             ملاحظات
           </Text>
         </View>
-        {!editing ? (
+        {!editing && !readOnly ? (
           <Pressable hitSlop={10} onPress={() => setEditing(true)} accessibilityLabel="تعديل الملاحظة">
             <Ionicons name={savedNote ? "pencil" : "add-circle-outline"} size={20} color={TYPE_META.private.hex} />
           </Pressable>

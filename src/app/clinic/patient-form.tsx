@@ -1,4 +1,5 @@
 import { useTheme } from "@/hooks/useTheme";
+import { withAccess } from "@/hooks/useRole";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useState } from "react";
 import { Alert, View } from "react-native";
@@ -16,7 +17,7 @@ import type { AlertFlag } from "@/types";
 import { useClinic } from "@/store/useClinic";
 
 
-export default function PatientFormScreen() {
+function PatientFormScreen() {
   useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -128,3 +129,5 @@ export default function PatientFormScreen() {
     </Screen>
   );
 }
+
+export default withAccess(PatientFormScreen, "clinic_patients", true);

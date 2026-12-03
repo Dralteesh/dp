@@ -13,6 +13,7 @@ import { Fab } from "@/components/ui/Fab";
 import { Field } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
+import { useRole } from "@/hooks/useRole";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { fmtDateShort, todayISO } from "@/lib/dates";
@@ -30,6 +31,7 @@ const NEXT_LABEL: Record<LabStatus, string> = { sent: "وصل من المخبر"
 /** طلبات المخبر: ما أُرسل، موعد التسليم، الحالة، والأجرة */
 export default function LabScreen() {
   const params = useLocalSearchParams<{ patientId?: string }>();
+  const rw = useRole().can("clinic_lab_orders", true);
   const orders = useExtras((s) => s.labOrders);
   const addLab = useExtras((s) => s.addLab);
   const updateLab = useExtras((s) => s.updateLab);
@@ -91,7 +93,7 @@ export default function LabScreen() {
       subtitle={unpaid > 0 ? `أجور غير مسددة: ${fmtMoney(unpaid, currency)}` : "طلبات مخبر الأسنان"}
       back
       overlay={
-        <Fab
+        !rw ? undefined : <Fab
           color={green}
           onPress={() => {
             if (!labName && lastLab) {
@@ -144,10 +146,10 @@ export default function LabScreen() {
                   </Text>
                 ) : null}
                 <View className="flex-row flex-wrap gap-2 mt-3">
-                  {next ? <Chip label={NEXT_LABEL[o.status]} icon="checkmark" color={green} onPress={() => updateLab(o.id, { status: next })} /> : null}
-                  {o.cost ? <Chip label={o.paid ? "إلغاء التسديد" : "سُدّدت الأجرة"} onPress={() => updateLab(o.id, { paid: !o.paid })} /> : null}
+                  {rw && next ? <Chip label={NEXT_LABEL[o.status]} icon="checkmark" color={green} onPress={() => updateLab(o.id, { status: next })} /> : null}
+                  {rw && o.cost ? <Chip label={o.paid ? "إلغاء التسديد" : "سُدّدت الأجرة"} onPress={() => updateLab(o.id, { paid: !o.paid })} /> : null}
                   {o.labPhone ? <Chip label="اتصال" icon="call" onPress={() => Linking.openURL(telLink(o.labPhone!))} /> : null}
-                  <Pressable
+                  {rw ? <Pressable
                     hitSlop={8}
                     className="justify-center"
                     onPress={() =>
@@ -158,7 +160,7 @@ export default function LabScreen() {
                     }
                   >
                     <Ionicons name="trash-outline" size={18} color="#94A3B8" />
-                  </Pressable>
+                  </Pressable> : null}
                 </View>
               </Card>
             );

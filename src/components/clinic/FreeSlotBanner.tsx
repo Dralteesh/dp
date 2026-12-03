@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
+import { useRole } from "@/hooks/useRole";
 import { Text } from "@/components/ui/Text";
 import { combine, toISO } from "@/lib/dates";
 import { whatsappLink } from "@/lib/phone";
@@ -24,8 +25,9 @@ export function FreeSlotBanner({ appt }: { appt: Appointment }) {
   const setWaitStatus = useExtras((s) => s.setWaitStatus);
   const patients = useClinic((s) => s.patients);
   const clinicName = useSettings((s) => s.clinicName);
+  const rw = useRole().can("clinic_appointments", true);
 
-  const freed = (appt.status === "cancelled" || appt.status === "postponed") && combine(appt.date, appt.startTime) > new Date();
+  const freed = rw && (appt.status === "cancelled" || appt.status === "postponed") && combine(appt.date, appt.startTime) > new Date();
   const list = useMemo(
     () =>
       freed

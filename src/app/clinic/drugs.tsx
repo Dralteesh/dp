@@ -10,6 +10,7 @@ import { Fab } from "@/components/ui/Fab";
 import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
+import { useRole } from "@/hooks/useRole";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useTheme } from "@/hooks/useTheme";
@@ -20,6 +21,7 @@ import type { Drug, DrugForm } from "@/types";
 /** دليل الأدوية: الدواء + الجرعة + المرات + الشكل، ويولّد نص الجرعة للوصفة */
 export default function DrugsScreen() {
   useTheme();
+  const rw = useRole().can("clinic_drugs", true);
   const drugs = useClinic((s) => s.drugs);
   const addDrug = useClinic((s) => s.addDrug);
   const updateDrug = useClinic((s) => s.updateDrug);
@@ -36,6 +38,7 @@ export default function DrugsScreen() {
   const green = TYPE_META.private.hex;
 
   const open = (d?: Drug) => {
+    if (!rw) return;
     setName(d?.name ?? "");
     setDose(d?.doseMg ? String(d.doseMg) : "");
     setTimes(String(d?.timesPerDay ?? 3));
@@ -65,7 +68,7 @@ export default function DrugsScreen() {
   };
 
   return (
-    <Screen title="دليل الأدوية" subtitle="للوصفات: اختر دواءً فتُملأ الجرعة تلقائيًا" back overlay={<Fab onPress={() => open()} color={green} bottom={20} />}>
+    <Screen title="دليل الأدوية" subtitle="للوصفات: اختر دواءً فتُملأ الجرعة تلقائيًا" back overlay={rw ? <Fab onPress={() => open()} color={green} bottom={20} /> : undefined}>
       {drugs.length === 0 ? (
         <EmptyState icon="medkit-outline" title="لا أدوية بعد" hint="اضغط + لإضافة أول دواء (مثلًا أموكسيسيلين 500 ملغ)" />
       ) : (

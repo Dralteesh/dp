@@ -1,4 +1,5 @@
 import { Pressable } from "@/components/ui/Press";
+import { useRole } from "@/hooks/useRole";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { Button } from "@/components/ui/Button";
@@ -21,6 +22,8 @@ export const collectedIn = (payments: { date: string; amount: number }[], month:
 export function GoalBar({ showEmpty = false }: { showEmpty?: boolean }) {
   useHideMoney();
   const goal = useSettings((s) => s.collectionGoal);
+  // الهدف مشترك للعيادة (0018): يعدّله المالك والطبيب فقط، وغيرهما يراه
+  const canEdit = useRole().can("clinic_settings", true);
   const currency = useSettings((s) => s.currency);
   const update = useSettings((s) => s.update);
   const payments = useClinic((s) => s.payments);
@@ -64,7 +67,7 @@ export function GoalBar({ showEmpty = false }: { showEmpty?: boolean }) {
   );
 
   if (!goal) {
-    return showEmpty ? (
+    return showEmpty && canEdit ? (
       <>
         <Pressable onPress={edit} className="rounded-2xl border border-dashed border-line px-4 py-3 mb-3">
           <Text className="text-muted text-center text-sm">+ حدّد هدف التحصيل الشهري</Text>
@@ -80,7 +83,7 @@ export function GoalBar({ showEmpty = false }: { showEmpty?: boolean }) {
   const color = d.collected >= goal ? "#16A34A" : ahead ? "#0E6FA5" : "#D97706";
   return (
     <>
-      <Pressable onPress={edit} className="rounded-2xl border border-line bg-surface px-4 py-3 mb-3" accessibilityLabel="هدف التحصيل الشهري">
+      <Pressable onPress={canEdit ? edit : undefined} className="rounded-2xl border border-line bg-surface px-4 py-3 mb-3" accessibilityLabel="هدف التحصيل الشهري">
         <View className="flex-row items-center justify-between">
           <Text w="semi" className="text-sm">هدف الشهر</Text>
           <Text w="bold" style={{ color }}>

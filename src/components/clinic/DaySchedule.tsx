@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Animated, PanResponder, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Sheet } from "@/components/ui/Sheet";
+import { useRole } from "@/hooks/useRole";
 import { Text } from "@/components/ui/Text";
 import { DAYS_SHORT } from "@/constants/arabic";
 import { STATUS_META } from "@/constants/clinic";
@@ -47,6 +48,7 @@ export function nearestFree(date: string, wantMin: number, dur: number, input: A
 /** جدول العيادة: شريط أيام يُسحب أفقيًا (اليوم بالمنتصف) + بطاقات مواعيد تُسحب لتغيير وقتها */
 export function DaySchedule({ date, onDate, today, appts, patients, input, dotDays, onOpenPatient }: Props) {
   const update = useClinic((s) => s.updateAppointment);
+  const rw = useRole().can("clinic_appointments", true);
   const [w, setW] = useState(0);
   const [editOpen, setEditOpen] = useState(false);
   const scroller = useRef<ScrollView>(null);
@@ -149,7 +151,7 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
             const n = dotDays.get(iso) ?? 0;
             const near = Math.abs(i - idxOf(date, today)) === 1;
             return (
-              <Pressable key={iso} onPress={() => (sel ? undefined : (goto(i), onDate(iso)))} onLongPress={() => { goto(i); if (!sel) onDate(iso); setEditOpen(true); }} delayLongPress={350} accessibilityHint="ضغط مطوّل لتعديل مواعيد اليوم" style={{ width: ITEM_W, alignItems: "center" }}>
+              <Pressable key={iso} onPress={() => (sel ? undefined : (goto(i), onDate(iso)))} onLongPress={rw ? () => { goto(i); if (!sel) onDate(iso); setEditOpen(true); } : undefined} delayLongPress={350} accessibilityHint="ضغط مطوّل لتعديل مواعيد اليوم" style={{ width: ITEM_W, alignItems: "center" }}>
                 <View style={{ width: sel ? 66 : 56, height: sel ? 84 : 72, marginTop: sel ? 0 : 6, borderRadius: 22, backgroundColor: sel ? COL.hex : "#FFFFFF", borderWidth: sel ? 0 : 1, borderColor: "#E3E6EB", alignItems: "center", justifyContent: "center", opacity: sel || near ? 1 : 0.6 }}>
                   <Text style={{ fontSize: 11, color: sel ? COL.onSolid : "#6B7280" }}>{DAYS_SHORT[weekdayOf(iso)]}</Text>
                   <Text w="bold" style={{ fontSize: sel ? 26 : 20, lineHeight: sel ? 34 : 28, color: sel ? COL.onSolid : "#111", fontVariant: ["tabular-nums"] }}>{fromISO(iso).getDate()}</Text>
