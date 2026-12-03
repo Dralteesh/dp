@@ -27,6 +27,7 @@ export function ClinicHomeCard() {
   const compact = useCompact();
   const currency = useSettings((s) => s.currency);
   const clinicName = useSettings((s) => s.clinicName);
+  const clinicLogo = useSettings((s) => s.clinicLogo);
   const patients = useClinic((s) => s.patients);
   const appointments = useClinic((s) => s.appointments);
   const sessions = useClinic((s) => s.sessions);
@@ -68,7 +69,7 @@ export function ClinicHomeCard() {
       className="bg-surface rounded-[28px] border border-line p-4"
     >
       <Pressable onPress={() => open("day")} className="flex-row items-center gap-3 mb-3" accessibilityLabel="فتح العيادة">
-        <Image source={CLINIC_LOGO} style={{ width: 34, height: 34 }} resizeMode="contain" />
+        <Image source={clinicLogo ? { uri: clinicLogo } : CLINIC_LOGO} style={{ width: 34, height: 34, borderRadius: clinicLogo ? 9 : 0 }} resizeMode="contain" />
         <Text w="bold" className="text-lg flex-1" numberOfLines={1}>
           {clinicName || "العيادة"}
         </Text>

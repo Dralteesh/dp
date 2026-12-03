@@ -5,6 +5,7 @@ import * as LocalAuthentication from "expo-local-authentication";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { appTitle, useAppTitle } from "@/lib/branding";
 import { useDevice } from "@/store/useDevice";
 
 const GRACE_MS = 30_000; // لا نقفل إن غادر التطبيق أقل من هذه المدة
@@ -12,6 +13,7 @@ const GRACE_MS = 30_000; // لا نقفل إن غادر التطبيق أقل م
 /** قفل التطبيق ببصمة الوجه/الإصبع أو رمز/نمط الهاتف. لا يحجب شاشة رنين المنبّه. */
 export function LockGate() {
   const enabled = useDevice((s) => s.lockEnabled);
+  const title = useAppTitle();
   // التخزين غير متزامن: قبل اكتماله يكون lockEnabled=false مؤقتًا، فنغطّي الشاشة حتى لا يظهر المحتوى لحظة التشغيل
   const [hydrated, setHydrated] = useState(() => useDevice.persist.hasHydrated());
   useEffect(() => {
@@ -33,7 +35,7 @@ export function LockGate() {
     setFailed(false);
     try {
       const r = await LocalAuthentication.authenticateAsync({
-        promptMessage: "افتح Dentist Planner",
+        promptMessage: `افتح ${appTitle()}`,
         cancelLabel: "إلغاء",
         // يسمح برمز/نمط الهاتف إن لم تنجح البصمة
         disableDeviceFallback: false,
@@ -96,7 +98,7 @@ export function LockGate() {
      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 32 }}>
       <Logo size={96} app />
       <Text w="bold" className="text-2xl mt-4">
-        Dentist Planner
+        {title}
       </Text>
       {waiting ? null : (
         <>

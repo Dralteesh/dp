@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 import { PCard, PlannerShell } from "@/components/planner/kit";
 import { Text } from "@/components/ui/Text";
 import { PL } from "@/design/planner";
+import { useAppTitle } from "@/lib/branding";
 import { useSettings } from "@/store/useSettings";
 
 type Item = { icon: keyof typeof Ionicons.glyphMap; title: string; hint: string; href: string };
@@ -24,7 +25,7 @@ const ITEMS: Item[] = [
 /** الإعدادات (الواجهة الجديدة): اختصارات إلى كل الإعدادات الأصلية */
 export default function PlannerSettings() {
   const router = useRouter();
-  const appName = useSettings((s) => s.appName);
+  const title = useAppTitle();
   const logo = useSettings((s) => s.logo);
   return (
     <PlannerShell title="الإعدادات">
@@ -32,7 +33,7 @@ export default function PlannerSettings() {
         <Logo uri={logo} size={64} app />
         <View style={{ flex: 1 }}>
           <Text w="bold" style={{ fontSize: 20, color: PL.navy }}>
-            {appName || "Alteesh Planner"}
+            {title}
           </Text>
           <Text style={{ color: PL.navySoft, fontSize: 12.5 }}>مساعد عيادة الأسنان</Text>
         </View>

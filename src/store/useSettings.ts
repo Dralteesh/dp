@@ -86,6 +86,10 @@ export const DEFAULT_SETTINGS: Settings = {
   monthlySalary: 0,
   closedThrough: "",
   collectionGoal: 0,
+  onboarded: false,
+  workDays: [0, 1, 2, 3, 4, 5, 6],
+  workFrom: "09:00",
+  workTo: "20:00",
 };
 
 type SettingsState = Settings & {
@@ -154,6 +158,10 @@ export const useSettings = create<SettingsState>()(
         monthlySalary: s.monthlySalary,
         closedThrough: s.closedThrough,
         collectionGoal: s.collectionGoal,
+        onboarded: s.onboarded,
+        workDays: s.workDays,
+        workFrom: s.workFrom,
+        workTo: s.workTo,
       }),
       // دمج عميق للقيم الجديدة حتى لا تنكسر نسخ قديمة أو مزامنة ناقصة
       merge: (persisted, current) => {

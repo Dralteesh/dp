@@ -76,6 +76,24 @@ export default function RootLayout() {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
+  // أول فتح: شاشة الإعداد (حساب + اسم العيادة وشعارها + العملة والموقع). تُفحص مرة واحدة عند الجاهزية.
+  // من لديه بيانات سابقة (تحديث لتطبيق مستعمل) لا تظهر له، بل يُعلَّم كمُعَدّ تلقائيًا.
+  const onboardChecked = useRef(false);
+  useEffect(() => {
+    if (!ready || onboardChecked.current) return;
+    onboardChecked.current = true;
+    const st = useSettings.getState();
+    if (st.onboarded) return;
+    const hasData = !!(st.clinicName || st.doctorName || st.appName || useClinic.getState().patients.length > 0 ||
+        usePlanner.getState().events.length > 0 ||
+        usePlanner.getState().tasks.length > 0);
+    if (hasData) {
+      st.update({ onboarded: true });
+      return;
+    }
+    router.replace("/onboarding" as never);
+  }, [ready, router]);
+
   // ترحيل بيانات العيادة لنموذج الربط (مرة واحدة، بنسخة احتياطية قبلها)
   useEffect(() => {
     if (ready) runClinicLinkMigration();
@@ -132,6 +150,7 @@ export default function RootLayout() {
         <View style={{ flex: 1, width: "100%", maxWidth: planner ? 1280 : 880 }}>
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: planner ? "#EAF3FC" : "#F4F4F4" } }}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
             <Stack.Screen name="ringing" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
           </Stack>
         </View>

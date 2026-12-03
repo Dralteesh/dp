@@ -7,6 +7,7 @@ import { NAV_ICONS } from "@/constants/icons";
 import { useClinicTools } from "@/store/useClinicTools";
 import { useFabRequest } from "@/store/useFabRequest";
 import { usePrayerTools } from "@/store/usePrayerTools";
+import { useSettings } from "@/store/useSettings";
 import { useQuickAdd } from "@/store/useQuickAdd";
 
 const CLINIC_LOGO = require("../../../assets/clinic-logo.png");
@@ -51,6 +52,7 @@ const MUTED = "#94A3B8";
  */
 export function BottomBar({ state, navigation }: BarProps) {
   const insets = useSafeAreaInsets();
+  const clinicLogo = useSettings((s) => s.clinicLogo);
   const showQuickAdd = useQuickAdd((s) => s.show);
   const requestClinic = useClinicTools((s) => s.request);
   const requestPrayer = usePrayerTools((s) => s.request);
@@ -131,7 +133,11 @@ export function BottomBar({ state, navigation }: BarProps) {
               }}
             >
               {name === "clinic" ? (
-                <Image source={on ? CLINIC_LOGO : CLINIC_LOGO_OFF} style={{ width: 26, height: 26 }} resizeMode="contain" />
+                <Image
+                    source={clinicLogo ? { uri: clinicLogo } : on ? CLINIC_LOGO : CLINIC_LOGO_OFF}
+                    style={{ width: 26, height: 26, borderRadius: clinicLogo ? 8 : 0, opacity: clinicLogo && !on ? 0.5 : 1 }}
+                    resizeMode="contain"
+                  />
               ) : (
                 <Image
                   source={on ? NAV_ICONS[ICON_KEY[name]].on : NAV_ICONS[ICON_KEY[name]].off}

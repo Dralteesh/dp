@@ -1,6 +1,7 @@
 import { Image, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { IconName } from "@/constants/shiftTypes";
+import { useSettings } from "@/store/useSettings";
 
 /** شعار التطبيق الافتراضي (Dentist Planner) */
 export const APP_LOGO = require("../../assets/logo.png");
@@ -25,6 +26,9 @@ export function Logo({
   /** true: يستعمل شعار العيادة الافتراضي إن لم يوجد uri */
   clinic?: boolean;
 }) {
+  const clinicLogo = useSettings((s) => s.clinicLogo);
+  // شعار التطبيق الافتراضي يستبدله شعار عيادة المستخدم إن وُجد (لا شعار ثابت لعيادة بعينها)
+  if (!uri && app && clinicLogo) uri = clinicLogo;
   const r = size * 0.28;
   if (!uri && clinic) {
     return <Image source={CLINIC_LOGO} style={{ width: size, height: size }} resizeMode="contain" />;

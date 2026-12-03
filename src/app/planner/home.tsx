@@ -19,6 +19,7 @@ import { useAlarms } from "@/store/useAlarms";
 import { useClinic } from "@/store/useClinic";
 import { usePlanner } from "@/store/usePlanner";
 import { switchUi } from "@/lib/ui";
+import { useAppTitle } from "@/lib/branding";
 import { useSettings } from "@/store/useSettings";
 
 const SECTIONS: { label: string; icon: keyof typeof Ionicons.glyphMap; href: string }[] = [
@@ -46,7 +47,7 @@ export default function PlannerHome() {
   const now = useNow(60000);
   const today = toISO(now);
   const doctorName = useSettings((s) => s.doctorName);
-  const appName = useSettings((s) => s.appName);
+  const title = useAppTitle();
   const logo = useSettings((s) => s.logo);
   const patients = useClinic((s) => s.patients);
   const appointments = useClinic((s) => s.appointments);
@@ -87,7 +88,7 @@ export default function PlannerHome() {
 
   return (
     <PlannerShell
-      title={appName || "Alteesh Planner"}
+      title={title}
      
       maxWidth={1000}
       right={

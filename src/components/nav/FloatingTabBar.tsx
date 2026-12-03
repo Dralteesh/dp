@@ -6,6 +6,7 @@ import { Text } from "@/components/ui/Text";
 import { NAV_ICONS } from "@/constants/icons";
 import { useClinicTools } from "@/store/useClinicTools";
 import { usePrayerTools } from "@/store/usePrayerTools";
+import { useSettings } from "@/store/useSettings";
 import { useQuickAdd } from "@/store/useQuickAdd";
 
 const CLINIC_LOGO = require("../../../assets/clinic-logo.png");
@@ -50,6 +51,7 @@ const MUTED = "#94A3B8";
 /** شريط تنقل عائم: الرئيسية كبيرة في المنتصف، والعيادة بشعارها، والضغط المطوّل على الرئيسية = إضافة سريعة */
 export function FloatingTabBar({ state, navigation }: BarProps) {
   const insets = useSafeAreaInsets();
+  const clinicLogo = useSettings((s) => s.clinicLogo);
   const showQuickAdd = useQuickAdd((s) => s.show);
   const requestTools = useClinicTools((s) => s.request);
   const requestPrayerTools = usePrayerTools((s) => s.request);
@@ -169,7 +171,11 @@ export function FloatingTabBar({ state, navigation }: BarProps) {
                 }}
               >
                 {name === "clinic" ? (
-                  <Image source={on ? CLINIC_LOGO : CLINIC_LOGO_OFF} style={{ width: 30, height: 30 }} resizeMode="contain" />
+                  <Image
+                    source={clinicLogo ? { uri: clinicLogo } : on ? CLINIC_LOGO : CLINIC_LOGO_OFF}
+                    style={{ width: 30, height: 30, borderRadius: clinicLogo ? 8 : 0, opacity: clinicLogo && !on ? 0.5 : 1 }}
+                    resizeMode="contain"
+                  />
                 ) : (
                   <Image
                     source={on ? NAV_ICONS[ICON_KEY[name]].on : NAV_ICONS[ICON_KEY[name]].off}
