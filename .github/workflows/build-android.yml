@@ -66,6 +66,9 @@ jobs:
       - name: Clinic link tests
         run: npx --yes tsx scripts/test-clinic.ts
 
+      - name: Visit planning tests
+        run: npx --yes tsx scripts/test-visit.ts
+
       # بيانات المرضى عبر التخزين المشفّر فقط: يفشل إن ظهر AsyncStorage مباشر في العيادة
       - name: Storage guard
         run: bash scripts/check-storage.sh

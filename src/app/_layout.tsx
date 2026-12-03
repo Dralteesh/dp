@@ -40,6 +40,7 @@ SplashScreen.preventAutoHideAsync();
 // يجب أن يُنفَّذ قبل أول رسم للواجهة
 const RTL_OK = setupRTL();
 const CLASSIC_DEFAULT_KEY = "dp.ui.classic-default.v1";
+const ONBOARD_OFFER_KEY = "dp.onboard.offer.v1";
 
 export default function RootLayout() {
   const router = useRouter();
@@ -88,7 +89,18 @@ export default function RootLayout() {
         usePlanner.getState().events.length > 0 ||
         usePlanner.getState().tasks.length > 0);
     if (hasData) {
-      st.update({ onboarded: true });
+      // جهاز قديم ببيانات: نعرض شاشة الحساب/الإعداد مرة واحدة فقط (لينضم لعيادة أو يسجّل الدخول)، ثم تُعتمد كمُعَدّة
+      (async () => {
+        let offered = false;
+        try {
+          offered = !!(await AsyncStorage.getItem(ONBOARD_OFFER_KEY));
+          if (!offered) await AsyncStorage.setItem(ONBOARD_OFFER_KEY, "1");
+        } catch {
+          offered = true;
+        }
+        if (offered) st.update({ onboarded: true });
+        else router.replace("/onboarding" as never);
+      })();
       return;
     }
     router.replace("/onboarding" as never);

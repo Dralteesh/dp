@@ -7,7 +7,7 @@
     "start": "expo start",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
-    "test": "npx --yes tsx scripts/test-finance.ts && npx --yes tsx scripts/test-clinic.ts && bash scripts/check-storage.sh",
+    "test": "npx --yes tsx scripts/test-finance.ts && npx --yes tsx scripts/test-clinic.ts && npx --yes tsx scripts/test-visit.ts && bash scripts/check-storage.sh",
     "postinstall": "node scripts/gen-pdfjs.js && node scripts/gen-quran.js"
   },
   "dependencies": {
