@@ -17,11 +17,12 @@ import { uid } from "@/lib/id";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import type { OrthoCase } from "@/types/extras";
+import { withAccess } from "@/hooks/useRole";
 
 const CLASSES: Array<NonNullable<OrthoCase["angleClass"]>> = ["I", "II-1", "II-2", "III"];
 
 /** ملف حالة التقويم: فحص، علاقات، مسافات، خطة، وسجل زيارات */
-export default function OrthoScreen() {
+function OrthoScreen() {
   const { patientId } = useLocalSearchParams<{ patientId: string }>();
   const patient = useClinic((s) => s.patients.find((p) => p.id === patientId));
   const cases = useExtras((s) => s.orthoCases);
@@ -175,3 +176,5 @@ export default function OrthoScreen() {
     </Screen>
   );
 }
+
+export default withAccess(OrthoScreen, "clinic_ortho_cases");

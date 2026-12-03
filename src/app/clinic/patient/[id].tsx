@@ -32,6 +32,7 @@ import { fmtMoney, initial, parseAmount } from "@/lib/format";
 import { telLink, whatsappLink } from "@/lib/phone";
 import { EditMoneySheet, type MoneyTarget } from "@/components/clinic/EditMoneySheet";
 import { patientBalance, useClinic } from "@/store/useClinic";
+import { useRole } from "@/hooks/useRole";
 import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
 import type { ToothStatus } from "@/types";
@@ -67,6 +68,8 @@ export default function PatientScreen() {
   const [section, setSection] = useState<Section>("overview");
   const [editMoney, setEditMoney] = useState<MoneyTarget>(null);
   const [addFile, setAddFile] = useState(false);
+  const { can } = useRole();
+  const medical = can("clinic_dental_exams");
   const orthoCases = useExtras((s) => s.orthoCases);
   const perioCharts = useExtras((s) => s.perioCharts);
   const labOrders = useExtras((s) => s.labOrders);
@@ -597,9 +600,10 @@ export default function PatientScreen() {
           <SectionHeader title="الفحص والتخطيط" />
           <View className="flex-row flex-wrap gap-2 mb-3">
             <Chip label="خطط العلاج" icon="clipboard" color={TYPE_META.private.hex} onPress={() => router.push({ pathname: "/clinic/plan", params: { patientId: patient.id } })} />
-            <Chip label="الفحوصات والتشخيص" icon="clipboard-outline" color={TYPE_META.private.hex} onPress={() => router.push({ pathname: "/clinic/exams", params: { patientId: patient.id } })} />
-            <Chip label="الموافقات" icon="document-attach-outline" color={TYPE_META.private.hex} onPress={() => router.push({ pathname: "/clinic/consents", params: { patientId: patient.id } })} />
+            {medical ? <Chip label="الفحوصات والتشخيص" icon="clipboard-outline" color={TYPE_META.private.hex} onPress={() => router.push({ pathname: "/clinic/exams", params: { patientId: patient.id } })} /> : null}
+            {medical ? <Chip label="الموافقات" icon="document-attach-outline" color={TYPE_META.private.hex} onPress={() => router.push({ pathname: "/clinic/consents", params: { patientId: patient.id } })} /> : null}
           </View>
+          {medical ? <>
           <SectionHeader title="الوصفات" />
           <Button
             label="وصفة جديدة"
@@ -639,6 +643,7 @@ export default function PatientScreen() {
               ))
             )}
           </View>
+          </> : null}
         </View>
       )}
 
@@ -722,8 +727,8 @@ export default function PatientScreen() {
 
       <Sheet visible={addFile} onClose={() => setAddFile(false)} title="إضافة ملف للمريض">
         {[
-          { l: "ملف تقويم", d: "فحص وخطة وسجل زيارات", h: "/clinic/ortho", show: !hasOrtho },
-          { l: "قياسات لثة", d: "عمق الجيوب والنزف", h: "/clinic/perio", show: !hasPerio },
+          { l: "ملف تقويم", d: "فحص وخطة وسجل زيارات", h: "/clinic/ortho", show: !hasOrtho && can("clinic_ortho_cases", true) },
+          { l: "قياسات لثة", d: "عمق الجيوب والنزف", h: "/clinic/perio", show: !hasPerio && can("clinic_perio_charts", true) },
           { l: "طلب مخبر / تعويضات", d: "ثابتة، متحركة، فوق الزرع", h: "/clinic/lab", show: !hasLab },
         ]
           .filter((x) => x.show)

@@ -18,9 +18,10 @@ import { drugWarnings, patientFlags } from "@/lib/alerts";
 import { dosageText } from "@/lib/dosage";
 import { useClinic } from "@/store/useClinic";
 import type { PrescriptionLine } from "@/types";
+import { withAccess } from "@/hooks/useRole";
 
 /** وصفة جديدة: أدوية من الدليل أو إدخال حر، بعدة أسطر */
-export default function PrescriptionForm() {
+function PrescriptionForm() {
   useTheme();
   const router = useRouter();
   const { patientId } = useLocalSearchParams<{ patientId: string }>();
@@ -110,3 +111,5 @@ export default function PrescriptionForm() {
     </Screen>
   );
 }
+
+export default withAccess(PrescriptionForm, "clinic_prescriptions");

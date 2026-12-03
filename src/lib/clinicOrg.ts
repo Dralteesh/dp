@@ -101,3 +101,30 @@ export function orgError(e: any): string {
   if (/not a member/i.test(m)) return "لم تعد عضوًا في هذه العيادة.";
   return m || "حدث خطأ غير متوقع";
 }
+
+// ── سجل النشاط وإعادة التسمية (للمالك) ──
+export type AuditRow = { at: string; who: string; table: string; action: "create" | "update" | "delete"; label: string | null };
+
+const TABLE_LABEL: Record<string, string> = {
+  clinic_patients: "مريض", clinic_appointments: "موعد", clinic_sessions: "جلسة", clinic_payments: "دفعة", clinic_drugs: "دواء",
+  clinic_prescriptions: "وصفة", clinic_inventory: "مخزون", clinic_stock_moves: "حركة مخزون", clinic_treatment_plans: "خطة علاج",
+  clinic_expenses: "مصروف", clinic_price_list: "سعر", clinic_packages: "حزمة", clinic_waitlist: "انتظار", clinic_sterilization: "تعقيم",
+  clinic_ortho_cases: "ملف تقويم", clinic_consents: "موافقة", clinic_install_plans: "أقساط", clinic_lab_orders: "طلب مخبر",
+  clinic_perio_charts: "مخطط لثة", clinic_dental_exams: "فحص", clinic_invoices: "فاتورة",
+};
+export const tableLabel = (t: string) => TABLE_LABEL[t] ?? t;
+export const ACTION_LABEL = { create: "أضاف", update: "عدّل", delete: "حذف" } as const;
+
+export async function listAudit(clinicId: string, limit = 50): Promise<AuditRow[]> {
+  const { data, error } = await supabase.rpc("clinic_audit_list", { cid: clinicId, lim: limit });
+  if (error) throw error;
+  return ((data as any[]) ?? []).map((r) => ({ at: r.at, who: r.who, table: r.table_name, action: r.action, label: r.label }));
+}
+
+export async function renameClinic(clinicId: string, name: string): Promise<void> {
+  const n = name.trim();
+  if (!n) throw new Error("اكتب اسمًا للعيادة");
+  const { data, error } = await supabase.from("clinics").update({ name: n }).eq("id", clinicId).select("id");
+  if (error) throw error;
+  if (!data?.length) throw new Error("owner only");
+}

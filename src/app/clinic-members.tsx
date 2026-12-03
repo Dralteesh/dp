@@ -6,7 +6,7 @@ import { Chip } from "@/components/ui/Chip";
 import { Field } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
-import { createInvite, joinClinic, listMembers, orgError, removeMember, ROLE_LABEL, useOrg, type ClinicRole, type Member } from "@/lib/clinicOrg";
+import { ACTION_LABEL, createInvite, joinClinic, listAudit, listMembers, orgError, removeMember, renameClinic, ROLE_LABEL, tableLabel, useOrg, type AuditRow, type ClinicRole, type Member } from "@/lib/clinicOrg";
 import { runSync, switchClinic } from "@/lib/syncRunner";
 import { useAuth } from "@/store/useAuth";
 
@@ -30,6 +30,8 @@ export default function ClinicMembersScreen() {
   const [inviteRole, setInviteRole] = useState<InviteRole>("secretary");
   const [code, setCode] = useState<string | null>(null);
   const [joinCode, setJoinCode] = useState("");
+  const [audit, setAudit] = useState<AuditRow[] | null>(null);
+  const [newName, setNewName] = useState("");
 
   const refresh = useCallback(async () => {
     if (!userId) return;
@@ -66,6 +68,30 @@ export default function ClinicMembersScreen() {
       setCode(await createInvite(active.id, inviteRole));
     } catch (e) {
       Alert.alert("تعذّر إنشاء الدعوة", orgError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const showAudit = async () => {
+    setBusy(true);
+    try {
+      setAudit(await listAudit(active.id, 50));
+    } catch (e) {
+      Alert.alert("تعذّر تحميل السجل", orgError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const rename = async () => {
+    setBusy(true);
+    try {
+      await renameClinic(active.id, newName);
+      setNewName("");
+      await refresh();
+    } catch (e) {
+      Alert.alert("تعذّرت إعادة التسمية", orgError(e));
     } finally {
       setBusy(false);
     }
@@ -193,6 +219,34 @@ export default function ClinicMembersScreen() {
                 <Text className="text-muted text-xs mt-1">يُستعمل مرة واحدة. أرسله للعضو ليُدخله في «انضمام لعيادة».</Text>
                 <View className="h-2" />
                 <Button small variant="outline" label="مشاركة الرمز" icon="share-social" onPress={() => Share.share({ message: `رمز الانضمام إلى عيادة «${active.name}» (${ROLE_LABEL[inviteRole]}): ${code}` })} />
+              </View>
+            ) : null}
+          </Card>
+        </>
+      ) : null}
+
+      {isOwner ? (
+        <>
+          <Text w="semi" className="mt-4 mb-2">
+            إدارة العيادة
+          </Text>
+          <Card>
+            <Field label="اسم جديد للعيادة" value={newName} onChangeText={setNewName} />
+            <Button label="إعادة تسمية" variant="outline" disabled={busy || !newName.trim()} onPress={rename} />
+            <View className="h-3" />
+            <Button label={audit ? "تحديث سجل النشاط" : "سجل النشاط (آخر 50)"} icon="time" variant="outline" disabled={busy} onPress={showAudit} />
+            {audit ? (
+              <View className="mt-3">
+                {audit.length === 0 ? <Text className="text-muted text-sm">لا نشاط مسجَّل بعد.</Text> : null}
+                {audit.map((a, i) => (
+                  <View key={i} className={`py-2 ${i ? "border-t border-line" : ""}`}>
+                    <Text className="text-sm">
+                      <Text w="semi">{a.who}</Text> {ACTION_LABEL[a.action]} {tableLabel(a.table)}
+                      {a.label ? ` «${a.label}»` : ""}
+                    </Text>
+                    <Text className="text-muted text-xs">{new Date(a.at).toLocaleString("ar")}</Text>
+                  </View>
+                ))}
               </View>
             ) : null}
           </Card>

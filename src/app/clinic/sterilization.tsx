@@ -18,6 +18,7 @@ import { addDays, fmtDateShort, pad, todayISO } from "@/lib/dates";
 import { parseAmount } from "@/lib/format";
 import { LOAD_PRESETS, SPORE_EVERY_DAYS, activeSterileLoads, cycleExpiry, cycleState, logText, sporeStatus } from "@/lib/sterilization";
 import { useExtras } from "@/store/useExtras";
+import { withAccess } from "@/hooks/useRole";
 
 const STATE_META = {
   valid: { label: "صالحة", bg: "#DCFCE7", fg: "#14532D" },
@@ -27,7 +28,7 @@ const STATE_META = {
 } as const;
 
 /** سجل التعقيم: دورات الأوتوكلاف والاختبار البيولوجي مع صلاحية الأدوات المعقّمة */
-export default function SterilizationScreen() {
+function SterilizationScreen() {
   useTheme();
   const green = TYPE_META.private.hex;
   const cycles = useExtras((s) => s.sterilization);
@@ -253,3 +254,5 @@ export default function SterilizationScreen() {
     </Screen>
   );
 }
+
+export default withAccess(SterilizationScreen, "clinic_sterilization");

@@ -19,11 +19,12 @@ import { ICD_DENTAL, compareTeeth } from "@/lib/icd";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import type { ExamDiagnosis } from "@/types/extras";
+import { withAccess } from "@/hooks/useRole";
 
 const label = (s: string) => (s === "healthy" ? "سليم" : (TOOTH_STATUS as Record<string, { label: string }>)[s]?.label ?? s);
 
 /** الفحوصات: لقطة لحالة الأسنان مع تشخيصات ICD-10، ومقارنة فحصين */
-export default function ExamsScreen() {
+function ExamsScreen() {
   const { patientId } = useLocalSearchParams<{ patientId: string }>();
   const patient = useClinic((s) => s.patients.find((p) => p.id === patientId));
   const exams = useExtras((s) => s.dentalExams);
@@ -158,3 +159,5 @@ export default function ExamsScreen() {
     </Screen>
   );
 }
+
+export default withAccess(ExamsScreen, "clinic_dental_exams");

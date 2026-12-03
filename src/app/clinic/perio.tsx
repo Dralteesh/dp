@@ -20,11 +20,12 @@ import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
 import type { PerioTooth } from "@/types/extras";
+import { withAccess } from "@/hooks/useRole";
 
 const SITES = ["وحشي", "وسط", "أنسي"];
 
 /** مخطط اللثة: عمق الجيب على 6 مواقع لكل سن مع النزف والتراجع والحركة */
-export default function PerioScreen() {
+function PerioScreen() {
   const { patientId } = useLocalSearchParams<{ patientId: string }>();
   const patient = useClinic((s) => s.patients.find((p) => p.id === patientId));
   const charts = useExtras((s) => s.perioCharts);
@@ -206,3 +207,5 @@ export default function PerioScreen() {
     </Screen>
   );
 }
+
+export default withAccess(PerioScreen, "clinic_perio_charts");

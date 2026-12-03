@@ -12,6 +12,7 @@ import { ageBuckets, genderCounts, noShowRate, splitIncome, topProcedures, topTe
 import { periodRange, type Period } from "@/lib/reports";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
+import { withAccess } from "@/hooks/useRole";
 
 const DAYS = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
 
@@ -41,7 +42,7 @@ function Bars({ rows, color }: { rows: Array<{ label: string; n: number; extra?:
 }
 
 /** إحصاءات: الإجراءات والأسنان والأيام والأعمار والجنس وعدم الحضور وتقسيم الدخل */
-export default function InsightsScreen() {
+function InsightsScreen() {
   const [period, setPeriod] = useState<Period | "all">("month");
   const patients = useClinic((s) => s.patients);
   const sessions = useClinic((s) => s.sessions);
@@ -133,3 +134,5 @@ export default function InsightsScreen() {
     </Screen>
   );
 }
+
+export default withAccess(InsightsScreen, "@analytics");

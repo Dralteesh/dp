@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { ToolsSheet, type Tool } from "@/components/ui/ToolsSheet";
+import { useRole } from "@/hooks/useRole";
+import { PATH_TABLE } from "@/lib/permissions";
 import { useSettings } from "@/store/useSettings";
 
 export const CLINIC_TOOLS: Tool[] = [
@@ -24,26 +26,34 @@ export const CLINIC_TOOLS: Tool[] = [
 ];
 const DEFAULT_IDS = CLINIC_TOOLS.map((t) => t.id);
 
+/** الأدوات المسموحة لدور المستخدم في العيادة النشطة */
+export function useAllowedTools(): Tool[] {
+  const { can } = useRole();
+  return useMemo(() => CLINIC_TOOLS.filter((t) => !PATH_TABLE[t.path] || can(PATH_TABLE[t.path])), [can]);
+}
+
 /** أدوات العيادة المحفوظة بترتيب المستخدم (للصف الأفقي في الرئيسية) */
 export function useClinicToolList(): Tool[] {
   const saved = useSettings((s) => s.clinicTools);
+  const allowed = useAllowedTools();
   return useMemo(() => {
-    const known = new Set(CLINIC_TOOLS.map((t) => t.id));
+    const known = new Set(allowed.map((t) => t.id));
     const base = saved && Array.isArray(saved) ? saved.filter((i) => known.has(i)) : DEFAULT_IDS;
-    return [...new Set(base)].map((id) => CLINIC_TOOLS.find((t) => t.id === id)!);
-  }, [saved]);
+    return [...new Set(base)].map((id) => allowed.find((t) => t.id === id)!);
+  }, [saved, allowed]);
 }
 
 /** أدوات العيادة (ضغط مطوّل على تبويب العيادة): قابلة للإضافة والإزالة والترتيب */
 export function ClinicToolsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const saved = useSettings((s) => s.clinicTools);
   const update = useSettings((s) => s.update);
+  const allowed = useAllowedTools();
   return (
     <ToolsSheet
       visible={visible}
       onClose={onClose}
       title="أدوات العيادة"
-      tools={CLINIC_TOOLS}
+      tools={allowed}
       defaultIds={DEFAULT_IDS}
       saved={saved}
       onSave={(ids) => update({ clinicTools: ids })}

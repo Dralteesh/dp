@@ -22,9 +22,10 @@ import type { ConsentRecord } from "@/types/extras";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
+import { withAccess } from "@/hooks/useRole";
 
 /** نماذج الموافقة المستنيرة: اختر نموذجًا، عدّل نصه، احفظه وصدّره PDF للتوقيع */
-export default function ConsentsScreen() {
+function ConsentsScreen() {
   const { patientId } = useLocalSearchParams<{ patientId: string }>();
   const patient = useClinic((s) => s.patients.find((p) => p.id === patientId));
   const all = useExtras((s) => s.consents);
@@ -145,3 +146,5 @@ export default function ConsentsScreen() {
     </Screen>
   );
 }
+
+export default withAccess(ConsentsScreen, "clinic_consents");

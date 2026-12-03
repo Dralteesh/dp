@@ -20,9 +20,10 @@ import { patientPlanFinance } from "@/lib/planFinance";
 import { buildProfit, monthLabel, shiftMonth } from "@/lib/profit";
 import { patientBalance, useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
+import { withAccess } from "@/hooks/useRole";
 
 /** الربح الشهري: المقبوض والمصاريف وربح الخطط والإجراءات، مع تصدير PDF وExcel */
-export default function ProfitScreen() {
+function ProfitScreen() {
   useTheme();
   const green = TYPE_META.private.hex;
   const se = useSettings();
@@ -174,3 +175,5 @@ export default function ProfitScreen() {
     </Screen>
   );
 }
+
+export default withAccess(ProfitScreen, "@analytics");

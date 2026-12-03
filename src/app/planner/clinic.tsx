@@ -1,5 +1,7 @@
 import { View } from "react-native";
 import { CLINIC_TOOLS } from "@/components/clinic/ClinicToolsSheet";
+import { useRole } from "@/hooks/useRole";
+import { PATH_TABLE } from "@/lib/permissions";
 import { PlannerShell, SectionTitle } from "@/components/planner/kit";
 import { ToolGrid, type ToolItem } from "@/components/planner/ToolGrid";
 import { useLayout } from "@/hooks/useLayout";
@@ -19,14 +21,16 @@ const TOOLS: ToolItem[] = [
 /** العيادة: كل ما يخصها في مكان واحد (الجدول، المرضى، العلاجات، وأدواتها) */
 export default function PlannerClinic() {
   const { isWide } = useLayout();
+  const { can } = useRole();
   const cols = isWide ? 6 : 3;
+  const tools = TOOLS.filter((t) => !PATH_TABLE[t.path] || can(PATH_TABLE[t.path]));
   return (
     <PlannerShell title="العيادة" back maxWidth={1000}>
       <View>
         <ToolGrid items={MAIN} cols={cols} />
       </View>
       <SectionTitle title="أدوات العيادة" />
-      <ToolGrid items={TOOLS} cols={cols} />
+      <ToolGrid items={tools} cols={cols} />
     </PlannerShell>
   );
 }

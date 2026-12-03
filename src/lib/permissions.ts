@@ -1,0 +1,36 @@
+import type { ClinicRole } from "@/lib/clinicOrg";
+
+/**
+ * صلاحيات أدوار العيادة. يجب أن تطابق دالة private.clinic_can في supabase/migrations/0014 (الخادم هو المرجع؛ هذا للواجهة فقط).
+ * المفتاح الخاص "@analytics": الربح والإحصاءات (للمالك والطبيب فقط).
+ */
+const OPS_RW = new Set([
+  "clinic_patients", "clinic_appointments", "clinic_sessions", "clinic_payments", "clinic_waitlist",
+  "clinic_lab_orders", "clinic_invoices", "clinic_install_plans", "clinic_inventory", "clinic_stock_moves",
+]);
+const SEC_READ = new Set(["clinic_price_list", "clinic_packages", "clinic_treatment_plans", "clinic_expenses", "clinic_drugs"]);
+const ASSISTANT_READ = new Set([
+  "clinic_patients", "clinic_appointments", "clinic_waitlist", "clinic_lab_orders", "clinic_inventory",
+  "clinic_stock_moves", "clinic_sterilization", "clinic_drugs", "clinic_price_list",
+]);
+
+export function canAccess(role: ClinicRole | null | undefined, table: string, write = false): boolean {
+  if (!role) return true; // بلا حساب/عيادات (وضع محلي): لا قيود
+  if (role === "owner" || role === "doctor") return true;
+  if (table === "@analytics") return false;
+  if (role === "secretary") return OPS_RW.has(table) || (SEC_READ.has(table) && !write);
+  if (role === "assistant") return !write && ASSISTANT_READ.has(table);
+  return false;
+}
+
+/** مسار شاشة ← الجدول الذي تعتمد عليه (لإخفاء الأدوات وحجب الشاشات) */
+export const PATH_TABLE: Record<string, string> = {
+  "/clinic/ortho": "clinic_ortho_cases",
+  "/clinic/perio": "clinic_perio_charts",
+  "/clinic/exams": "clinic_dental_exams",
+  "/clinic/consents": "clinic_consents",
+  "/clinic/prescription-form": "clinic_prescriptions",
+  "/clinic/sterilization": "clinic_sterilization",
+  "/clinic/profit": "@analytics",
+  "/clinic/insights": "@analytics",
+};

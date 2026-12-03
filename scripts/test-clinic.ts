@@ -6,6 +6,7 @@
 import { findOpenFor, isPlanProcedure, itemTeeth, itemsForTeeth, openItems, scheduledItemIds, splitTeeth } from "../src/lib/clinicLink";
 import { computeNeeds } from "../src/lib/needs";
 import { flowPosOf, nextStepAfter } from "../src/lib/workflows";
+import { canAccess } from "../src/lib/permissions";
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -111,6 +112,23 @@ eq("نهاية الشهر تُحسب صحيحًا", nextStepAfter(item("x", "ع�
   eq("قائمة الانتظار اليدوية", computeNeeds({ ...base, waitlist: [w] }).map((r) => r.kind), ["manual"]);
   eq("المنتهية لا تظهر", computeNeeds({ ...base, waitlist: [{ ...w, status: "done" }] }).length, 0);
 }
+
+// ── صلاحيات الأدوار (تطابق private.clinic_can في 0014) ──
+eq("بلا دور = بلا قيود (وضع محلي)", canAccess(null, "clinic_perio_charts", true), true);
+eq("الطبيب يكتب الطبي", canAccess("doctor", "clinic_perio_charts", true), true);
+eq("المالك يرى التحليلات", canAccess("owner", "@analytics"), true);
+eq("السكرتارية تكتب المواعيد", canAccess("secretary", "clinic_appointments", true), true);
+eq("السكرتارية تكتب الدفعات", canAccess("secretary", "clinic_payments", true), true);
+eq("السكرتارية تقرأ الأسعار", canAccess("secretary", "clinic_price_list", false), true);
+eq("السكرتارية لا تكتب الأسعار", canAccess("secretary", "clinic_price_list", true), false);
+eq("السكرتارية لا ترى اللثة", canAccess("secretary", "clinic_perio_charts"), false);
+eq("السكرتارية لا ترى الوصفات", canAccess("secretary", "clinic_prescriptions"), false);
+eq("السكرتارية لا ترى الموافقات", canAccess("secretary", "clinic_consents"), false);
+eq("السكرتارية لا ترى التحليلات", canAccess("secretary", "@analytics"), false);
+eq("المساعد يقرأ المرضى", canAccess("assistant", "clinic_patients"), true);
+eq("المساعد لا يكتب المرضى", canAccess("assistant", "clinic_patients", true), false);
+eq("المساعد لا يرى الدفعات", canAccess("assistant", "clinic_payments"), false);
+eq("المساعد يقرأ التعقيم", canAccess("assistant", "clinic_sterilization"), true);
 
 if (failed) throw new Error(`${failed} اختبار فشل`);
 console.log("\nكل الاختبارات نجحت");
