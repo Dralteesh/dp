@@ -176,6 +176,36 @@
               "targetCellWidth": 4,
               "targetCellHeight": 2,
               "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "ClinicListWidget",
+              "label": "قائمة مواعيد اليوم",
+              "description": "مواعيد العيادة اليوم بحالتها",
+              "minWidth": "250dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "ClinicTomorrowWidget",
+              "label": "مواعيد الغد للتأكيد",
+              "description": "مواعيد الغد غير المؤكدة",
+              "minWidth": "250dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "ClinicMoneyWidget",
+              "label": "مقبوض اليوم والذمم",
+              "description": "المقبوض اليوم وإجمالي الذمم",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 3,
+              "targetCellHeight": 2,
+              "updatePeriodMillis": 1800000
             }
           ]
         }

@@ -3,6 +3,8 @@ import { AlarmWidget } from "@/widgets/AlarmWidget";
 import { CountdownListWidget } from "@/widgets/CountdownListWidget";
 import { CountdownWidget } from "@/widgets/CountdownWidget";
 import { ClinicWidget } from "@/widgets/ClinicWidget";
+import { ClinicListWidget } from "@/widgets/ClinicListWidget";
+import { ClinicMoneyWidget } from "@/widgets/ClinicMoneyWidget";
 import { PrayerWidget } from "@/widgets/PrayerWidget";
 import { QuranWidget } from "@/widgets/QuranWidget";
 import { TasksWidget } from "@/widgets/TasksWidget";
@@ -14,6 +16,8 @@ import {
   loadAlarmWidgetData,
   loadCountdownWidgetData,
   loadClinicWidgetData,
+  loadClinicListWidgetData,
+  loadClinicMoneyWidgetData,
   loadQuranWidgetData,
   loadTasksWidgetData,
   loadWeatherWidgetData,
@@ -47,6 +51,14 @@ export async function widgetTaskHandler(props: WidgetTaskHandlerProps) {
       }
       if (name === "ClinicWidget") {
         props.renderWidget(<ClinicWidget data={await loadClinicWidgetData()} size={size} />);
+        break;
+      }
+      if (name === "ClinicListWidget" || name === "ClinicTomorrowWidget") {
+        props.renderWidget(<ClinicListWidget data={await loadClinicListWidgetData(name === "ClinicListWidget" ? "today" : "tomorrow")} size={size} />);
+        break;
+      }
+      if (name === "ClinicMoneyWidget") {
+        props.renderWidget(<ClinicMoneyWidget data={await loadClinicMoneyWidgetData()} size={size} />);
         break;
       }
       if (name === "QuranWidget") {

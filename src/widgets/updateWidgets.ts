@@ -5,6 +5,8 @@ import {
   loadAlarmWidgetData,
   loadCountdownWidgetData,
   loadClinicWidgetData,
+  loadClinicListWidgetData,
+  loadClinicMoneyWidgetData,
   loadQuranWidgetData,
   loadTasksWidgetData,
   loadWeatherWidgetData,
@@ -34,6 +36,12 @@ export async function refreshWidgets(): Promise<void> {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       ClinicWidget: require("@/widgets/ClinicWidget").ClinicWidget,
       // eslint-disable-next-line @typescript-eslint/no-require-imports
+      ClinicListWidget: require("@/widgets/ClinicListWidget").ClinicListWidget,
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      ClinicTomorrowWidget: require("@/widgets/ClinicListWidget").ClinicListWidget,
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      ClinicMoneyWidget: require("@/widgets/ClinicMoneyWidget").ClinicMoneyWidget,
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       QuranWidget: require("@/widgets/QuranWidget").QuranWidget,
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       CountdownWidget: require("@/widgets/CountdownWidget").CountdownWidget,
@@ -41,7 +49,7 @@ export async function refreshWidgets(): Promise<void> {
       CountdownListWidget: require("@/widgets/CountdownListWidget").CountdownListWidget,
     };
 
-    const [today, weather, alarm, tasks, clinic, quran, countdowns] = await Promise.all([
+    const [today, weather, alarm, tasks, clinic, quran, countdowns, clinicToday, clinicTomorrow, clinicMoney] = await Promise.all([
       loadWidgetData(4),
       loadWeatherWidgetData(false),
       loadAlarmWidgetData(),
@@ -49,6 +57,9 @@ export async function refreshWidgets(): Promise<void> {
       loadClinicWidgetData(),
       loadQuranWidgetData(),
       loadCountdownWidgetData(4),
+      loadClinicListWidgetData("today"),
+      loadClinicListWidgetData("tomorrow"),
+      loadClinicMoneyWidgetData(),
     ]);
     const jobs: [string, object][] = [
       ["WeatherWidget", weather],
@@ -57,6 +68,9 @@ export async function refreshWidgets(): Promise<void> {
       ["AlarmWidget", alarm],
       ["TasksWidget", tasks],
       ["ClinicWidget", clinic],
+      ["ClinicListWidget", clinicToday],
+      ["ClinicTomorrowWidget", clinicTomorrow],
+      ["ClinicMoneyWidget", clinicMoney],
       ["QuranWidget", quran],
       ["CountdownWidget", countdowns],
       ["CountdownListWidget", countdowns],

@@ -8,7 +8,9 @@ import { DEFAULT_UNITS, fmtTemp, type Units } from "@/lib/weatherInsights";
 import { applyTypeSettings } from "@/constants/shiftTypes";
 import { DEFAULT_SETTINGS } from "@/store/useSettings";
 import { STORAGE_KEYS } from "@/lib/storage";
-import type { AlarmItem, Appointment, Patient, PlannerEvent, Settings, Task } from "@/types";
+import { dayBoard, moneyBoard } from "@/lib/clinicBoard";
+import { fmtMoney } from "@/lib/format";
+import type { AlarmItem, Appointment, ClinicSession, Patient, Payment, PlannerEvent, Settings, Task } from "@/types";
 import type { Countdown } from "@/types/countdown";
 import { matchesFilter, sortCountdowns } from "@/lib/countdown/engine";
 import { compactOf, shortWhen } from "@/lib/countdown/format";
@@ -170,6 +172,47 @@ export async function loadClinicWidgetData(): Promise<ClinicWidgetData> {
     total: list.length,
     done: list.filter((a) => a.status === "done").length,
     next: next ? { time: fmtTime(next.startTime), patient: (await isLockOn()) ? "موعد عيادة" : name(next.patientId), procedure: next.procedure } : null,
+  };
+}
+
+// ---------- ودجتات العيادة الإضافية ----------
+export type ClinicListWidgetData = {
+  title: string;
+  subtitle: string;
+  empty: string;
+  total: number;
+  rows: { time: string; patient: string; procedure: string; status: string }[];
+};
+
+type ClinicStore = { appointments: Appointment[]; patients: Patient[]; sessions: ClinicSession[]; payments: Payment[] };
+
+/** قائمة اليوم أو الغد (للودجت): عند قفل التطبيق تُخفى الأسماء */
+export async function loadClinicListWidgetData(which: "today" | "tomorrow"): Promise<ClinicListWidgetData> {
+  const st = await readPersisted<ClinicStore>(STORAGE_KEYS.clinic);
+  const d = new Date();
+  if (which === "tomorrow") d.setDate(d.getDate() + 1);
+  const board = dayBoard(st.appointments ?? [], st.patients ?? [], toISO(d), {
+    hideNames: await isLockOn(),
+    onlyScheduled: which === "tomorrow",
+    max: 8,
+  });
+  const rows = board.rows.map((r) => ({ ...r, time: fmtTime(r.time) }));
+  return which === "today"
+    ? { title: "العيادة اليوم", subtitle: `${board.done}/${board.total} منجَز`, empty: "لا مواعيد اليوم", total: board.total, rows }
+    : { title: "مواعيد الغد", subtitle: `${board.total} للتأكيد`, empty: "لا مواعيد غير مؤكدة غدًا", total: board.total, rows };
+}
+
+export type ClinicMoneyWidgetData = { collected: string; debt: string; debtors: string };
+
+export async function loadClinicMoneyWidgetData(): Promise<ClinicMoneyWidgetData> {
+  const st = await readPersisted<ClinicStore>(STORAGE_KEYS.clinic);
+  if (await isLockOn()) return { collected: "••••", debt: "••••", debtors: "" };
+  const cur = (await readPersisted<{ currency: string }>(STORAGE_KEYS.settings)).currency ?? DEFAULT_SETTINGS.currency;
+  const m = moneyBoard(st.sessions ?? [], st.payments ?? [], toISO(new Date()));
+  return {
+    collected: fmtMoney(m.collectedToday, cur),
+    debt: fmtMoney(m.debtTotal, cur),
+    debtors: m.debtors ? `${m.debtors} ${m.debtors === 1 ? "مريض" : "مرضى"} عليهم رصيد` : "لا ذمم",
   };
 }
 
