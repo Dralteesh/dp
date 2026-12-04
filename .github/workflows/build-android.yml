@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -28,6 +30,24 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+
+      # التحديثات عبر الهواء: بصمة الجزء الأصلي + تفعيل OTA إن وُجد EXPO_PROJECT_ID.
+      # native=false (تغيّر JS فقط) ← يُنشر تحديث OTA بدل بناء APK كامل. أي تشغيل يدوي يبني APK دائمًا.
+      - name: OTA config
+        id: ota
+        env:
+          EXPO_PROJECT_ID: ${{ secrets.EXPO_PROJECT_ID }}
+          OTA_BASE: ${{ github.event.before }}
+        run: node scripts/ota-config.mjs
+
+      - name: Decide
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ steps.ota.outputs.ota }}" != "true" ] || [ "${{ steps.ota.outputs.native }}" = "true" ]; then
+            echo "apk=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "apk=false" >> "$GITHUB_OUTPUT"
+          fi
 
       # ملفات قديمة/ميّتة لا يحذفها نسخ الـzip؛ تُحذف هنا وتُثبَّت إزالتها في آخر الـjob
       - name: Remove obsolete files
@@ -82,20 +102,33 @@ jobs:
       - name: Check JS bundle
         run: npx expo export --platform android
 
+      # تغيير JS فقط: نشر تحديث OTA (يصل الهواتف عند فتح التطبيق وتُطبَّق في التشغيل التالي). لا بناء APK.
+      - name: Publish OTA update
+        if: steps.mode.outputs.apk == 'false'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx --yes eas-cli@latest channel:create production --non-interactive || true
+          npx --yes eas-cli@latest update --channel production --platform android --message "$(git log -1 --pretty=%s)" --non-interactive
+
       - name: Generate native Android project
+        if: steps.mode.outputs.apk == 'true'
         run: npx expo prebuild --platform android --no-install --clean
 
       # تثبيت NDK وCMake صراحةً: التنزيل التلقائي داخل Gradle يفشل أحيانًا على أجهزة GitHub
       - name: Install Android NDK and CMake
+        if: steps.mode.outputs.apk == 'true'
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" --install "ndk;27.1.12297006" "cmake;3.22.1" "platform-tools"
 
       - name: Gradle memory settings
+        if: steps.mode.outputs.apk == 'true'
         run: echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> android/gradle.properties
 
       - name: Cache Gradle
+        if: steps.mode.outputs.apk == 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -105,10 +138,12 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
 
       - name: Build release APK
+        if: steps.mode.outputs.apk == 'true'
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Upload APK
+        if: steps.mode.outputs.apk == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: DoctorPlanner-apk
