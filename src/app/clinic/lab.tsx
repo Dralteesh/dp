@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { Alert, Linking, View } from "react-native";
@@ -65,8 +67,8 @@ export default function LabScreen() {
   const unpaid = orders.filter((o) => !o.paid && o.cost).reduce((s, o) => s + (o.cost ?? 0), 0);
 
   const create = () => {
-    if (!pid) return Alert.alert("اختر المريض");
-    if (!work.trim()) return Alert.alert("اكتب العمل المطلوب");
+    if (!pid) return toast("اختر المريض", "warn");
+    if (!work.trim()) return toast("اكتب العمل المطلوب", "warn");
     const c = cost.trim() ? parseAmount(toWesternDigits(cost)) : undefined;
     addLab({
       patientId: pid,
@@ -134,8 +136,8 @@ export default function LabScreen() {
                       {o.dueOn ? ` • التسليم ${fmtDateShort(o.dueOn)}` : ""}
                     </Text>
                   </View>
-                  <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: late ? "#FEE2E2" : "#F1F5F9" }}>
-                    <Text w="semi" className="text-xs" style={{ color: late ? "#991B1B" : "#475569" }}>
+                  <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: late ? Clr.badBg : Clr.bgSoft }}>
+                    <Text w="semi" className="text-xs" style={{ color: late ? "#991B1B" : Clr.soft }}>
                       {late ? "متأخر" : STATUS[o.status]}
                     </Text>
                   </View>
@@ -159,7 +161,7 @@ export default function LabScreen() {
                       ])
                     }
                   >
-                    <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+                    <Ionicons name="trash-outline" size={18} color={Clr.faint} />
                   </Pressable> : null}
                 </View>
               </Card>

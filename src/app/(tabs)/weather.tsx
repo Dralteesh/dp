@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
@@ -37,7 +38,7 @@ import { useOnFabRequest } from "@/store/useFabRequest";
 import { useWeather } from "@/store/useWeather";
 
 const HOURS_SHOWN = 48;
-const W = "#FFFFFF";
+const W = Clr.white;
 
 /** ألوان السماء (تدرّج أعلى/أسفل) بحسب الحالة: كلها من عائلة الكحلي/النيلي لتنسجم مع بقية الشاشات */
 function skyOf(k: Kind, isDay: boolean): [string, string] {
@@ -62,7 +63,7 @@ function skyOf(k: Kind, isDay: boolean): [string, string] {
 }
 
 /** ثيم الصفحات الداكنة (يُمرَّر لمنحنى الساعات) */
-const DARK: Theme = { bg: DS.night, ink: "#FFFFFF", soft: DS.glass, shape: DS.accent, shape2: "#93C5FD", accent: "#93C5FD", dark: true };
+const DARK: Theme = { bg: DS.night, ink: Clr.white, soft: DS.glass, shape: DS.accent, shape2: "#93C5FD", accent: "#93C5FD", dark: true };
 
 const isDayAt = (iso: string, days: DayPoint[], fallback: boolean) => {
   const d = days.find((x) => x.date === iso.slice(0, 10));
@@ -95,12 +96,12 @@ function TempDial({ temp, cur, lo, hi, label, sub, size = 250 }: { temp: string;
           const deg = i * 7.5;
           const a = polar(C, C, C - 4, deg);
           const b = polar(C, C, C - (i % 4 === 0 ? 14 : 9), deg);
-          return <Line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#FFFFFF" strokeOpacity={i % 4 === 0 ? 0.55 : 0.25} strokeWidth={2} strokeLinecap="round" />;
+          return <Line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={Clr.white} strokeOpacity={i % 4 === 0 ? 0.55 : 0.25} strokeWidth={2} strokeLinecap="round" />;
         })}
-        <Path d={arc(C, C, R - 10, START, END)} stroke="#FFFFFF" strokeOpacity={0.18} strokeWidth={12} strokeLinecap="round" fill="none" />
+        <Path d={arc(C, C, R - 10, START, END)} stroke={Clr.white} strokeOpacity={0.18} strokeWidth={12} strokeLinecap="round" fill="none" />
       </Svg>
       <DialArc size={size} C={C} R={R - 10} START={START} END={END} cur={cur} lo={lo} hi={hi} />
-      <View style={{ width: size * 0.56, height: size * 0.56, borderRadius: size * 0.28, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}>
+      <View style={{ width: size * 0.56, height: size * 0.56, borderRadius: size * 0.28, backgroundColor: Clr.white, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}>
         <Text style={{ fontSize: 12, color: "#6B7280" }}>{label}</Text>
         <Text w="bold" style={{ fontSize: 44, lineHeight: 54, color: DS.night, fontVariant: ["tabular-nums"] }}>
           {temp}
@@ -119,7 +120,7 @@ function DialArc({ size, C, R, START, END, cur, lo, hi }: { size: number; C: num
   return (
     <Svg width={size} height={size} style={{ position: "absolute" }}>
       <Path d={arc(C, C, R, START, Math.max(ang, START + 1))} stroke="#FBC8A0" strokeWidth={12} strokeLinecap="round" fill="none" />
-      <Circle cx={k.x} cy={k.y} r={9} fill="#FFFFFF" />
+      <Circle cx={k.x} cy={k.y} r={9} fill={Clr.white} />
       <Circle cx={k.x} cy={k.y} r={4} fill={DS.accent} />
     </Svg>
   );
@@ -357,7 +358,7 @@ export default function WeatherScreen() {
                 {hasBanner ? (
                   <View style={{ gap: 6 }}>
                     {alerts.slice(0, 1).map((a) => (
-                      <View key={a.kind} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: a.level === 2 ? "#DC2626" : "#F59E0B", borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 }}>
+                      <View key={a.kind} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: a.level === 2 ? Clr.bad : "#F59E0B", borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 }}>
                         <Ionicons name="warning" size={20} color={W} />
                         <Text w="bold" numberOfLines={1} style={{ color: W, fontSize: 13, flex: 1 }}>
                           {a.title} · {whenText(w, a.time)}
@@ -429,7 +430,7 @@ export default function WeatherScreen() {
                 {hasBanner ? (
                   <View style={{ gap: 6 }}>
                     {alerts.slice(0, 1).map((a) => (
-                      <View key={a.kind} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: a.level === 2 ? "#DC2626" : "#F59E0B", borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 }}>
+                      <View key={a.kind} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: a.level === 2 ? Clr.bad : "#F59E0B", borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 }}>
                         <Ionicons name="warning" size={20} color={W} />
                         <Text w="bold" numberOfLines={1} style={{ color: W, fontSize: 13, flex: 1 }}>
                           {a.title} · {whenText(w, a.time)}
@@ -745,8 +746,8 @@ export default function WeatherScreen() {
             </Text>
             <View className="flex-row flex-wrap gap-2">
               {g.opts.map(([k, label]) => (
-                <Pressable key={k} onPress={() => g.set(k)} style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: "#E3E6EB", backgroundColor: g.cur === k ? "#0F1B3D" : "#FFFFFF" }}>
-                  <Text w="semi" style={{ color: g.cur === k ? "#FFFFFF" : "#0F1B3D" }}>
+                <Pressable key={k} onPress={() => g.set(k)} style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: Clr.line, backgroundColor: g.cur === k ? Clr.navy : Clr.white }}>
+                  <Text w="semi" style={{ color: g.cur === k ? Clr.white : Clr.navy }}>
                     {label}
                   </Text>
                 </Pressable>
@@ -762,7 +763,7 @@ export default function WeatherScreen() {
           { label: "تنبيه الطقس الخطير (عواصف، حرارة، رياح…)", on: severeAlert, set: (v: boolean) => setAlerts({ severe: v }) },
         ].map((r) => (
           <Pressable key={r.label} onPress={() => r.set(!r.on)} className="flex-row items-center gap-3 py-3 border-b border-line">
-            <Ionicons name={r.on ? "checkbox" : "square-outline"} size={22} color="#0E6FA5" />
+            <Ionicons name={r.on ? "checkbox" : "square-outline"} size={22} color={Clr.accent} />
             <Text w="semi" className="flex-1">
               {r.label}
             </Text>
@@ -834,21 +835,21 @@ function CitiesSheet({
 
   return (
     <Sheet visible={visible} onClose={onClose} title="المدن">
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 2, borderColor: "#E3E6EB", borderRadius: 16, paddingHorizontal: 12, marginBottom: 12 }}>
-        <Ionicons name="search" size={18} color="#94A3B8" />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 2, borderColor: Clr.line, borderRadius: 16, paddingHorizontal: 12, marginBottom: 12 }}>
+        <Ionicons name="search" size={18} color={Clr.faint} />
         <TextInput
           value={q}
           onChangeText={setQ}
           placeholder="ابحث عن مدينة…"
-          placeholderTextColor="#94A3B8"
-          style={{ flex: 1, paddingVertical: 10, fontFamily: "Cairo_600SemiBold", fontSize: 15, textAlign: inputAlign(), color: "#0F172A" }}
+          placeholderTextColor={Clr.faint}
+          style={{ flex: 1, paddingVertical: 10, fontFamily: "Cairo_600SemiBold", fontSize: 15, textAlign: inputAlign(), color: Clr.ink }}
         />
         {busy ? <ActivityIndicator size="small" /> : null}
       </View>
       {err ? <Text className="text-xs text-muted mb-2">{err}</Text> : null}
       {res.map((c) => (
         <Pressable key={c.id} onPress={() => { setQ(""); onAdd(c); }} className="flex-row items-center gap-3 py-3 border-b border-line">
-          <Ionicons name="add-circle-outline" size={22} color="#0E6FA5" />
+          <Ionicons name="add-circle-outline" size={22} color={Clr.accent} />
           <View className="flex-1">
             <Text w="semi">{c.name}</Text>
             {c.sub ? <Text className="text-xs text-muted">{c.sub}</Text> : null}
@@ -863,7 +864,7 @@ function CitiesSheet({
           {cities.map((c, i) => (
             <View key={c.id} className="flex-row items-center gap-3 py-3 border-b border-line">
               <Pressable onPress={() => onPick(i)} className="flex-1 flex-row items-center gap-3">
-                <Ionicons name={i === index ? "radio-button-on" : "radio-button-off"} size={20} color="#0E6FA5" />
+                <Ionicons name={i === index ? "radio-button-on" : "radio-button-off"} size={20} color={Clr.accent} />
                 <Text w={i === index ? "bold" : "semi"}>{c.name}</Text>
               </Pressable>
               {cities.length > 1 ? (

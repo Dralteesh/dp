@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { Alert, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -24,13 +26,13 @@ function SettingsLink({ icon, title, hint, href, last }: LinkProps) {
       style={{ borderBottomWidth: last ? 0 : 1, borderBottomColor: "#EFEDE5" }}
     >
       <View className="w-10 h-10 rounded-xl items-center justify-center" style={{ backgroundColor: "#E8F1F7" }}>
-        <Ionicons name={icon} size={20} color="#0E6FA5" />
+        <Ionicons name={icon} size={20} color={Clr.accent} />
       </View>
       <View className="flex-1">
         <Text w="semi">{title}</Text>
         <Text className="text-xs text-muted">{hint}</Text>
       </View>
-      <Ionicons name="chevron-back" size={18} color="#94A3B8" />
+      <Ionicons name="chevron-back" size={18} color={Clr.faint} />
     </Pressable>
   );
 }
@@ -44,7 +46,7 @@ export default function PrayerSettingsScreen() {
       const Location = await import("expo-location");
       const perm = await Location.requestForegroundPermissionsAsync();
       if (!perm.granted) {
-        Alert.alert("الإذن مطلوب", "فعّل إذن الموقع للتطبيق من إعدادات الهاتف.");
+        toast("فعّل إذن الموقع للتطبيق من إعدادات الهاتف.", "warn");
         return;
       }
       const pos =
@@ -60,7 +62,7 @@ export default function PrayerSettingsScreen() {
       setCity({ name, lat, lng });
       Alert.alert("تم", `الموقع: ${name}`);
     } catch {
-      Alert.alert("تعذّر تحديد الموقع", "شغّل GPS وجرّب مجددًا.");
+      toast("شغّل GPS وجرّب مجددًا.", "warn");
     }
   };
 
@@ -69,8 +71,8 @@ export default function PrayerSettingsScreen() {
       <Card>
         <FieldRow label="واجهة الصلاة">
           <View className="flex-row gap-2">
-            <Chip label="الكلاسيكية" selected={s.prayerUi !== "scenic"} color="#16A34A" onPress={() => s.update({ prayerUi: "classic" })} />
-            <Chip label="الجبلية" selected={s.prayerUi === "scenic"} color="#16A34A" onPress={() => s.update({ prayerUi: "scenic" })} />
+            <Chip label="الكلاسيكية" selected={s.prayerUi !== "scenic"} color={Clr.good} onPress={() => s.update({ prayerUi: "classic" })} />
+            <Chip label="الجبلية" selected={s.prayerUi === "scenic"} color={Clr.good} onPress={() => s.update({ prayerUi: "scenic" })} />
           </View>
         </FieldRow>
         <FieldRow label="الموقع (للمواقيت والقبلة)">
@@ -98,7 +100,7 @@ export default function PrayerSettingsScreen() {
                 <Ionicons
                   name={active ? "radio-button-on" : "radio-button-off"}
                   size={22}
-                  color={active ? "#16A34A" : "#94A3B8"}
+                  color={active ? Clr.good : Clr.faint}
                 />
                 <Text w={active ? "bold" : "regular"}>{PRAYER_METHODS[k].label}</Text>
               </Pressable>
@@ -108,8 +110,8 @@ export default function PrayerSettingsScreen() {
 
         <FieldRow label="المذهب (وقت العصر)">
           <View className="flex-row gap-2">
-            <Chip label="جمهور (ظل مثل)" selected={s.madhab === "shafi"} color="#16A34A" onPress={() => s.update({ madhab: "shafi" })} />
-            <Chip label="حنفي (ظلان)" selected={s.madhab === "hanafi"} color="#16A34A" onPress={() => s.update({ madhab: "hanafi" })} />
+            <Chip label="جمهور (ظل مثل)" selected={s.madhab === "shafi"} color={Clr.good} onPress={() => s.update({ madhab: "shafi" })} />
+            <Chip label="حنفي (ظلان)" selected={s.madhab === "hanafi"} color={Clr.good} onPress={() => s.update({ madhab: "hanafi" })} />
           </View>
         </FieldRow>
 
@@ -124,7 +126,7 @@ export default function PrayerSettingsScreen() {
                     onPress={() => s.setAdjust(k, v - 1)}
                     className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center"
                   >
-                    <Ionicons name="remove" size={18} color="#0F172A" />
+                    <Ionicons name="remove" size={18} color={Clr.ink} />
                   </Pressable>
                   <Text w="bold" className="w-10 text-center" style={{ fontVariant: ["tabular-nums"] }}>
                     {v > 0 ? `+${v}` : v}
@@ -133,7 +135,7 @@ export default function PrayerSettingsScreen() {
                     onPress={() => s.setAdjust(k, v + 1)}
                     className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center"
                   >
-                    <Ionicons name="add" size={18} color="#0F172A" />
+                    <Ionicons name="add" size={18} color={Clr.ink} />
                   </Pressable>
                 </View>
               </View>

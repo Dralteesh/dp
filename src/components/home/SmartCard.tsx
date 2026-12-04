@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -20,7 +21,7 @@ export function SmartCard({ now }: { now: Date }) {
     <View className="bg-surface rounded-[28px] border border-line p-4">
       <Pressable onPress={() => router.push("/smart" as never)} className={compact ? "mb-3" : "flex-row items-center gap-3 mb-3"} accessibilityLabel="المساعد الذكي">
         <View className="w-10 h-10 rounded-2xl items-center justify-center" style={{ backgroundColor: VIOLET }}>
-          <Ionicons name="sparkles" size={20} color="#FFFFFF" />
+          <Ionicons name="sparkles" size={20} color={Clr.white} />
         </View>
         <View className={compact ? "mt-2" : "flex-1"}>
           <Text w="bold" className={compact ? "text-base" : "text-lg"} numberOfLines={1}>
@@ -30,12 +31,12 @@ export function SmartCard({ now }: { now: Date }) {
             {summary}
           </Text>
         </View>
-        {compact ? null : <Ionicons name="chevron-back" size={20} color="#94A3B8" />}
+        {compact ? null : <Ionicons name="chevron-back" size={20} color={Clr.faint} />}
       </Pressable>
 
       {top.length === 0 ? (
-        <View className="flex-row items-center gap-2 rounded-2xl p-3" style={{ backgroundColor: "#DCFCE7" }}>
-          <Ionicons name="checkmark-circle" size={20} color="#16A34A" />
+        <View className="flex-row items-center gap-2 rounded-2xl p-3" style={{ backgroundColor: Clr.goodBg }}>
+          <Ionicons name="checkmark-circle" size={20} color={Clr.good} />
           <Text w="semi" className="text-sm" style={{ color: "#166534" }}>
             كل شيء على ما يرام، لا شيء يحتاج انتباهك
           </Text>
@@ -64,7 +65,7 @@ export function SmartCard({ now }: { now: Date }) {
         <Text className="text-sm text-muted flex-1" numberOfLines={1}>
           {compact ? "اكتب جملة…" : "اكتب: «غدًا الساعة 5 موعد مع سارة»…"}
         </Text>
-        {compact ? null : <Ionicons name="mic-outline" size={18} color="#94A3B8" />}
+        {compact ? null : <Ionicons name="mic-outline" size={18} color={Clr.faint} />}
       </Pressable>
     </View>
   );

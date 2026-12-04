@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useEffect, useState } from "react";
 import { BackHandler, ScrollView, View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -109,10 +110,10 @@ export default function RingingScreen() {
       {solved ? (
         <View className="items-center justify-center" style={{ width: 200, height: 200 }}>
           <Animated.View
-            style={[{ position: "absolute", width: 130, height: 130, borderRadius: 65, backgroundColor: "#FFFFFF" }, ring]}
+            style={[{ position: "absolute", width: 130, height: 130, borderRadius: 65, backgroundColor: Clr.white }, ring]}
           />
           <View className="w-28 h-28 rounded-full bg-white items-center justify-center">
-            <Ionicons name="checkmark" size={60} color="#16A34A" />
+            <Ionicons name="checkmark" size={60} color={Clr.good} />
           </View>
         </View>
       ) : (
@@ -157,7 +158,7 @@ export default function RingingScreen() {
             className="rounded-3xl py-4 items-center flex-row justify-center gap-2"
             style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
           >
-            <Ionicons name="moon" size={22} color="#FFFFFF" />
+            <Ionicons name="moon" size={22} color={Clr.white} />
             <Text w="semi" className="text-white text-lg">
               غفوة {snoozeMin} دقائق ({maxSnoozes - used} متبقية)
             </Text>

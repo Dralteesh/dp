@@ -1,6 +1,8 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
-import { Alert, Image, View } from "react-native";
+import { Image, View } from "react-native";
 import { ProcedureGlyph } from "@/components/clinic/ProcedureIcon";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
@@ -22,7 +24,7 @@ export function ImageTools({ icon, procedureId, onChange, presets }: { icon: Pro
       const uri = await pickLogo();
       if (uri) onChange({ kind: "image", uri });
     } catch {
-      Alert.alert("تعذّر فتح المعرض", "تحقق من إذن الصور.");
+      toast("تحقق من إذن الصور.", "warn");
     }
   };
 
@@ -33,7 +35,7 @@ export function ImageTools({ icon, procedureId, onChange, presets }: { icon: Pro
       const uri = await transformImage(icon.uri, op);
       if (uri) onChange({ kind: "image", uri });
     } catch {
-      Alert.alert("تعذّر تعديل الصورة", "جرّب اختيار الصورة من جديد.");
+      toast("جرّب اختيار الصورة من جديد.", "warn");
     } finally {
       setBusy(false);
     }
@@ -53,7 +55,7 @@ export function ImageTools({ icon, procedureId, onChange, presets }: { icon: Pro
                 key={k}
                 onPress={() => onChange({ kind: "asset", key: k })}
                 className="items-center justify-center rounded-2xl border"
-                style={{ width: 56, height: 56, borderColor: on ? "#0E6FA5" : "#E3E6EB", backgroundColor: on ? "#E0F2FE" : "#FFFFFF" }}
+                style={{ width: 56, height: 56, borderColor: on ? Clr.accent : Clr.line, backgroundColor: on ? "#E0F2FE" : Clr.white }}
               >
                 <Image source={TREATMENT_ICONS[k]} style={{ width: 40, height: 40 }} resizeMode="contain" />
               </Pressable>

@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, View } from "react-native";
@@ -29,10 +31,10 @@ const KIND_LABEL: Record<StockMoveKind, string> = { in: "وارد", out: "صرف
 
 const state = (i: InventoryItem): { label: string; color: string; bg: string } =>
   i.quantity <= 0
-    ? { label: "نفد", color: "#991B1B", bg: "#FEE2E2" }
+    ? { label: "نفد", color: "#991B1B", bg: Clr.badBg }
     : i.quantity <= i.minQuantity
-      ? { label: "منخفض", color: "#92400E", bg: "#FEF3C7" }
-      : { label: "متوفر", color: "#166534", bg: "#DCFCE7" };
+      ? { label: "منخفض", color: Clr.warnInk, bg: Clr.warnBg }
+      : { label: "متوفر", color: "#166534", bg: Clr.goodBg };
 
 export default function InventoryScreen() {
   useTheme();
@@ -71,7 +73,7 @@ export default function InventoryScreen() {
   };
 
   const saveItem = () => {
-    if (!name.trim()) return Alert.alert("اسم المادة مطلوب");
+    if (!name.trim()) return toast("اسم المادة مطلوب", "warn");
     const base = {
       name: name.trim(),
       unit: unit.trim() || "قطعة",
@@ -85,7 +87,7 @@ export default function InventoryScreen() {
 
   const saveMove = () => {
     const q = parseNum(amount);
-    if (!move || q === undefined || q < 0) return Alert.alert("اكتب كمية صحيحة");
+    if (!move || q === undefined || q < 0) return toast("اكتب كمية صحيحة", "warn");
     moveStock(move.id, kind, q, note.trim() || undefined);
     setMove(null);
   };
@@ -105,7 +107,7 @@ export default function InventoryScreen() {
             {inventory.length}
           </Text>
         </View>
-        <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: low.length ? "#FEF3C7" : "#F1F5F9" }}>
+        <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: low.length ? Clr.warnBg : Clr.bgSoft }}>
           <Text className="text-xs text-slate-600">تحتاج تزويدًا</Text>
           <Text w="bold">{low.length}</Text>
         </View>

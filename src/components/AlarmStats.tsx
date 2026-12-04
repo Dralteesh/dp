@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { Text } from "@/components/ui/Text";
@@ -46,7 +47,7 @@ export function AlarmStats({ nextAt, now, active, total, nextLabel, nextTimeText
               cy={SIZE / 2}
               r={R}
               fill="none"
-              stroke="#DC2626"
+              stroke={Clr.bad}
               strokeWidth={7}
               strokeLinecap="round"
               strokeDasharray={`${C * p} ${C}`}

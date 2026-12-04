@@ -1,6 +1,8 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, ScrollView, Switch, View } from "react-native";
+import { ScrollView, Switch, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -99,7 +101,7 @@ export default function EditCountdown() {
     if (!Number.isFinite(minutes) || minutes <= 0) return;
     if (draft.reminders.some((r) => r.minutes === minutes)) return;
     if (limitReminders && draft.reminders.length >= FREE_LIMITS.reminders) {
-      Alert.alert("ميزة مدفوعة", "التذكيرات المتعددة متاحة للمشتركين.");
+      toast("التذكيرات المتعددة متاحة للمشتركين.", "warn");
       return;
     }
     set({ reminders: [...draft.reminders, { id: uid(), minutes }].sort((a, b) => b.minutes - a.minutes) });
@@ -116,7 +118,7 @@ export default function EditCountdown() {
         set({ bg: { ...draft.bg, kind } });
       }
     } catch {
-      Alert.alert("تعذّر اختيار الملف");
+      toast("تعذّر اختيار الملف", "warn");
     } finally {
       setBusy(false);
     }
@@ -124,15 +126,15 @@ export default function EditCountdown() {
 
   const save = () => {
     if (!draft.title.trim()) {
-      Alert.alert("العنوان مطلوب", "اكتب اسمًا للحظة.");
+      toast("اكتب اسمًا للحظة.", "warn");
       return;
     }
     if (down && draft.repeat.type === "days" && !(draft.repeat.every && draft.repeat.every >= 1)) {
-      Alert.alert("عدد الأيام", "اكتب عدد أيام التكرار (1 أو أكثر).");
+      toast("اكتب عدد أيام التكرار (1 أو أكثر).", "warn");
       return;
     }
     if (!existing && BILLING_ENABLED && !pro && count >= FREE_LIMITS.counters) {
-      Alert.alert("وصلت للحد المجاني", "اشترك لإضافة عدد غير محدود من العدّادات.");
+      toast("اشترك لإضافة عدد غير محدود من العدّادات.", "warn");
       return;
     }
     let kind = draft.bg.kind;
@@ -181,7 +183,7 @@ export default function EditCountdown() {
               key={e}
               onPress={() => set({ emoji: e })}
               className="w-12 h-12 rounded-2xl items-center justify-center border"
-              style={{ backgroundColor: draft.emoji === e ? "#E0E7FF" : "#FFFFFF", borderColor: draft.emoji === e ? "#6366F1" : "#E3E6EB" }}
+              style={{ backgroundColor: draft.emoji === e ? "#E0E7FF" : Clr.white, borderColor: draft.emoji === e ? "#6366F1" : Clr.line }}
             >
               <Text style={{ fontSize: 24, lineHeight: 34 }}>{e}</Text>
             </Pressable>
@@ -240,7 +242,7 @@ export default function EditCountdown() {
                 set({ color: c });
                 setHex(c);
               }}
-              style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c, borderWidth: draft.color === c ? 3 : 0, borderColor: "#0F172A" }}
+              style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c, borderWidth: draft.color === c ? 3 : 0, borderColor: Clr.ink }}
             />
           ))}
         </View>
@@ -265,7 +267,7 @@ export default function EditCountdown() {
             const cols = g.id === "auto" ? [draft.color, draft.color] : g.colors;
             return (
               <Pressable key={g.id} onPress={() => set({ bg: { ...draft.bg, gradient: g.id } })} style={{ alignItems: "center", gap: 4 }}>
-                <View style={{ width: 54, height: 38, borderRadius: 12, overflow: "hidden", flexDirection: "row", borderWidth: sel ? 3 : 1, borderColor: sel ? "#0F172A" : "#E3E6EB" }}>
+                <View style={{ width: 54, height: 38, borderRadius: 12, overflow: "hidden", flexDirection: "row", borderWidth: sel ? 3 : 1, borderColor: sel ? Clr.ink : Clr.line }}>
                   <View style={{ flex: 1, backgroundColor: cols[0] }} />
                   <View style={{ flex: 1, backgroundColor: cols[1] }} />
                 </View>

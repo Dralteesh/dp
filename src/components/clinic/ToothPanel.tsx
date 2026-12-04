@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
 import { TextInput, View } from "react-native";
@@ -45,7 +46,7 @@ function ToothArt({ code, status }: { code: string; status?: ToothStatus }) {
     <Svg width={104} height={104} viewBox={`${sh.cx - size / 2} ${sh.cy - size / 2} ${size} ${size}`}>
       <Defs>
         <LinearGradient id="toothGrad" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#FFFFFF" />
+          <Stop offset="0" stopColor={Clr.white} />
           <Stop offset="1" stopColor="#E6DFCB" />
         </LinearGradient>
       </Defs>
@@ -53,7 +54,7 @@ function ToothArt({ code, status }: { code: string; status?: ToothStatus }) {
         {gone ? null : <Path d={sh.type.shadow} fill="#1E3A4F" fillOpacity={0.12} />}
         <Path d={sh.type.outline} fill={fill} fillOpacity={gone ? 0.35 : 1} stroke="#7B8794" strokeWidth={2} strokeLinejoin="round" strokeDasharray={gone ? "8,5" : undefined} />
         {sh.type.lines.map((ld, i) => (
-          <Path key={i} d={ld} fill="none" stroke={status ? "#FFFFFF" : "#7B8794"} strokeOpacity={0.85} strokeWidth={1.4} strokeLinecap="round" />
+          <Path key={i} d={ld} fill="none" stroke={status ? Clr.white : "#7B8794"} strokeOpacity={0.85} strokeWidth={1.4} strokeLinecap="round" />
         ))}
       </G>
     </Svg>
@@ -99,7 +100,7 @@ export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark
             </Text>
             <View className="mt-2 rounded-2xl p-3" style={{ backgroundColor: PALE, borderWidth: 1, borderColor: LINE }}>
               <Text className="text-xs text-muted">الحالة</Text>
-              <Text w="bold" style={{ color: meta ? meta.hex : "#16A34A" }}>
+              <Text w="bold" style={{ color: meta ? meta.hex : Clr.good }}>
                 {meta ? meta.label : "سليم"}
               </Text>
               <View style={{ height: 1, backgroundColor: LINE, marginVertical: 6 }} />
@@ -118,7 +119,7 @@ export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark
         حالة السن
       </Text>
       <View className="flex-row flex-wrap gap-2">
-        <Chip label="سليم" selected={!status} color="#64748B" onPress={() => onSetStatus(null)} />
+        <Chip label="سليم" selected={!status} color={Clr.mute} onPress={() => onSetStatus(null)} />
         {(Object.keys(TOOTH_STATUS) as ToothStatus[]).map((s) => (
           <Chip key={s} label={TOOTH_STATUS[s].label} selected={status === s} color={TOOTH_STATUS[s].hex} onPress={() => onSetStatus(s)} />
         ))}
@@ -176,8 +177,8 @@ export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark
         style={{ backgroundColor: BLUE }}
         onPress={onAddSession}
       >
-        <Ionicons name="add" size={22} color="#FFFFFF" />
-        <Text w="bold" style={{ color: "#FFFFFF" }}>
+        <Ionicons name="add" size={22} color={Clr.white} />
+        <Text w="bold" style={{ color: Clr.white }}>
           إضافة علاج لهذا السن
         </Text>
       </PressableScale> : null}
@@ -204,12 +205,12 @@ export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark
             multiline
             autoFocus
             placeholder="اكتب ملاحظة سريرية عن هذا السن"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Clr.faint}
             style={{ minHeight: 72, textAlignVertical: "top", textAlign: "right", fontFamily: "Cairo_400Regular", color: "#153D60" }}
           />
           <View className="flex-row gap-2 mt-2">
             <Pressable onPress={saveNote} className="flex-1 rounded-xl py-2.5 items-center" style={{ backgroundColor: BLUE }}>
-              <Text w="bold" style={{ color: "#FFFFFF" }}>
+              <Text w="bold" style={{ color: Clr.white }}>
                 حفظ
               </Text>
             </Pressable>

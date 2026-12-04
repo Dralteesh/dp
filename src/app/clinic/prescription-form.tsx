@@ -1,6 +1,8 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { DateField } from "@/components/pickers";
@@ -48,7 +50,7 @@ function PrescriptionForm() {
   const save = () => {
     const clean = lines.map((l) => ({ drug: l.drug.trim(), dosage: l.dosage.trim() })).filter((l) => l.drug);
     if (clean.length === 0) {
-      Alert.alert("أضف دواءً واحدًا على الأقل");
+      toast("أضف دواءً واحدًا على الأقل", "warn");
       return;
     }
     addPrescription({ patientId: patient.id, date, lines: clean, notes: notes.trim() || undefined });
@@ -89,7 +91,7 @@ function PrescriptionForm() {
               دواء {i + 1}
             </Text>
             <Pressable hitSlop={10} onPress={() => setLines((ls) => ls.filter((_, k) => k !== i))}>
-              <Ionicons name="close-circle" size={20} color="#DC2626" />
+              <Ionicons name="close-circle" size={20} color={Clr.bad} />
             </Pressable>
           </View>
           <Field label="الدواء" value={l.drug} onChangeText={(v) => setLine(i, { drug: v })} />

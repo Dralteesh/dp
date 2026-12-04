@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, Switch, TextInput, View } from "react-native";
@@ -77,7 +79,7 @@ function TypeEditor({ type, initialOpen = false }: { type: ShiftType; initialOpe
             {m.place ? ` • ${m.place}` : ""}
           </Text>
         </View>
-        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#94A3B8" />
+        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color={Clr.faint} />
       </Pressable>
 
       {open ? (
@@ -105,10 +107,10 @@ function TypeEditor({ type, initialOpen = false }: { type: ShiftType; initialOpe
                       borderRadius: 12,
                       alignItems: "center",
                       justifyContent: "center",
-                      backgroundColor: on ? color.hex : "#F1F5F9",
+                      backgroundColor: on ? color.hex : Clr.bgSoft,
                     }}
                   >
-                    <Ionicons name={ic} size={19} color={on ? color.onSolid : "#475569"} />
+                    <Ionicons name={ic} size={19} color={on ? color.onSolid : Clr.soft} />
                   </Pressable>
                 );
               })}
@@ -127,7 +129,7 @@ function TypeEditor({ type, initialOpen = false }: { type: ShiftType; initialOpe
                     borderRadius: 16,
                     backgroundColor: c,
                     borderWidth: color.hex.toLowerCase() === c.toLowerCase() ? 3 : 0,
-                    borderColor: "#0F172A",
+                    borderColor: Clr.ink,
                   }}
                 />
               ))}
@@ -147,14 +149,14 @@ function TypeEditor({ type, initialOpen = false }: { type: ShiftType; initialOpe
             <Switch
               value={m.defaults.endsNextDay}
               onValueChange={(v) => patch({ endsNextDay: v })}
-              trackColor={{ true: color.hex, false: "#CBD5E1" }}
-              thumbColor="#FFFFFF"
+              trackColor={{ true: color.hex, false: Clr.line2 }}
+              thumbColor={Clr.white}
             />
           </View>
 
           <FieldRow label="المكان الافتراضي">
             <View className="flex-row flex-wrap gap-2">
-              <Chip label="بدون" selected={!m.place} color="#475569" onPress={() => patch({ place: "" })} />
+              <Chip label="بدون" selected={!m.place} color={Clr.soft} onPress={() => patch({ place: "" })} />
               {places.map((p) => (
                 <Chip key={p} label={p} selected={m.place === p} color={color.hex} textColor={color.onSolid} onPress={() => patch({ place: p })} />
               ))}
@@ -223,7 +225,7 @@ export default function WorkplacesScreen() {
 
   const addType = () => {
     if (!freeSlot) {
-      Alert.alert("الحد الأقصى", "يمكنك إضافة حتى 8 أماكن عمل مخصّصة. احذف واحدًا أولًا.");
+      toast("يمكنك إضافة حتى 8 أماكن عمل مخصّصة. احذف واحدًا أولًا.", "warn");
       return;
     }
     update({
@@ -259,7 +261,7 @@ export default function WorkplacesScreen() {
                 label={`إظهار: ${TYPE_META[t].label}`}
                 icon="eye-outline"
                 selected={false}
-                color="#475569"
+                color={Clr.soft}
                 onPress={() => update({ workplaces: { ...workplaces, [t]: { ...workplaces[t], hidden: false } } })}
               />
             ))}
@@ -282,7 +284,7 @@ export default function WorkplacesScreen() {
               }
               className="flex-row items-center gap-1.5 rounded-full px-3 py-1.5 bg-slate-100"
             >
-              <Ionicons name="location-outline" size={14} color="#475569" />
+              <Ionicons name="location-outline" size={14} color={Clr.soft} />
               <Text w="semi" className="text-xs">
                 {p}
               </Text>
@@ -295,22 +297,22 @@ export default function WorkplacesScreen() {
             onChangeText={setNewPlace}
             onSubmitEditing={addPlace}
             placeholder="اسم مكان جديد"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Clr.faint}
             style={{
               flex: 1,
               fontFamily: "Cairo_400Regular",
               fontSize: 15,
               backgroundColor: "#F8FAFC",
               borderWidth: 1,
-              borderColor: "#E3E6EB",
+              borderColor: Clr.line,
               borderRadius: 12,
               paddingHorizontal: 12,
               paddingVertical: 8,
               textAlign: inputAlign(),
             }}
           />
-          <Pressable onPress={addPlace} className="w-11 h-11 rounded-xl items-center justify-center" style={{ backgroundColor: "#0E6FA5" }}>
-            <Ionicons name="add" size={24} color="#FFFFFF" />
+          <Pressable onPress={addPlace} className="w-11 h-11 rounded-xl items-center justify-center" style={{ backgroundColor: Clr.accent }}>
+            <Ionicons name="add" size={24} color={Clr.white} />
           </Pressable>
         </View>
         <Text className="text-[11px] text-muted mt-2">اضغط مطوّلًا على مكان لحذفه.</Text>

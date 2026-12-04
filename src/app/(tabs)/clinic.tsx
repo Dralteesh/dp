@@ -1,3 +1,5 @@
+import { Clr } from "@/design/ui";
+import { select } from "@/lib/haptics";
 import { Pressable } from "@/components/ui/Press";
 import { TagPills } from "@/components/clinic/TagPills";
 import { Logo } from "@/components/Logo";
@@ -194,9 +196,9 @@ export default function ClinicScreen() {
           className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center"
           accessibilityLabel="المتابعات"
         >
-          <Ionicons name="notifications-outline" size={20} color="#0F172A" />
+          <Ionicons name="notifications-outline" size={20} color={Clr.ink} />
           {needs.length + todayCount > 0 ? (
-            <View style={{ position: "absolute", top: 7, end: 8, width: 9, height: 9, borderRadius: 5, backgroundColor: "#F97316", borderWidth: 1.5, borderColor: "#FFFFFF" }} />
+            <View style={{ position: "absolute", top: 7, end: 8, width: 9, height: 9, borderRadius: 5, backgroundColor: "#F97316", borderWidth: 1.5, borderColor: Clr.white }} />
           ) : null}
         </Pressable>
       }
@@ -213,7 +215,7 @@ export default function ClinicScreen() {
           className="rounded-[28px] p-5 mb-4"
           style={{ backgroundColor: TYPE_META.private.hex, overflow: "hidden" }}
         >
-          <View style={{ position: "absolute", end: -30, top: -30, width: 150, height: 150, borderRadius: 75, backgroundColor: "#FFFFFF", opacity: 0.08 }} />
+          <View style={{ position: "absolute", end: -30, top: -30, width: 150, height: 150, borderRadius: 75, backgroundColor: Clr.white, opacity: 0.08 }} />
           <Text className="text-xs" style={{ color: TYPE_META.private.onSolid, opacity: 0.8 }}>
             الموعد القادم • {relativeDay(nextAppt.date)}
           </Text>
@@ -229,7 +231,7 @@ export default function ClinicScreen() {
                 {fmtTime(nextAppt.startTime)}
               </Text>
             </View>
-            <View className="w-12 h-12 rounded-full items-center justify-center" style={{ backgroundColor: "#FFFFFF" }}>
+            <View className="w-12 h-12 rounded-full items-center justify-center" style={{ backgroundColor: Clr.white }}>
               <Ionicons name="arrow-back" size={22} color={TYPE_META.private.hex} />
             </View>
           </View>
@@ -241,7 +243,7 @@ export default function ClinicScreen() {
         {[
           { label: "مواعيد اليوم", value: String(todayCount), hex: TYPE_META.private.inkHex, soft: TYPE_META.private.soft },
           { label: "قيد المعالجة", value: String(activeCount), hex: "#2563EB", soft: "#DBEAFE" },
-          { label: "ذمم المرضى", value: fmtMoneyP(totalDebt, currency), hex: "#DC2626", soft: "#FEE2E2", small: true },
+          { label: "ذمم المرضى", value: fmtMoneyP(totalDebt, currency), hex: Clr.bad, soft: Clr.badBg, small: true },
         ].map((c) => (
           <View key={c.label} className="flex-1 rounded-2xl p-3" style={{ backgroundColor: c.soft }}>
             <Text className="text-xs" style={{ color: c.hex }}>
@@ -325,13 +327,14 @@ export default function ClinicScreen() {
                         color={STATUS_META[x.status].hex}
                         onPress={() => {
                           if (x.status === "done" && a.status !== "done" && visitNeedsSheet(a)) return setVisitFor(a.id);
+                          select();
                           setStatus(a.id, a.status === x.status ? "scheduled" : x.status);
                         }}
                       />
                     ))}
                     {rwAppt ? <Chip label="تأجيل" icon="time-outline" onPress={() => postpone(a)} /> : null}
                     {p?.phone ? (
-                      <Chip label="واتساب" icon="logo-whatsapp" color="#16A34A" onPress={() => remind(a, p)} />
+                      <Chip label="واتساب" icon="logo-whatsapp" color={Clr.good} onPress={() => remind(a, p)} />
                     ) : null}
                   </View>
                   <FreeSlotBanner appt={a} />
@@ -353,19 +356,19 @@ export default function ClinicScreen() {
       {tab === "patients" && (
         <View className="mt-4">
           <View className="flex-row items-center gap-2 bg-surface border border-line rounded-2xl px-3 mb-3">
-            <Ionicons name="search" size={20} color="#94A3B8" />
+            <Ionicons name="search" size={20} color={Clr.faint} />
             <TextInput
               value={query}
               onChangeText={setQuery}
               placeholder="ابحث بالاسم أو الهاتف"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Clr.faint}
               style={{
                 flex: 1,
                 fontFamily: "Cairo_400Regular",
                 fontSize: 15,
                 paddingVertical: 11,
                 textAlign: inputAlign(),
-                color: "#0F172A",
+                color: Clr.ink,
               }}
             />
           </View>
@@ -396,7 +399,7 @@ export default function ClinicScreen() {
                       <Text w="bold" numberOfLines={1} className="flex-shrink">
                         {p.name}
                       </Text>
-                      {p.medicalAlerts ? <Ionicons name="warning" size={15} color="#DC2626" /> : null}
+                      {p.medicalAlerts ? <Ionicons name="warning" size={15} color={Clr.bad} /> : null}
                     </View>
                     <Text className="text-xs text-muted">{p.phone || "بدون هاتف"}</Text>
                     {p.tags?.length ? <View className="mt-1"><TagPills tags={p.tags} /></View> : null}
@@ -479,7 +482,7 @@ export default function ClinicScreen() {
                   <Text w="bold" className="text-danger">{fmtMoneyP(fin.remaining, currency)}</Text>
                 </View>
                 <View className="h-1.5 rounded-full bg-slate-100 mt-2 overflow-hidden">
-                  <View style={{ width: `${Math.min(100, Math.round((fin.paid / Math.max(1, fin.net)) * 100))}%`, height: 6, backgroundColor: "#16A34A" }} />
+                  <View style={{ width: `${Math.min(100, Math.round((fin.paid / Math.max(1, fin.net)) * 100))}%`, height: 6, backgroundColor: Clr.good }} />
                 </View>
               </PressableScale>
             ))

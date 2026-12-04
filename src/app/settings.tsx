@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { Alert, Linking, Switch, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -33,13 +34,13 @@ function SettingsLink({ icon, title, hint, href, last }: LinkProps) {
       style={{ borderBottomWidth: last ? 0 : 1, borderBottomColor: "#EFEDE5" }}
     >
       <View className="w-10 h-10 rounded-xl items-center justify-center" style={{ backgroundColor: "#E8F1F7" }}>
-        <Ionicons name={icon} size={20} color="#0E6FA5" />
+        <Ionicons name={icon} size={20} color={Clr.accent} />
       </View>
       <View className="flex-1">
         <Text w="semi">{title}</Text>
         <Text className="text-xs text-muted">{hint}</Text>
       </View>
-      <Ionicons name="chevron-back" size={18} color="#94A3B8" />
+      <Ionicons name="chevron-back" size={18} color={Clr.faint} />
     </Pressable>
   );
 }
@@ -98,8 +99,8 @@ export default function SettingsScreen() {
           <Switch
             value={s.homeShowTasks}
             onValueChange={(v) => s.update({ homeShowTasks: v })}
-            trackColor={{ true: "#0E6FA5", false: "#CBD5E1" }}
-            thumbColor="#FFFFFF"
+            trackColor={{ true: Clr.accent, false: Clr.line2 }}
+            thumbColor={Clr.white}
           />
         </View>
         <View className="flex-row items-center justify-between mt-4">
@@ -110,8 +111,8 @@ export default function SettingsScreen() {
           <Switch
             value={s.homeShowDocs}
             onValueChange={(v) => s.update({ homeShowDocs: v })}
-            trackColor={{ true: "#0E6FA5", false: "#CBD5E1" }}
-            thumbColor="#FFFFFF"
+            trackColor={{ true: Clr.accent, false: Clr.line2 }}
+            thumbColor={Clr.white}
           />
         </View>
       </Card>
@@ -188,7 +189,7 @@ export default function SettingsScreen() {
                 key={m}
                 label={m === 0 ? "عند الموعد" : `${m} د`}
                 selected={s.appointmentReminder === m}
-                color="#16A34A"
+                color={Clr.good}
                 onPress={() => s.update({ appointmentReminder: m })}
               />
             ))}

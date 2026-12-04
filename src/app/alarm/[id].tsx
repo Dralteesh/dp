@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Modal, StyleSheet, View } from "react-native";
@@ -167,7 +168,7 @@ export default function AlarmEditScreen() {
                 router.back();
               }}
             >
-              <Ionicons name="trash-outline" size={22} color="#DC2626" />
+              <Ionicons name="trash-outline" size={22} color={Clr.bad} />
             </Pressable>
           ) : (
             <View style={{ width: 72 }} />

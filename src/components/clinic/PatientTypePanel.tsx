@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState, type ReactNode } from "react";
 import { Alert, View } from "react-native";
@@ -33,9 +34,9 @@ function Pill({ label, hex, on, onPress }: { label: string; hex: string; on: boo
     <Pressable
       onPress={onPress}
       className="rounded-full px-3 py-1 border"
-      style={{ backgroundColor: on ? hex + "22" : "#FFFFFF", borderColor: on ? hex : "#E3E6EB" }}
+      style={{ backgroundColor: on ? hex + "22" : Clr.white, borderColor: on ? hex : Clr.line }}
     >
-      <Text w="semi" className="text-xs" style={{ color: on ? hex : "#64748B" }}>
+      <Text w="semi" className="text-xs" style={{ color: on ? hex : Clr.mute }}>
         {label}
       </Text>
     </Pressable>
@@ -135,8 +136,8 @@ export function PatientTypePanel({ patientId }: { patientId: string }) {
       return (
         <>
           {late.map((l) => (
-            <View key={l.order.id} className="rounded-xl p-2 mb-2" style={{ backgroundColor: "#FEE2E2" }}>
-              <Text w="semi" className="text-xs" style={{ color: "#DC2626" }}>
+            <View key={l.order.id} className="rounded-xl p-2 mb-2" style={{ backgroundColor: Clr.badBg }}>
+              <Text w="semi" className="text-xs" style={{ color: Clr.bad }}>
                 ⚠ تأخر «{l.order.work}» {l.daysLate} يوم عن موعده{l.order.labName ? ` (${l.order.labName})` : ""}
               </Text>
             </View>
@@ -218,7 +219,7 @@ export function PatientTypePanel({ patientId }: { patientId: string }) {
           <Pill key={k} label={PATIENT_TYPES[k].label} hex={PATIENT_TYPES[k].hex} on />
         ))}
         <Pressable onPress={() => setEditing((v) => !v)} hitSlop={8} className="flex-row items-center gap-1 px-2 py-1">
-          <Ionicons name={editing ? "checkmark" : "pricetag-outline"} size={14} color="#64748B" />
+          <Ionicons name={editing ? "checkmark" : "pricetag-outline"} size={14} color={Clr.mute} />
           <Text className="text-xs text-muted">{editing ? "تم" : "تعديل الأنواع"}</Text>
         </Pressable>
       </View>
@@ -249,8 +250,8 @@ export function PatientTypePanel({ patientId }: { patientId: string }) {
       {rest.length ? (
         <>
           <Pressable onPress={() => setMore((v) => !v)} className="flex-row items-center gap-1.5 mt-3 self-start">
-            <Ionicons name={more ? "chevron-up" : "chevron-down"} size={16} color="#475569" />
-            <Text w="semi" className="text-sm" style={{ color: "#475569" }}>
+            <Ionicons name={more ? "chevron-up" : "chevron-down"} size={16} color={Clr.soft} />
+            <Text w="semi" className="text-sm" style={{ color: Clr.soft }}>
               المزيد
             </Text>
           </Pressable>

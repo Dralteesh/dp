@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -65,7 +66,7 @@ function Toggle({ on, onPress }: { on: boolean; onPress: () => void }) {
             width: 24,
             height: 24,
             borderRadius: 12,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: Clr.white,
           }}
         />
       </View>
@@ -147,7 +148,7 @@ export function PrayerScreenScenic() {
     [minuteKey, prayerMethod, madhab, prayerAdjust, location, next.key],
   );
   const theme = PRAYER_THEMES_2[sky];
-  const lightInk = theme.ink === "#FFFFFF" || theme.ink === "#ffffff";
+  const lightInk = theme.ink === Clr.white || theme.ink === Clr.white;
   const chipBg = lightInk ? "rgba(255,255,255,0.2)" : "rgba(16,49,90,0.1)";
 
   const sw = useMemo(
@@ -259,7 +260,7 @@ export function PrayerScreenScenic() {
           <Ionicons
             name={(prayed ? "checkmark" : ICON_OF_PRAYER[k]) as never}
             size={19}
-            color={isNext ? "#FFFFFF" : prayed ? "#5EE08A" : "rgba(255,255,255,0.78)"}
+            color={isNext ? Clr.white : prayed ? "#5EE08A" : "rgba(255,255,255,0.78)"}
           />
           {isNext ? (
             <View
@@ -279,7 +280,7 @@ export function PrayerScreenScenic() {
         </View>
 
         <View style={{ flex: 1, marginStart: 12 }}>
-          <Text w={isNext ? "bold" : "semi"} style={{ color: "#FFFFFF", fontSize: 15, opacity: isNext || !past ? 1 : 0.75 }}>
+          <Text w={isNext ? "bold" : "semi"} style={{ color: Clr.white, fontSize: 15, opacity: isNext || !past ? 1 : 0.75 }}>
             {PRAYER_LABELS[k]}
           </Text>
           <Text numberOfLines={1} style={{ color: isNext ? nextAccent : muted, fontSize: 11 }}>
@@ -288,7 +289,7 @@ export function PrayerScreenScenic() {
           </Text>
         </View>
 
-        <Text w="bold" style={{ color: "#FFFFFF", fontSize: 15, fontVariant: ["tabular-nums"], opacity: isNext || !past ? 1 : 0.75 }}>
+        <Text w="bold" style={{ color: Clr.white, fontSize: 15, fontVariant: ["tabular-nums"], opacity: isNext || !past ? 1 : 0.75 }}>
           {fmtTimeDate(times[k])}
         </Text>
 
@@ -311,7 +312,7 @@ export function PrayerScreenScenic() {
                 backgroundColor: prayed ? "#34C759" : "transparent",
               }}
             >
-              {prayed ? <Ionicons name="checkmark" size={14} color="#FFFFFF" /> : null}
+              {prayed ? <Ionicons name="checkmark" size={14} color={Clr.white} /> : null}
             </View>
           </Pressable>
         ) : (
@@ -321,7 +322,7 @@ export function PrayerScreenScenic() {
           <Ionicons
             name={on ? "notifications" : "notifications-off-outline"}
             size={19}
-            color="#FFFFFF"
+            color={Clr.white}
             style={{ opacity: on ? 1 : 0.5 }}
           />
         </Pressable>
@@ -333,7 +334,7 @@ export function PrayerScreenScenic() {
     <>
       <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 6 }}>
         <View style={{ flex: 1 }}>
-          <Text w="bold" style={{ color: "#FFFFFF", fontSize: 18, lineHeight: 26 }}>
+          <Text w="bold" style={{ color: Clr.white, fontSize: 18, lineHeight: 26 }}>
             الصلوات
           </Text>
           <Pressable onPress={() => setIso(todayISO())}>
@@ -349,7 +350,7 @@ export function PrayerScreenScenic() {
           accessibilityLabel="اليوم السابق"
           style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.1)" }}
         >
-          <Ionicons name="chevron-forward" size={16} color="#FFFFFF" />
+          <Ionicons name="chevron-forward" size={16} color={Clr.white} />
         </Pressable>
         <Pressable
           hitSlop={8}
@@ -357,14 +358,14 @@ export function PrayerScreenScenic() {
           accessibilityLabel="اليوم التالي"
           style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.1)", marginStart: 6 }}
         >
-          <Ionicons name="chevron-back" size={16} color="#FFFFFF" />
+          <Ionicons name="chevron-back" size={16} color={Clr.white} />
         </Pressable>
         <Pressable
           onPress={() => router.push("/reminders-prayer" as never)}
           accessibilityLabel="تذكيرات الصلاة"
           style={{ width: 46, height: 32, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: theme.accent, marginStart: 10 }}
         >
-          <Ionicons name="add" size={20} color="#FFFFFF" />
+          <Ionicons name="add" size={20} color={Clr.white} />
         </Pressable>
       </View>
 
@@ -477,10 +478,10 @@ export function PrayerScreenScenic() {
           <View style={{ flexDirection: "row", alignItems: "center", marginTop: 14, marginBottom: 8, gap: 14 }}>
             <Toggle on={!!prayerNotify[next.key]} onPress={() => toggleNotify(next.key)} />
             <Pressable onPress={openWeather} accessibilityLabel="فتح الطقس">
-              <Text style={{ color: "#FFFFFF", opacity: 0.85, fontSize: 12 }}>
+              <Text style={{ color: Clr.white, opacity: 0.85, fontSize: 12 }}>
                 {PRAYER_LABELS[next.key]} • {fmtTimeDate(next.time)}
               </Text>
-              <LiveCountdown next={next} color="#FFFFFF" size={24} />
+              <LiveCountdown next={next} color={Clr.white} size={24} />
             </Pressable>
           </View>
         ) : (
@@ -542,11 +543,11 @@ export function PrayerScreenScenic() {
           backgroundColor: "rgba(10,20,40,0.38)",
         }}
       >
-        <Ionicons name={(wx ? ICON_OF[kindOf(wx.now.code)] : "partly-sunny") as never} size={16} color="#FFFFFF" />
+        <Ionicons name={(wx ? ICON_OF[kindOf(wx.now.code)] : "partly-sunny") as never} size={16} color={Clr.white} />
         <Text w="semi" className="text-white text-xs">
           {wx && wxFresh ? `${fmtTemp(wx.now.temp, units)} • ${labelOf(wx.now.code, wx.now.isDay)}` : "الطقس"}
         </Text>
-        <Ionicons name="chevron-back" size={14} color="#FFFFFF" style={{ opacity: 0.8 }} />
+        <Ionicons name="chevron-back" size={14} color={Clr.white} style={{ opacity: 0.8 }} />
       </Pressable>
 
       {/* اللوح السفلي: قائمة الصلوات كخطّ زمني، بلون أرضية المشهد ليلتحم بالجبال */}

@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useRef } from "react";
 import { PanResponder, View } from "react-native";
@@ -58,7 +59,7 @@ export function MonthGrid({ year, month, selected, onSelect, onMonthChange, dots
           hitSlop={10}
           className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center"
         >
-          <Ionicons name="chevron-forward" size={18} color="#0F172A" />
+          <Ionicons name="chevron-forward" size={18} color={Clr.ink} />
         </Pressable>
         <Text w="bold" className="text-lg">
           {MONTHS[month]} {year}
@@ -68,7 +69,7 @@ export function MonthGrid({ year, month, selected, onSelect, onMonthChange, dots
           hitSlop={10}
           className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center"
         >
-          <Ionicons name="chevron-back" size={18} color="#0F172A" />
+          <Ionicons name="chevron-back" size={18} color={Clr.ink} />
         </Pressable>
       </View>
 
@@ -78,7 +79,7 @@ export function MonthGrid({ year, month, selected, onSelect, onMonthChange, dots
             <Text
               w="semi"
               className="text-xs"
-              style={{ color: d === 5 ? "#DC2626" : "#64748B" }}
+              style={{ color: d === 5 ? Clr.bad : Clr.mute }}
             >
               {DAYS_SHORT[d]}
             </Text>
@@ -103,12 +104,12 @@ export function MonthGrid({ year, month, selected, onSelect, onMonthChange, dots
                 <View
                   className="w-9 h-9 rounded-full items-center justify-center"
                   style={{
-                    backgroundColor: isSel ? "#0F172A" : isToday ? "#E2E8F0" : "transparent",
+                    backgroundColor: isSel ? Clr.ink : isToday ? "#E2E8F0" : "transparent",
                   }}
                 >
                   <Text
                     w={isSel || isToday ? "bold" : "regular"}
-                    style={{ color: isSel ? "#FFFFFF" : c.inMonth ? "#0F172A" : "#CBD5E1" }}
+                    style={{ color: isSel ? Clr.white : c.inMonth ? Clr.ink : Clr.line2 }}
                   >
                     {day}
                   </Text>

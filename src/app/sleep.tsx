@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { Alert, ScrollView, View } from "react-native";
@@ -14,7 +15,7 @@ import { useAlarms } from "@/store/useAlarms";
 import { bedtimesFor, sleepHours, sleepScore, useSleep } from "@/store/useSleep";
 import { useWeather } from "@/store/useWeather";
 
-const NAVY = "#0F1B3D";
+const NAVY = Clr.navy;
 const CARD = "rgba(255,255,255,0.08)";
 const hh = (h: number) => `${Math.floor(h)} س${Math.round((h % 1) * 60) ? ` ${Math.round((h % 1) * 60)} د` : ""}`;
 const scoreColor = (s: number) => (s >= 80 ? "#34D399" : s >= 60 ? "#FBBF24" : "#F87171");
@@ -119,7 +120,7 @@ export default function SleepScreen() {
             <View style={{ flexDirection: "row", gap: 8, marginBottom: 4 }}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <Pressable key={n} onPress={() => setQuality(n)} style={{ flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: 14, backgroundColor: quality === n ? NAVY : "#EEF2F7" }}>
-                  <Ionicons name={n <= quality ? "star" : "star-outline"} size={18} color={quality === n ? "#FBBF24" : "#64748B"} />
+                  <Ionicons name={n <= quality ? "star" : "star-outline"} size={18} color={quality === n ? "#FBBF24" : Clr.mute} />
                 </Pressable>
               ))}
             </View>

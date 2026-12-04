@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, TextInput, View } from "react-native";
@@ -14,7 +16,7 @@ import { inputAlign } from "@/lib/rtl";
 import { useDocs, type DocItem } from "@/store/useDocs";
 import { PDFJS_MAIN, PDFJS_WORKER } from "@/lib/pdfjsInline";
 
-const BLUE = "#0E6FA5";
+const BLUE = Clr.accent;
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174";
 const MAX_PDF = 60_000_000;
 const ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3];
@@ -201,7 +203,7 @@ export function PdfReader({ doc }: { doc: DocItem }) {
   };
 
   const share = async () => {
-    if (!(await Sharing.isAvailableAsync())) return Alert.alert("غير متاح", "المشاركة غير متاحة على هذا الجهاز.");
+    if (!(await Sharing.isAvailableAsync())) return toast("المشاركة غير متاحة على هذا الجهاز.", "warn");
     await Sharing.shareAsync(doc.uri, { mimeType: "application/pdf", dialogTitle: doc.name });
   };
 
@@ -222,7 +224,7 @@ export function PdfReader({ doc }: { doc: DocItem }) {
       className="w-11 h-11 rounded-full items-center justify-center"
       style={{ backgroundColor: on ? BLUE : "transparent", opacity: disabled ? 0.35 : 1 }}
     >
-      <Ionicons name={name} size={22} color={on ? "#FFFFFF" : "#0F172A"} />
+      <Ionicons name={name} size={22} color={on ? Clr.white : Clr.ink} />
     </Pressable>
   );
 
@@ -230,7 +232,7 @@ export function PdfReader({ doc }: { doc: DocItem }) {
     <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: "#F4F4F4" }}>
       <View className="flex-row items-center gap-3 px-4 pt-2 pb-2">
         <Pressable onPress={() => router.back()} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center">
-          <Ionicons name="arrow-forward" size={20} color="#0F172A" />
+          <Ionicons name="arrow-forward" size={20} color={Clr.ink} />
         </Pressable>
         <View className="flex-1">
           <Text w="bold" className="text-base" numberOfLines={1}>
@@ -239,7 +241,7 @@ export function PdfReader({ doc }: { doc: DocItem }) {
           <Text className="text-xs text-muted">{pages ? `${pages} صفحة • ${pct}%` : "PDF"}</Text>
         </View>
         <Pressable onPress={share} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center">
-          <Ionicons name="share-outline" size={20} color="#0F172A" />
+          <Ionicons name="share-outline" size={20} color={Clr.ink} />
         </Pressable>
       </View>
       <View style={{ height: 3, backgroundColor: "#D6EBF7" }}>
@@ -249,7 +251,7 @@ export function PdfReader({ doc }: { doc: DocItem }) {
       <View style={{ flex: 1, backgroundColor: night ? "#101215" : "#525659" }}>
         {error ? (
           <View className="flex-1 items-center justify-center px-8 gap-3">
-            <Ionicons name="document-outline" size={56} color="#94A3B8" />
+            <Ionicons name="document-outline" size={56} color={Clr.faint} />
             <Text className="text-center leading-6" style={{ color: "#E2E8F0" }}>
               {error}
             </Text>
@@ -269,7 +271,7 @@ export function PdfReader({ doc }: { doc: DocItem }) {
             />
             {loading ? (
               <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, alignItems: "center", justifyContent: "center" }}>
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color={Clr.white} />
               </View>
             ) : null}
           </>
@@ -307,8 +309,8 @@ export function PdfReader({ doc }: { doc: DocItem }) {
           selectTextOnFocus
           onSubmitEditing={submitJump}
           placeholder={`1 – ${pages}`}
-          placeholderTextColor="#94A3B8"
-          style={{ borderWidth: 2, borderColor: "#0B4F73", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontFamily: "Cairo_600SemiBold", fontSize: 20, textAlign: inputAlign(), color: "#0F172A", marginBottom: 12 }}
+          placeholderTextColor={Clr.faint}
+          style={{ borderWidth: 2, borderColor: "#0B4F73", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontFamily: "Cairo_600SemiBold", fontSize: 20, textAlign: inputAlign(), color: Clr.ink, marginBottom: 12 }}
         />
         <Button label="انتقل" icon="arrow-redo" onPress={submitJump} />
       </Sheet>

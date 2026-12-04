@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, View } from "react-native";
@@ -57,11 +58,11 @@ export function QuickAddSheet() {
                 onPress={() => setEditing((e) => !e)}
                 hitSlop={8}
                 className="flex-row items-center gap-1.5 rounded-full px-3 py-1.5"
-                style={{ backgroundColor: editing ? "#0E6FA5" : "#F1F5F9" }}
+                style={{ backgroundColor: editing ? Clr.accent : Clr.bgSoft }}
                 accessibilityLabel={editing ? "تم" : "تعديل"}
               >
-                <Ionicons name={editing ? "checkmark" : "pencil"} size={15} color={editing ? "#FFFFFF" : "#0F172A"} />
-                <Text w="semi" className="text-xs" style={{ color: editing ? "#FFFFFF" : "#0F172A" }}>
+                <Ionicons name={editing ? "checkmark" : "pencil"} size={15} color={editing ? Clr.white : Clr.ink} />
+                <Text w="semi" className="text-xs" style={{ color: editing ? Clr.white : Clr.ink }}>
                   {editing ? "تم" : "تعديل"}
                 </Text>
               </Pressable>
@@ -100,7 +101,7 @@ export function QuickAddSheet() {
                         className="rounded-2xl py-3 items-center gap-1 bg-bg border border-line"
                         onPress={() => run(it)}
                       >
-                        <Ionicons name={look.icon as never} size={22} color={it.hex || "#0F172A"} />
+                        <Ionicons name={look.icon as never} size={22} color={it.hex || Clr.ink} />
                         <Text w="semi" className="text-xs" numberOfLines={1}>
                           {look.label}
                         </Text>

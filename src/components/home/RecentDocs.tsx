@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo } from "react";
 import { View } from "react-native";
@@ -36,7 +37,7 @@ export function RecentDocs() {
               className="flex-row items-center gap-3 bg-surface border border-line rounded-2xl p-3 mb-2.5"
             >
               <View className="w-12 h-12 rounded-2xl items-center justify-center" style={{ backgroundColor: "#D6EBF7" }}>
-                <Ionicons name={KIND_ICON[kind] as never} size={24} color="#0E6FA5" />
+                <Ionicons name={KIND_ICON[kind] as never} size={24} color={Clr.accent} />
               </View>
               <View className="flex-1">
                 <Text w="semi" numberOfLines={1}>
@@ -46,7 +47,7 @@ export function RecentDocs() {
                   {d.ext.toUpperCase() || "ملف"} • {fmtSize(d.size)} • {fmtDateShort(toISO(new Date(d.addedAt)))}
                 </Text>
               </View>
-              <Ionicons name="chevron-back" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-back" size={18} color={Clr.faint} />
             </Pressable>
           );
         })

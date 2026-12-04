@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, View } from "react-native";
@@ -55,9 +57,9 @@ export default function PricesScreen() {
   const savePkg = () => {
     const n = pkgName.trim();
     const v = parseAmount(pkgPrice);
-    if (!n) return Alert.alert("اكتب اسم الحزمة");
-    if (pkgProcs.length < 2) return Alert.alert("اختر إجرائين على الأقل");
-    if (v <= 0) return Alert.alert("اكتب سعر الحزمة");
+    if (!n) return toast("اكتب اسم الحزمة", "warn");
+    if (pkgProcs.length < 2) return toast("اختر إجرائين على الأقل", "warn");
+    if (v <= 0) return toast("اكتب سعر الحزمة", "warn");
     if (pkgId) updatePackage(pkgId, { name: n, price: v, procedures: pkgProcs });
     else addPackage({ name: n, price: v, procedures: pkgProcs });
     setPkgOpen(false);
@@ -87,8 +89,8 @@ export default function PricesScreen() {
   const save = () => {
     const n = name.trim();
     const v = parseAmount(price);
-    if (!n) return Alert.alert("اكتب اسم الإجراء");
-    if (v <= 0) return Alert.alert("اكتب سعرًا أكبر من صفر");
+    if (!n) return toast("اكتب اسم الإجراء", "warn");
+    if (v <= 0) return toast("اكتب سعرًا أكبر من صفر", "warn");
     if (editId) updatePrice(editId, { name: n, price: v, currency: cur });
     else addPrice({ name: n, price: v, currency: cur });
     setOpen(false);
@@ -96,7 +98,7 @@ export default function PricesScreen() {
   const importDefaults = () => {
     const have = new Set(items.map((i) => i.name));
     const missing = procedures.filter((p) => !have.has(p.name));
-    if (!missing.length) return Alert.alert("كلها موجودة");
+    if (!missing.length) return toast("كلها موجودة", "warn");
     Alert.alert("استيراد الإجراءات", `ستُضاف ${missing.length} إجراءات بسعر صفر لتعدّل أسعارها بنفسك.`, [
       { text: "إلغاء", style: "cancel" },
       { text: "استيراد", onPress: () => missing.forEach((p) => addPrice({ name: p.name, price: 0, currency: "base", minutes: p.minutes })) },
@@ -127,7 +129,7 @@ export default function PricesScreen() {
                   {p.price > 0 ? fmt(p) : "بلا سعر"}
                 </Text>
                 {rw ? <><Pressable hitSlop={10} onPress={() => updatePrice(p.id, { active: !p.active })}>
-                  <Ionicons name={p.active ? "eye" : "eye-off"} size={20} color="#64748B" />
+                  <Ionicons name={p.active ? "eye" : "eye-off"} size={20} color={Clr.mute} />
                 </Pressable>
                 <Pressable
                   hitSlop={10}
@@ -138,7 +140,7 @@ export default function PricesScreen() {
                     ])
                   }
                 >
-                  <Ionicons name="trash-outline" size={20} color="#DC2626" />
+                  <Ionicons name="trash-outline" size={20} color={Clr.bad} />
                 </Pressable></> : null}
               </View>
             </Card>
@@ -170,7 +172,7 @@ export default function PricesScreen() {
                 ])
               }
             >
-              <Ionicons name="trash-outline" size={20} color="#DC2626" />
+              <Ionicons name="trash-outline" size={20} color={Clr.bad} />
             </Pressable> : null}
           </View>
         </Card>

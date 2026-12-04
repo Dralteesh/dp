@@ -1,13 +1,16 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { PressableScale } from "@/components/ui/PressableScale";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { inputAlign } from "@/lib/rtl";
 import { useClinic } from "@/store/useClinic";
+import { useRecents } from "@/store/useRecents";
 
 type Icon = keyof typeof Ionicons.glyphMap;
 type Dest = { title: string; hint: string; icon: Icon; href: string; words: string; hex?: string; soft?: string };
@@ -15,12 +18,12 @@ type Dest = { title: string; hint: string; icon: Icon; href: string; words: stri
 /** كل الشاشات القابلة للوصول بالبحث (words = كلمات مرادفة لتحسين المطابقة) */
 const DESTS: Dest[] = [
   { title: "المساعد الذكي", hint: "اقتراحات وإضافة بجملة واحدة", icon: "sparkles", href: "/smart", words: "مساعد ذكي ذكاء اقتراحات اضافه جمله صوت املاء تنبيهات", hex: "#6366F1", soft: "#E0E7FF" },
-  { title: "التقويم", hint: "الأسبوع والشهر", icon: "calendar", href: "/calendar", words: "تقويم جدول شهر اسبوع مواعيد", hex: "#0E6FA5", soft: "#D6EBF7" },
-  { title: "المهام", hint: "كل المهام", icon: "checkbox", href: "/tasks", words: "مهام مهمه تاسك قائمه", hex: "#16A34A", soft: "#DCFCE7" },
-  { title: "الملاحظات", hint: "ملاحظات مثبّتة وملوّنة", icon: "create", href: "/notes", words: "ملاحظات ملاحظه نوت مذكره", hex: "#CA8A04", soft: "#FEF3C7" },
-  { title: "المستندات", hint: "PDF وWord وExcel وصور", icon: "document-text", href: "/documents", words: "مستندات ملفات وثائق pdf word excel", hex: "#0E6FA5", soft: "#D6EBF7" },
+  { title: "التقويم", hint: "الأسبوع والشهر", icon: "calendar", href: "/calendar", words: "تقويم جدول شهر اسبوع مواعيد", hex: Clr.accent, soft: "#D6EBF7" },
+  { title: "المهام", hint: "كل المهام", icon: "checkbox", href: "/tasks", words: "مهام مهمه تاسك قائمه", hex: Clr.good, soft: Clr.goodBg },
+  { title: "الملاحظات", hint: "ملاحظات مثبّتة وملوّنة", icon: "create", href: "/notes", words: "ملاحظات ملاحظه نوت مذكره", hex: "#CA8A04", soft: Clr.warnBg },
+  { title: "المستندات", hint: "PDF وWord وExcel وصور", icon: "document-text", href: "/documents", words: "مستندات ملفات وثائق pdf word excel", hex: Clr.accent, soft: "#D6EBF7" },
   { title: "أماكن العمل", hint: "أنواع الدوام والمناوبة", icon: "briefcase", href: "/workplaces", words: "اماكن عمل دوام مناوبه مشفى نوع", hex: "#EA580C", soft: "#FFEDD5" },
-  { title: "دخلي الشهري", hint: "الراتب والدوامات وصافي العيادة", icon: "cash", href: "/income", words: "دخل راتب اجور شهري ارباح", hex: "#16A34A", soft: "#DCFCE7" },
+  { title: "دخلي الشهري", hint: "الراتب والدوامات وصافي العيادة", icon: "cash", href: "/income", words: "دخل راتب اجور شهري ارباح", hex: Clr.good, soft: Clr.goodBg },
   { title: "جدولة الدوامات", hint: "املأ الشهر بالدوامات", icon: "calendar-number", href: "/shifts-bulk", words: "جدوله دوامات مناوبات شهر تكرار نمط", hex: "#7C3AED", soft: "#EDE9FE" },
   { title: "قائمة الأسعار", hint: "العيادة", icon: "pricetags", href: "/clinic/prices", words: "اسعار قائمه تسعيره اجرة" },
   { title: "قائمة الانتظار", hint: "العيادة", icon: "hourglass", href: "/clinic/waitlist", words: "انتظار قائمه مرضى موعد شاغر" },
@@ -58,6 +61,14 @@ export default function SearchScreen() {
   const router = useRouter();
   const patients = useClinic((s) => s.patients);
   const [q, setQ] = useState("");
+  const recents = useRecents((s) => s.items);
+  const pushRecent = useRecents((s) => s.push);
+  const clearRecents = useRecents((s) => s.clear);
+  /** يسجّل الوجهة في «الأحدث» ثم ينتقل */
+  const goTo = (href: string, title: string, icon: string) => {
+    pushRecent({ href, title, icon });
+    router.push(href as never);
+  };
 
   const results = useMemo(() => {
     const k = norm(q.trim());
@@ -65,7 +76,7 @@ export default function SearchScreen() {
     const out: { key: string; title: string; hint: string; icon: Icon; go: () => void }[] = [];
     for (const d of DESTS) {
       if (norm(`${d.title} ${d.hint} ${d.words}`).includes(k)) {
-        out.push({ key: d.href, title: d.title, hint: d.hint, icon: d.icon, go: () => router.push(d.href as never) });
+        out.push({ key: d.href, title: d.title, hint: d.hint, icon: d.icon, go: () => goTo(d.href, d.title, String(d.icon)) });
       }
     }
     for (const p of patients) {
@@ -80,23 +91,24 @@ export default function SearchScreen() {
       }
     }
     return out.slice(0, MAX_RESULTS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, patients, router]);
 
   return (
     <Screen title="بحث" back>
       <View className="flex-row items-center gap-2 bg-surface border border-line rounded-2xl px-3 mb-4">
-        <Ionicons name="search" size={18} color="#94A3B8" />
+        <Ionicons name="search" size={18} color={Clr.faint} />
         <TextInput
           autoFocus
           value={q}
           onChangeText={setQ}
           placeholder="ابحث عن شاشة أو إعداد أو مريض"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={Clr.faint}
           style={{ flex: 1, paddingVertical: 12, fontFamily: "Cairo_400Regular", fontSize: 15, textAlign: inputAlign() }}
         />
         {q ? (
-          <Pressable onPress={() => setQ("")} hitSlop={8}>
-            <Ionicons name="close-circle" size={18} color="#94A3B8" />
+          <Pressable onPress={() => setQ("")} hitSlop={12} accessibilityRole="button" accessibilityLabel="مسح">
+            <Ionicons name="close-circle" size={18} color={Clr.faint} />
           </Pressable>
         ) : null}
       </View>
@@ -109,18 +121,46 @@ export default function SearchScreen() {
               onPress={r.go}
               className="flex-row items-center gap-3 bg-surface border border-line rounded-2xl p-3 mb-2"
             >
-              <Ionicons name={r.icon} size={20} color="#0E6FA5" />
+              <Ionicons name={r.icon} size={20} color={Clr.accent} />
               <View className="flex-1">
                 <Text w="semi">{r.title}</Text>
                 {r.hint ? <Text className="text-xs text-muted">{r.hint}</Text> : null}
               </View>
-              <Ionicons name="chevron-back" size={16} color="#94A3B8" />
+              <Ionicons name="chevron-back" size={16} color={Clr.faint} />
             </PressableScale>
           ))
         ) : (
-          <Text className="text-muted text-center mt-6">لا نتائج</Text>
+          <EmptyState icon="search-outline" title="لا نتائج" hint="جرّب كلمة أقصر أو اسم الشاشة (مثل: أسعار، تعقيم، مزامنة)" />
         )
       ) : (
+        <>
+        {recents.length > 0 ? (
+          <View className="mb-4">
+            <View className="flex-row items-center justify-between mb-2">
+              <Text w="bold" className="text-base">
+                الأحدث
+              </Text>
+              <Pressable onPress={clearRecents} accessibilityRole="button" className="py-1 pl-2">
+                <Text className="text-xs text-muted">مسح</Text>
+              </Pressable>
+            </View>
+            <View className="flex-row flex-wrap" style={{ gap: 8 }}>
+              {recents.map((r) => (
+                <PressableScale
+                  key={r.href}
+                  onPress={() => goTo(r.href, r.title, r.icon)}
+                  className="flex-row items-center gap-2 bg-surface border border-line rounded-full px-3 py-2"
+                  style={{ minHeight: 40 }}
+                >
+                  <Ionicons name={r.icon as Icon} size={16} color={Clr.accent} />
+                  <Text w="semi" className="text-sm">
+                    {r.title}
+                  </Text>
+                </PressableScale>
+              ))}
+            </View>
+          </View>
+        ) : null}
         <View className="flex-row flex-wrap" style={{ gap: 12 }}>
           {QUICK.map((t) => (
             <PressableScale
@@ -128,17 +168,18 @@ export default function SearchScreen() {
               containerClassName="w-[47.5%]"
               className="rounded-3xl p-4 items-start gap-3"
               style={{ backgroundColor: t.soft, minHeight: 112 }}
-              onPress={() => router.push(t.href as never)}
+              onPress={() => goTo(t.href, t.title, String(t.icon))}
             >
               <View className="w-12 h-12 rounded-2xl items-center justify-center" style={{ backgroundColor: t.hex }}>
-                <Ionicons name={t.icon} size={24} color="#FFFFFF" />
+                <Ionicons name={t.icon} size={24} color={Clr.white} />
               </View>
-              <Text w="bold" className="text-base" style={{ color: "#0F172A" }}>
+              <Text w="bold" className="text-base" style={{ color: Clr.ink }}>
                 {t.title}
               </Text>
             </PressableScale>
           ))}
         </View>
+        </>
       )}
     </Screen>
   );

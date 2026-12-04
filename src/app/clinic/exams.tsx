@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, View } from "react-native";
@@ -105,7 +106,7 @@ function ExamsScreen() {
                     ])
                   }
                 >
-                  <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+                  <Ionicons name="trash-outline" size={18} color={Clr.faint} />
                 </Pressable>
               </View>
               <View className="flex-row gap-2 mt-3">
@@ -126,7 +127,7 @@ function ExamsScreen() {
               {d.tooth ? `سن ${d.tooth}: ` : ""}
               {d.label} ({d.code})
             </Text>
-            <Ionicons name="close-circle" size={18} color="#94A3B8" />
+            <Ionicons name="close-circle" size={18} color={Clr.faint} />
           </Pressable>
         ))}
         <Field label="رقم السن (اختياري)" value={tooth} onChangeText={setTooth} keyboardType="number-pad" maxLength={2} />

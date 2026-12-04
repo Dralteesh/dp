@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
@@ -86,7 +87,7 @@ export function SmartInput({ onDone, autoFocus }: { onDone?: () => void; autoFoc
       {intent && preview ? (
         <View className="rounded-2xl border border-line bg-bg p-3 -mt-1 mb-2">
           <View className="flex-row items-center gap-2 mb-2">
-            <Ionicons name={KIND_ICON[intent.kind] as never} size={18} color="#0E6FA5" />
+            <Ionicons name={KIND_ICON[intent.kind] as never} size={18} color={Clr.accent} />
             <Text w="semi" className="text-sm flex-1">
               {preview.summary}
             </Text>
@@ -100,9 +101,9 @@ export function SmartInput({ onDone, autoFocus }: { onDone?: () => void; autoFoc
                   key={k}
                   onPress={() => setOverride(k)}
                   className="rounded-full px-3 py-1"
-                  style={{ backgroundColor: on ? "#0E6FA5" : "#E2E8F0" }}
+                  style={{ backgroundColor: on ? Clr.accent : "#E2E8F0" }}
                 >
-                  <Text w="semi" className="text-xs" style={{ color: on ? "#FFFFFF" : "#334155" }}>
+                  <Text w="semi" className="text-xs" style={{ color: on ? Clr.white : "#334155" }}>
                     {smartKindLabel(k)}
                   </Text>
                 </Pressable>
@@ -111,7 +112,7 @@ export function SmartInput({ onDone, autoFocus }: { onDone?: () => void; autoFoc
           </View>
 
           {preview.missing.map((m) => (
-            <Text key={m} className="text-xs mt-2" style={{ color: "#DC2626" }}>
+            <Text key={m} className="text-xs mt-2" style={{ color: Clr.bad }}>
               ينقص: {m} — أضفه للجملة (مثل «الساعة 5»)
             </Text>
           ))}
@@ -128,10 +129,10 @@ export function SmartInput({ onDone, autoFocus }: { onDone?: () => void; autoFoc
             onPress={submit}
             disabled={blocked}
             className="self-start mt-3 rounded-full px-5 py-2"
-            style={{ backgroundColor: blocked ? "#CBD5E1" : "#0E6FA5" }}
+            style={{ backgroundColor: blocked ? Clr.line2 : Clr.accent }}
             accessibilityLabel={actionLabel}
           >
-            <Text w="bold" className="text-sm" style={{ color: "#FFFFFF" }}>
+            <Text w="bold" className="text-sm" style={{ color: Clr.white }}>
               {actionLabel}
             </Text>
           </Pressable>
@@ -139,7 +140,7 @@ export function SmartInput({ onDone, autoFocus }: { onDone?: () => void; autoFoc
       ) : null}
 
       {msg ? (
-        <Text className="text-xs mb-2" style={{ color: "#16A34A" }}>
+        <Text className="text-xs mb-2" style={{ color: Clr.good }}>
           {msg}
         </Text>
       ) : null}

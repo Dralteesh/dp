@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useRef, useState, type ReactNode } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
@@ -28,9 +29,11 @@ type Props = {
   scrollEnabled?: boolean;
   /** ضغطة مطوّلة (1.5ث) على العنوان: مدخل مخفي */
   onTitleLongPress?: () => void;
+  /** شريط يبقى ثابتًا تحت الترويسة أثناء التمرير (مثل التبويبات) */
+  stickyHeader?: ReactNode;
 };
 
-export function Screen({ title, subtitle, back, right, children, scroll = true, overlay, logo, onPull, scrollEnabled = true, onTitleLongPress }: Props) {
+export function Screen({ title, subtitle, back, right, children, scroll = true, overlay, logo, onPull, scrollEnabled = true, onTitleLongPress, stickyHeader }: Props) {
   const router = useRouter();
   const pl = useSettings((s) => s.uiMode) === "planner";
   const [pulling, setPulling] = useState(false);
@@ -54,15 +57,17 @@ export function Screen({ title, subtitle, back, right, children, scroll = true, 
             <Pressable
               onPress={() => router.back()}
               hitSlop={10}
-              className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center"
+              accessibilityRole="button"
+              accessibilityLabel="رجوع"
+              className="w-11 h-11 rounded-full bg-surface border border-line items-center justify-center"
             >
-              <Ionicons name={pl ? "chevron-forward" : "arrow-forward"} size={20} color={pl ? PL.navy : "#0F172A"} />
+              <Ionicons name={pl ? "chevron-forward" : "arrow-forward"} size={20} color={pl ? PL.navy : Clr.ink} />
             </Pressable>
           )}
           {logo}
           <Pressable className="flex-1" onLongPress={onTitleLongPress} delayLongPress={1500} disabled={!onTitleLongPress}>
             {title ? (
-              <Text w="bold" className={pl ? "text-xl leading-8" : "text-2xl leading-8"} style={pl ? { color: PL.navy } : undefined}>
+              <Text w="bold" accessibilityRole="header" numberOfLines={2} className={pl ? "text-xl leading-8" : "text-2xl leading-8"} style={pl ? { color: PL.navy } : undefined}>
                 {title}
               </Text>
             ) : null}
@@ -71,6 +76,12 @@ export function Screen({ title, subtitle, back, right, children, scroll = true, 
           {right}
         </View>
       )}
+
+      {stickyHeader ? (
+        <View className="px-4 pb-2" style={{ backgroundColor: pl ? PL.bg : "#F4F4F4" }}>
+          {stickyHeader}
+        </View>
+      ) : null}
 
       {scroll ? (
         <ScrollView
@@ -83,9 +94,9 @@ export function Screen({ title, subtitle, back, right, children, scroll = true, 
               <RefreshControl
                 refreshing={pulling}
                 onRefresh={handlePull}
-                colors={[pl ? PL.blue : "#0E6FA5"]}
-                tintColor={pl ? PL.blue : "#0E6FA5"}
-                progressBackgroundColor={pl ? PL.white : "#FFFFFF"}
+                colors={[pl ? PL.blue : Clr.accent]}
+                tintColor={pl ? PL.blue : Clr.accent}
+                progressBackgroundColor={pl ? PL.white : Clr.white}
               />
             ) : undefined
           }

@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useEffect } from "react";
 import Animated, { Easing, useAnimatedProps, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
@@ -23,7 +24,7 @@ function blob(t: number, R: number, amp: number, k: number, speed: number, phase
 }
 
 /** قمر هلال تحيط به خطوط متموّجة تتحرك ببطء */
-export function MoonBlobs({ color = "#FFFFFF" }: { color?: string }) {
+export function MoonBlobs({ color = Clr.white }: { color?: string }) {
   const t = useSharedValue(0);
   useEffect(() => {
     t.value = withRepeat(withTiming(Math.PI * 2 * 12, { duration: 60000, easing: Easing.linear }), -1, false);

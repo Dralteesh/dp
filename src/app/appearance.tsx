@@ -1,6 +1,8 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState, type ReactNode } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Logo } from "@/components/Logo";
 import { ProcedureGlyph } from "@/components/clinic/ProcedureIcon";
@@ -100,7 +102,7 @@ function ColorRow({ type }: { type: ShiftType }) {
             معاينة
           </Text>
         </View>
-        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#94A3B8" />
+        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color={Clr.faint} />
       </Pressable>
 
       {open ? (
@@ -116,7 +118,7 @@ function ColorRow({ type }: { type: ShiftType }) {
                   borderRadius: 17,
                   backgroundColor: c,
                   borderWidth: current.hex === c ? 3 : 0,
-                  borderColor: "#0F172A",
+                  borderColor: Clr.ink,
                 }}
               />
             ))}
@@ -168,14 +170,14 @@ function LogoPicker({
       const v = await pickLogo();
       if (v) onChange(v);
     } catch {
-      Alert.alert("تعذّر اختيار الصورة", "تأكد من السماح للتطبيق بالوصول إلى الصور.");
+      toast("تأكد من السماح للتطبيق بالوصول إلى الصور.", "warn");
     } finally {
       setBusy(false);
     }
   };
   return (
     <View className="flex-row items-center gap-3 mb-3">
-      <Logo uri={uri} size={64} icon={icon} bg={icon === "storefront" ? "#16A34A" : "#0F172A"} app={icon === "medkit"} />
+      <Logo uri={uri} size={64} icon={icon} bg={icon === "storefront" ? Clr.good : Clr.ink} app={icon === "medkit"} />
       <View className="flex-1">
         <Text w="semi">{title}</Text>
         <Text className="text-xs text-muted mb-2">{hint}</Text>

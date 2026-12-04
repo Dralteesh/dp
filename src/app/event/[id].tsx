@@ -1,3 +1,6 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
+import { deleteEventWithUndo } from "@/lib/undoDelete";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, Switch, View } from "react-native";
@@ -47,7 +50,6 @@ export default function EventFormScreen() {
   const addEvent = usePlanner((s) => s.addEvent);
   const updateEvent = usePlanner((s) => s.updateEvent);
   const agendaInput = useAgendaInput();
-  const removeEvent = usePlanner((s) => s.removeEvent);
   const defaultReminder = useSettings((s) => s.defaultReminder);
   const places = useSettings((s) => s.places);
 
@@ -98,11 +100,11 @@ export default function EventFormScreen() {
   const save = () => {
     const t = title.trim();
     if (!t) {
-      Alert.alert("العنوان مطلوب", "اكتب عنوانًا للحدث.");
+      toast("اكتب عنوانًا للحدث.", "warn");
       return;
     }
     if (repeat === "weekly" && weekdays.length === 0) {
-      Alert.alert("اختر يومًا", "اختر يومًا واحدًا على الأقل للتكرار الأسبوعي.");
+      toast("اختر يومًا واحدًا على الأقل للتكرار الأسبوعي.", "warn");
       return;
     }
     const payload = {
@@ -141,23 +143,18 @@ export default function EventFormScreen() {
     go();
   };
 
+  // الأحداث المتكررة أسبوعيًا تحتاج تأكيدًا (تُحذف كلها)؛ المفردة تُحذف فورًا مع «تراجع»
   const confirmDelete = () => {
     if (!existing) return;
-    Alert.alert(
-      "حذف الحدث",
-      existing.repeat === "weekly" ? "سيُحذف التكرار الأسبوعي كاملًا. متأكد؟" : "هل تريد حذف هذا الحدث؟",
-      [
-        { text: "إلغاء", style: "cancel" },
-        {
-          text: "حذف",
-          style: "destructive",
-          onPress: () => {
-            removeEvent(existing.id);
-            router.back();
-          },
-        },
-      ],
-    );
+    const doDelete = () => {
+      router.back();
+      deleteEventWithUndo(existing.id);
+    };
+    if (existing.repeat !== "weekly") return doDelete();
+    Alert.alert("حذف الحدث", "سيُحذف التكرار الأسبوعي كاملًا. متأكد؟", [
+      { text: "إلغاء", style: "cancel" },
+      { text: "حذف", style: "destructive", onPress: doDelete },
+    ]);
   };
 
   if (!isNew && !existing) {
@@ -203,8 +200,8 @@ export default function EventFormScreen() {
           <Switch
             value={endsNextDay}
             onValueChange={(v) => setExtraDays(v ? 1 : 0)}
-            trackColor={{ true: meta.hex, false: "#CBD5E1" }}
-            thumbColor="#FFFFFF"
+            trackColor={{ true: meta.hex, false: Clr.line2 }}
+            thumbColor={Clr.white}
           />
         </View>
         {endsNextDay ? (
@@ -216,7 +213,7 @@ export default function EventFormScreen() {
                   onPress={() => setExtraDays((n) => Math.max(1, n - 1))}
                   hitSlop={8}
                   className="w-9 h-9 rounded-full items-center justify-center"
-                  style={{ backgroundColor: "#F1F5F9" }}
+                  style={{ backgroundColor: Clr.bgSoft }}
                   accessibilityLabel="يوم أقل"
                 >
                   <Text w="bold" className="text-lg">−</Text>
@@ -231,7 +228,7 @@ export default function EventFormScreen() {
                   style={{ backgroundColor: meta.hex }}
                   accessibilityLabel="يوم أكثر"
                 >
-                  <Text w="bold" className="text-lg" style={{ color: "#FFFFFF" }}>+</Text>
+                  <Text w="bold" className="text-lg" style={{ color: Clr.white }}>+</Text>
                 </Pressable>
               </View>
             </View>
@@ -251,8 +248,8 @@ export default function EventFormScreen() {
           <Switch
             value={repeat === "weekly"}
             onValueChange={(v) => setRepeat(v ? "weekly" : "none")}
-            trackColor={{ true: meta.hex, false: "#CBD5E1" }}
-            thumbColor="#FFFFFF"
+            trackColor={{ true: meta.hex, false: Clr.line2 }}
+            thumbColor={Clr.white}
           />
         </View>
         {repeat === "weekly" ? (
@@ -303,7 +300,7 @@ export default function EventFormScreen() {
                 label={r.label}
                 icon="alarm-outline"
                 selected={alarm === r.value}
-                color="#DC2626"
+                color={Clr.bad}
                 onPress={() => setAlarm(r.value)}
               />
             ))}

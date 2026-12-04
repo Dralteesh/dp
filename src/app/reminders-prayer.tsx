@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, Linking, Switch, View } from "react-native";
@@ -26,7 +28,7 @@ const BEFORE_OPTIONS = [15, 20, 30, 45, 60];
 const REPEAT_OPTIONS = [5, 10, 15, 20];
 const DHIKR_EVERY = [30, 60, 90, 120, 180];
 const DHIKR_COUNT = [4, 6, 8, 12, 20];
-const GREEN = "#16A34A";
+const GREEN = Clr.good;
 
 /** صف مفتاح بعنوان وشرح */
 function ToggleRow({
@@ -49,8 +51,8 @@ function ToggleRow({
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ true: GREEN, false: "#CBD5E1" }}
-        thumbColor="#FFFFFF"
+        trackColor={{ true: GREEN, false: Clr.line2 }}
+        thumbColor={Clr.white}
       />
     </View>
   );
@@ -72,7 +74,7 @@ export default function PrayerRemindersScreen() {
   const test = async (fn: () => Promise<void>, msg: string) => {
     await setupNotifications();
     if (!(await ensureNotificationPermission())) {
-      Alert.alert("الإشعارات متوقفة", "فعّل إذن الإشعارات للتطبيق من إعدادات الهاتف.");
+      toast("فعّل إذن الإشعارات للتطبيق من إعدادات الهاتف.", "warn");
       return;
     }
     await fn();
@@ -88,7 +90,7 @@ export default function PrayerRemindersScreen() {
 
   const removeText = (i: number) => {
     if (dhikr.texts.length <= 1) {
-      Alert.alert("لا يمكن الحذف", "يجب أن يبقى ذكر واحد على الأقل.");
+      toast("يجب أن يبقى ذكر واحد على الأقل.", "warn");
       return;
     }
     setDhikr({ texts: dhikr.texts.filter((_, j) => j !== i) });
@@ -308,7 +310,7 @@ export default function PrayerRemindersScreen() {
               >
                 <Text className="flex-1 text-sm">{t}</Text>
                 <Pressable onPress={() => removeText(i)} hitSlop={10}>
-                  <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                  <Ionicons name="trash-outline" size={18} color={Clr.bad} />
                 </Pressable>
               </View>
             ))}
@@ -363,7 +365,7 @@ export default function PrayerRemindersScreen() {
             icon="sync-outline"
             variant="ghost"
             onPress={() => {
-              refreshPrayerSchedule().then(() => Alert.alert("تم", "جُدّدت إشعارات الصلاة والأذكار."));
+              refreshPrayerSchedule().then(() => toast("جُدّدت إشعارات الصلاة والأذكار.", "warn"));
             }}
           />
         </View>

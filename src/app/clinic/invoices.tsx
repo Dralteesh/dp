@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useState } from "react";
@@ -109,7 +111,7 @@ function InvoicesScreen() {
   const addManual = () => {
     const pr = parseAmount(toWesternDigits(price));
     const q = Math.max(1, Math.round(Number(toWesternDigits(qty)) || 1));
-    if (!desc.trim() || !pr || pr <= 0) return Alert.alert("اكتب البند والسعر");
+    if (!desc.trim() || !pr || pr <= 0) return toast("اكتب البند والسعر", "warn");
     setManual((m) => [...m, { id: uid(), desc: desc.trim(), qty: q, price: pr }]);
     setDesc("");
     setPrice("");
@@ -117,8 +119,8 @@ function InvoicesScreen() {
   };
 
   const create = async () => {
-    if (!pid) return Alert.alert("اختر المريض");
-    if (!lines.length) return Alert.alert("لا بنود", "اختر جلسات أو أضف بنداً يدويًا.");
+    if (!pid) return toast("اختر المريض", "warn");
+    if (!lines.length) return toast("اختر جلسات أو أضف بنداً يدويًا.", "warn");
     const data = { patientId: pid, date, lines, discount: disc, notes: notes.trim() || undefined, sessionIds: picked.filter((id) => free.some((s) => s.id === id)) };
     const number = addInvoice(data);
     setOpen(false);
@@ -171,7 +173,7 @@ function InvoicesScreen() {
                     ])
                   }
                 >
-                  <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+                  <Ionicons name="trash-outline" size={18} color={Clr.faint} />
                 </Pressable>
               </View>
             </Card>
@@ -192,7 +194,7 @@ function InvoicesScreen() {
               const on = picked.includes(s.id);
               return (
                 <Pressable key={s.id} onPress={() => setPicked((x) => (on ? x.filter((y) => y !== s.id) : [...x, s.id]))} className="flex-row items-center gap-2 py-2 border-b border-line">
-                  <Ionicons name={on ? "checkbox" : "square-outline"} size={20} color={on ? green : "#94A3B8"} />
+                  <Ionicons name={on ? "checkbox" : "square-outline"} size={20} color={on ? green : Clr.faint} />
                   <Text className="flex-1 text-sm">
                     {s.procedure}
                     {s.tooth ? ` (سن ${s.tooth})` : ""} • {fmtDateShort(s.date)}
@@ -221,7 +223,7 @@ function InvoicesScreen() {
             <Text className="text-sm flex-1">
               {m.desc} × {m.qty}
             </Text>
-            <Ionicons name="close-circle" size={18} color="#94A3B8" />
+            <Ionicons name="close-circle" size={18} color={Clr.faint} />
           </Pressable>
         ))}
         <View className="h-3" />

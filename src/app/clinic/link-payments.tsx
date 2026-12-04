@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useMemo, useState } from "react";
 import { Alert, View } from "react-native";
 import { Button } from "@/components/ui/Button";
@@ -76,7 +77,7 @@ function LinkPaymentsScreen() {
                         {p.note ? ` • ${p.note}` : ""}
                       </Text>
                     </View>
-                    <Text w="bold" style={{ color: "#16A34A" }}>+{fmtMoney(p.amount, currency)}</Text>
+                    <Text w="bold" style={{ color: Clr.good }}>+{fmtMoney(p.amount, currency)}</Text>
                   </View>
                   <View className="flex-row flex-wrap gap-2 mt-2">
                     {mine.map((x) => (

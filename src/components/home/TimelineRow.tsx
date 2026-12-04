@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { PressableScale } from "@/components/ui/PressableScale";
@@ -56,7 +57,7 @@ export function TimelineCard({ item, live, past, remainingMin, onPress }: Props)
           <Text w="bold" className="text-base flex-shrink" style={{ color: m.inkHex }} numberOfLines={1}>
             {item.title}
           </Text>
-          {done ? <Ionicons name="checkmark-circle" size={16} color="#16A34A" /> : null}
+          {done ? <Ionicons name="checkmark-circle" size={16} color={Clr.good} /> : null}
         </View>
         {item.subtitle ? (
           <Text className="text-xs" style={{ color: m.inkHex, opacity: 0.8 }} numberOfLines={1}>
@@ -76,14 +77,14 @@ export function TimelineCard({ item, live, past, remainingMin, onPress }: Props)
           ) : null}
         </View>
         {paidHere > 0 ? (
-          <View className="self-start rounded-full px-2 py-0.5 mt-1.5" style={{ backgroundColor: "#DCFCE7" }}>
+          <View className="self-start rounded-full px-2 py-0.5 mt-1.5" style={{ backgroundColor: Clr.goodBg }}>
             <Text w="semi" className="text-[11px]" style={{ color: "#166534" }}>
               دُفع {fmtMoneyP(paidHere, currency)}
             </Text>
           </View>
         ) : null}
         {debt > 0 ? (
-          <View className="self-start rounded-full px-2 py-0.5 mt-1.5" style={{ backgroundColor: "#FEE2E2" }}>
+          <View className="self-start rounded-full px-2 py-0.5 mt-1.5" style={{ backgroundColor: Clr.badBg }}>
             <Text w="semi" className="text-[11px]" style={{ color: "#991B1B" }}>
               عليه {fmtMoneyP(debt, currency)}
             </Text>

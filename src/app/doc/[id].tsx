@@ -1,6 +1,8 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Image, ScrollView, View } from "react-native";
+import { ActivityIndicator, Image, ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as FileSystem from "expo-file-system/legacy";
@@ -56,7 +58,7 @@ export default function DocViewer() {
 
   const openExternal = async () => {
     if (!doc) return;
-    if (!(await Sharing.isAvailableAsync())) return Alert.alert("غير متاح", "المشاركة غير متاحة على هذا الجهاز.");
+    if (!(await Sharing.isAvailableAsync())) return toast("المشاركة غير متاحة على هذا الجهاز.", "warn");
     await Sharing.shareAsync(doc.uri, { mimeType: mimeOf(doc.ext), dialogTitle: doc.name });
   };
 
@@ -100,14 +102,14 @@ export default function DocViewer() {
     <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: screenBg() }}>
       <View className="flex-row items-center gap-3 px-4 pt-2 pb-2">
         <Pressable onPress={() => router.back()} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center">
-          <Ionicons name="arrow-forward" size={20} color="#0F172A" />
+          <Ionicons name="arrow-forward" size={20} color={Clr.ink} />
         </Pressable>
         <Text w="bold" className="flex-1 text-base" numberOfLines={1}>
           {doc?.name ?? "مستند"}
         </Text>
         {doc ? (
           <Pressable onPress={openExternal} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center">
-            <Ionicons name="open-outline" size={20} color="#0F172A" />
+            <Ionicons name="open-outline" size={20} color={Clr.ink} />
           </Pressable>
         ) : null}
       </View>
@@ -116,14 +118,14 @@ export default function DocViewer() {
         <Text className="text-center text-muted mt-10">المستند غير موجود.</Text>
       ) : kind === "other" || error ? (
         <View className="flex-1 items-center justify-center px-8 gap-3">
-          <Ionicons name="document-outline" size={56} color="#94A3B8" />
+          <Ionicons name="document-outline" size={56} color={Clr.faint} />
           <Text className="text-center text-muted leading-6">
             {error ?? "هذا النوع من الملفات لا يُعرض داخل التطبيق (مثل PowerPoint)."}
           </Text>
           <Button label="فتح بتطبيق آخر" icon="open-outline" onPress={openExternal} />
         </View>
       ) : loading ? (
-        <ActivityIndicator style={{ marginTop: 60 }} color="#0E6FA5" />
+        <ActivityIndicator style={{ marginTop: 60 }} color={Clr.accent} />
       ) : kind === "image" ? (
         <ScrollView keyboardShouldPersistTaps="handled" maximumZoomScale={5} minimumZoomScale={1} contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}>
           <Image source={{ uri: doc.uri }} style={{ width: "100%", height: 600 }} resizeMode="contain" />

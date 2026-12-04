@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useCompact } from "@/components/home/BlockBox";
 import { Pressable } from "@/components/ui/Press";
 import { useShortcutMenu } from "@/store/useShortcutMenu";
@@ -53,7 +54,7 @@ export function ClinicHomeCard() {
   const stats = [
     { label: "مواعيد اليوم", value: String(todayCount), hex: COL.inkHex, soft: COL.soft, tab: "day" as const },
     { label: "قيد المعالجة", value: String(activeCount), hex: "#2563EB", soft: "#DBEAFE", tab: "patients" as const },
-    { label: "ذمم المرضى", value: fmtMoneyP(totalDebt, currency), hex: "#DC2626", soft: "#FEE2E2", tab: "money" as const, small: true },
+    { label: "ذمم المرضى", value: fmtMoneyP(totalDebt, currency), hex: Clr.bad, soft: Clr.badBg, tab: "money" as const, small: true },
   ];
 
   return (
@@ -73,8 +74,8 @@ export function ClinicHomeCard() {
         <Text w="bold" className="text-lg flex-1" numberOfLines={1}>
           {clinicName || "العيادة"}
         </Text>
-        <PrivacyToggle color="#94A3B8" />
-        <Ionicons name="chevron-back" size={20} color="#94A3B8" />
+        <PrivacyToggle color={Clr.faint} />
+        <Ionicons name="chevron-back" size={20} color={Clr.faint} />
       </Pressable>
 
       <GoalBar />
@@ -95,11 +96,11 @@ export function ClinicHomeCard() {
         <Pressable
           onPress={() => router.push("/clinic/lab" as never)}
           className="flex-row items-center gap-2 rounded-2xl px-3 py-2 mt-3"
-          style={{ backgroundColor: "#FEE2E2" }}
+          style={{ backgroundColor: Clr.badBg }}
           accessibilityLabel="أعمال مخبر متأخرة"
         >
-          <Ionicons name="alert-circle" size={18} color="#DC2626" />
-          <Text w="semi" className="text-xs flex-1" style={{ color: "#DC2626" }} numberOfLines={1}>
+          <Ionicons name="alert-circle" size={18} color={Clr.bad} />
+          <Text w="semi" className="text-xs flex-1" style={{ color: Clr.bad }} numberOfLines={1}>
             {lateLabs.length === 1 ? `عمل مخبر متأخر: ${lateLabs[0].order.work}` : `${lateLabs.length} أعمال مخبر متأخرة عن موعدها`}
           </Text>
         </Pressable>

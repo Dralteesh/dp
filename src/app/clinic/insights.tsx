@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { Card } from "@/components/ui/Card";
@@ -93,7 +94,7 @@ function InsightsScreen() {
       </Card>
       <SectionHeader title="الحضور" />
       <Card>
-        <Text w="bold" style={{ fontSize: 24, color: ns.rate > 0.2 ? "#DC2626" : green }}>
+        <Text w="bold" style={{ fontSize: 24, color: ns.rate > 0.2 ? Clr.bad : green }}>
           {Math.round(ns.rate * 100)}% عدم حضور
         </Text>
         <Text className="text-xs text-muted">

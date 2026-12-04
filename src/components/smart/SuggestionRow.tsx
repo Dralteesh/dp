@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -8,8 +9,8 @@ import type { SmartLevel, Suggestion } from "@/lib/smart";
 import { useSmart } from "@/store/useSmart";
 
 export const LEVEL_LOOK: Record<SmartLevel, { hex: string; soft: string; label: string }> = {
-  urgent: { hex: "#DC2626", soft: "#FEE2E2", label: "عاجل" },
-  important: { hex: "#D97706", soft: "#FEF3C7", label: "مهم" },
+  urgent: { hex: Clr.bad, soft: Clr.badBg, label: "عاجل" },
+  important: { hex: "#D97706", soft: Clr.warnBg, label: "مهم" },
   info: { hex: "#2563EB", soft: "#DBEAFE", label: "للعلم" },
 };
 
@@ -29,14 +30,14 @@ export function SuggestionRow({ s, compact }: { s: Suggestion; compact?: boolean
   return (
     <View className="flex-row items-start gap-3 rounded-2xl p-3" style={{ backgroundColor: look.soft }}>
       <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: look.hex }}>
-        <Ionicons name={s.icon as never} size={18} color="#FFFFFF" />
+        <Ionicons name={s.icon as never} size={18} color={Clr.white} />
       </View>
       <View className="flex-1">
-        <Text w="semi" className="text-sm" style={{ color: "#0F1B3D" }} numberOfLines={compact ? 2 : undefined}>
+        <Text w="semi" className="text-sm" style={{ color: Clr.navy }} numberOfLines={compact ? 2 : undefined}>
           {s.title}
         </Text>
         {s.detail ? (
-          <Text className="text-xs mt-0.5" style={{ color: "#475569" }} numberOfLines={compact ? 2 : undefined}>
+          <Text className="text-xs mt-0.5" style={{ color: Clr.soft }} numberOfLines={compact ? 2 : undefined}>
             {s.detail}
           </Text>
         ) : null}
@@ -48,14 +49,14 @@ export function SuggestionRow({ s, compact }: { s: Suggestion; compact?: boolean
             style={{ backgroundColor: look.hex }}
             accessibilityLabel={s.action.label}
           >
-            <Text w="semi" className="text-xs" style={{ color: "#FFFFFF" }}>
+            <Text w="semi" className="text-xs" style={{ color: Clr.white }}>
               {s.action.label}
             </Text>
           </Pressable>
         ) : null}
       </View>
       <Pressable onPress={() => dismiss(s.id)} hitSlop={10} accessibilityLabel="تجاهل اليوم">
-        <Ionicons name="close" size={18} color="#64748B" />
+        <Ionicons name="close" size={18} color={Clr.mute} />
       </Pressable>
     </View>
   );

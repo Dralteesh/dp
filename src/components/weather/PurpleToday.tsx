@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
@@ -9,7 +10,7 @@ import { DAYS } from "@/constants/arabic";
 import { kindOf, labelOf, timeOf, type HourPoint, type Weather } from "@/lib/weather";
 import type { Units } from "@/lib/weatherInsights";
 
-const W = "#FFFFFF";
+const W = Clr.white;
 const INK = "#2A2780";
 
 type Props = {

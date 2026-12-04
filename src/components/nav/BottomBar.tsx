@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
 import { Image, Keyboard, View } from "react-native";
@@ -42,9 +43,9 @@ const ICON_KEY: Record<Exclude<Name, "clinic">, keyof typeof NAV_ICONS> = {
 /** الشاشات المخفية تُحسب تحت زر قريب ليبقى مضاءً */
 const OWNER: Record<string, Name> = { calendar: "index", tasks: "index", documents: "index", docs: "index" };
 
-const BLUE = "#0E6FA5";
-const INK = "#0F1B3D";
-const MUTED = "#94A3B8";
+const BLUE = Clr.accent;
+const INK = Clr.navy;
+const MUTED = Clr.faint;
 
 /**
  * شريط تنقل سفلي ملتصق بالحافة (لا زر عائم): خمسة أقسام بأيقونات وأسماء.
@@ -96,14 +97,14 @@ export function BottomBar({ state, navigation }: BarProps) {
         right: 0,
         bottom: 0,
         flexDirection: "row",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: Clr.white,
         borderTopWidth: 1,
-        borderTopColor: "#E3E6EB",
+        borderTopColor: Clr.line,
         paddingTop: 6,
         paddingBottom: Math.max(insets.bottom, 6),
         paddingHorizontal: 6,
         elevation: 14,
-        shadowColor: "#0F172A",
+        shadowColor: Clr.ink,
         shadowOpacity: 0.08,
         shadowRadius: 10,
         shadowOffset: { width: 0, height: -3 },

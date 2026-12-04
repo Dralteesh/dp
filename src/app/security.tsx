@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { useState } from "react";
 import { Alert, Switch, View } from "react-native";
 import * as LocalAuthentication from "expo-local-authentication";
@@ -35,7 +37,7 @@ export default function SecurityScreen() {
     const enrolled = await LocalAuthentication.isEnrolledAsync();
     const level = await LocalAuthentication.getEnrolledLevelAsync();
     if (!hw || (!enrolled && level === LocalAuthentication.SecurityLevel.NONE)) {
-      Alert.alert("لا يوجد قفل على الهاتف", "فعّل بصمة أو رمزًا/نمطًا لشاشة القفل من إعدادات الهاتف أولًا، ثم أعد المحاولة.");
+      toast("فعّل بصمة أو رمزًا/نمطًا لشاشة القفل من إعدادات الهاتف أولًا، ثم أعد المحاولة.", "warn");
       return;
     }
     // نتأكد أنك تستطيع الفتح قبل التفعيل حتى لا تُقفل خارج تطبيقك
@@ -58,7 +60,7 @@ export default function SecurityScreen() {
   };
 
   const doExport = () => {
-    if (pw && pw.length < 8) return Alert.alert("كلمة المرور قصيرة", "استعمل 8 أحرف على الأقل (الأفضل عبارة طويلة).");
+    if (pw && pw.length < 8) return toast("استعمل 8 أحرف على الأقل (الأفضل عبارة طويلة).", "warn");
     if (pw) return void runExport(pw);
     Alert.alert(
       "تصدير بلا تشفير؟",
@@ -85,7 +87,7 @@ export default function SecurityScreen() {
             applyBackup(b);
             setEncText(null);
             setRestorePw("");
-            Alert.alert("تمت الاستعادة", "استُعيدت البيانات من النسخة.");
+            toast("استُعيدت البيانات من النسخة.", "warn");
           },
         },
       ],
@@ -136,7 +138,7 @@ export default function SecurityScreen() {
               يُطلب عند فتح التطبيق وبعد غيابه أكثر من نصف دقيقة. لا يمنع رنين المنبّه. خاص بهذا الهاتف.
             </Text>
           </View>
-          <Switch value={lockEnabled} onValueChange={toggleLock} trackColor={{ true: "#16A34A", false: "#CBD5E1" }} thumbColor="#FFFFFF" />
+          <Switch value={lockEnabled} onValueChange={toggleLock} trackColor={{ true: Clr.good, false: Clr.line2 }} thumbColor={Clr.white} />
         </View>
       </Card>
 

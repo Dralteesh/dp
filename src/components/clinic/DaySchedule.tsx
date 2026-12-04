@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Animated, PanResponder, ScrollView, View } from "react-native";
@@ -116,7 +118,7 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
 
   const suggest = (a: Appointment) => {
     const free = nearestFree(date, toMinutes(a.startTime), a.durationMin, input, a.id);
-    if (free == null) return Alert.alert("تعارض مع جدولك", "لا يوجد وقت فارغ في هذا اليوم. جرّب يومًا آخر.");
+    if (free == null) return toast("لا يوجد وقت فارغ في هذا اليوم. جرّب يومًا آخر.", "warn");
     Alert.alert("تعارض مع جدولك", `أقرب وقت فارغ: ${fmtTime(minutesToTime(free))}`, [
       { text: "انقل الموعد", onPress: () => update(a.id, { startTime: minutesToTime(free) }) },
       { text: "إبقاء", style: "cancel" },
@@ -152,7 +154,7 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
             const near = Math.abs(i - idxOf(date, today)) === 1;
             return (
               <Pressable key={iso} onPress={() => (sel ? undefined : (goto(i), onDate(iso)))} onLongPress={rw ? () => { goto(i); if (!sel) onDate(iso); setEditOpen(true); } : undefined} delayLongPress={350} accessibilityHint="ضغط مطوّل لتعديل مواعيد اليوم" style={{ width: ITEM_W, alignItems: "center" }}>
-                <View style={{ width: sel ? 66 : 56, height: sel ? 84 : 72, marginTop: sel ? 0 : 6, borderRadius: 22, backgroundColor: sel ? COL.hex : "#FFFFFF", borderWidth: sel ? 0 : 1, borderColor: "#E3E6EB", alignItems: "center", justifyContent: "center", opacity: sel || near ? 1 : 0.6 }}>
+                <View style={{ width: sel ? 66 : 56, height: sel ? 84 : 72, marginTop: sel ? 0 : 6, borderRadius: 22, backgroundColor: sel ? COL.hex : Clr.white, borderWidth: sel ? 0 : 1, borderColor: Clr.line, alignItems: "center", justifyContent: "center", opacity: sel || near ? 1 : 0.6 }}>
                   <Text style={{ fontSize: 11, color: sel ? COL.onSolid : "#6B7280" }}>{DAYS_SHORT[weekdayOf(iso)]}</Text>
                   <Text w="bold" style={{ fontSize: sel ? 26 : 20, lineHeight: sel ? 34 : 28, color: sel ? COL.onSolid : "#111", fontVariant: ["tabular-nums"] }}>{fromISO(iso).getDate()}</Text>
                   <View style={{ flexDirection: "row", height: 6, gap: 2 }}>
@@ -171,7 +173,7 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
       <Text style={{ textAlign: "center", color: "#9A9A9A", fontSize: 11, marginTop: 4 }}>اضغط مطوّلًا على رقم اليوم لتعديل أوقات المواعيد</Text>
 
       <Sheet visible={editOpen} onClose={() => setEditOpen(false)} title={fromISO(date).toLocaleDateString("ar", { weekday: "long", day: "numeric", month: "long" })}>
-      <View style={{ backgroundColor: "#fff", borderRadius: DS.rCard, borderWidth: 1, borderColor: "#E3E6EB", padding: 10, marginTop: 0 }}>
+      <View style={{ backgroundColor: "#fff", borderRadius: DS.rCard, borderWidth: 1, borderColor: Clr.line, padding: 10, marginTop: 0 }}>
         <View style={{ flexDirection: "row", height }}>
           <View style={{ width: 40 }}>
             {hours.map((m) => (

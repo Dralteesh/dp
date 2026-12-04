@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
@@ -86,7 +88,7 @@ export default function PatientDocsScreen() {
     }
     if (sel.has("consents")) for (const c of mine.consents) docs.push(consentHtml(ctx, patient, c.title, c.body));
     if (sel.has("perio") && mine.perio) docs.push(perioHtml(ctx, patient, mine.perio.date, mine.perio.teeth, perioStats(mine.perio.teeth)));
-    if (!docs.length) return Alert.alert("لا شيء للتصدير", "اختر عناصر لها محتوى.");
+    if (!docs.length) return toast("اختر عناصر لها محتوى.", "warn");
     setBusy(true);
     const err = await sharePdf(combineHtml(docs), `ملف-${patient.name}`);
     setBusy(false);
@@ -102,7 +104,7 @@ export default function PatientDocsScreen() {
           const empty = it.n === 0;
           return (
             <Pressable key={it.key} disabled={empty} onPress={() => toggle(it.key)} className="flex-row items-center gap-3 py-3 border-b border-line" style={{ opacity: empty ? 0.4 : 1 }}>
-              <Ionicons name={on ? "checkbox" : "square-outline"} size={22} color={on ? green : "#94A3B8"} />
+              <Ionicons name={on ? "checkbox" : "square-outline"} size={22} color={on ? green : Clr.faint} />
               <View className="flex-1">
                 <Text w="semi">{it.label}</Text>
                 <Text className="text-xs text-muted">{empty ? "لا يوجد" : it.key === "statement" ? it.hint : `${it.n} • ${it.hint}`}</Text>

@@ -1,10 +1,11 @@
+import { Clr } from "@/design/ui";
 
 import { Pressable } from "@/components/ui/Press";
 import { Ionicons } from "@expo/vector-icons";
 import { useDevice } from "@/store/useDevice";
 
 /** عين لإخفاء/إظهار الأرقام المالية أمام المرضى (لهذا الجهاز فقط) */
-export function PrivacyToggle({ color = "#64748B" }: { color?: string }) {
+export function PrivacyToggle({ color = Clr.mute }: { color?: string }) {
   const hide = useDevice((s) => !!s.hideMoney);
   const set = useDevice((s) => s.set);
   return (

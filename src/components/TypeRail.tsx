@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -23,7 +24,7 @@ export function TypeRail({
       <Pressable
         onPress={() => onChange("all")}
         className="w-10 h-10 rounded-xl items-center justify-center"
-        style={{ backgroundColor: value === "all" ? "#FFFFFF" : "#2B313B" }}
+        style={{ backgroundColor: value === "all" ? Clr.white : "#2B313B" }}
       >
         <Ionicons name="apps" size={18} color={value === "all" ? "#1E2229" : "#9AA3AF"} />
       </Pressable>

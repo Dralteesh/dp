@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useState } from "react";
 import { ScrollView, TextInput, View } from "react-native";
@@ -92,7 +93,7 @@ export function TasksPanel({ mode, addSignal }: { mode: TasksMode; addSignal: nu
       >
         {n.pinned ? (
           <View className="mb-1">
-            <Ionicons name="pin" size={14} color={m ? m.inkHex : "#92400E"} />
+            <Ionicons name="pin" size={14} color={m ? m.inkHex : Clr.warnInk} />
           </View>
         ) : null}
         <Text style={{ color: m ? m.inkHex : "#78350F" }} numberOfLines={8}>
@@ -115,26 +116,26 @@ export function TasksPanel({ mode, addSignal }: { mode: TasksMode; addSignal: nu
         <View className="mt-4">
           {/* إضافة سريعة */}
           <View className="flex-row items-center gap-2 bg-surface border border-line rounded-2xl px-3 mb-3">
-            <Ionicons name="add-circle-outline" size={22} color="#64748B" />
+            <Ionicons name="add-circle-outline" size={22} color={Clr.mute} />
             <TextInput
               value={quick}
               onChangeText={setQuick}
               onSubmitEditing={submitQuick}
               returnKeyType="done"
               placeholder="أضف مهمة سريعة ثم اضغط إدخال"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Clr.faint}
               style={{
                 flex: 1,
                 fontFamily: "Cairo_400Regular",
                 fontSize: 15,
                 paddingVertical: 12,
                 textAlign: inputAlign(),
-                color: "#0F172A",
+                color: Clr.ink,
               }}
             />
             {quick.trim() ? (
               <Pressable onPress={submitQuick} hitSlop={8}>
-                <Ionicons name="arrow-up-circle" size={28} color="#0F172A" />
+                <Ionicons name="arrow-up-circle" size={28} color={Clr.ink} />
               </Pressable>
             ) : null}
           </View>

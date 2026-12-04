@@ -20,6 +20,8 @@ import { LockGate } from "@/components/LockGate";
 import { CloudSync } from "@/components/CloudSync";
 import { QuickAddSheet } from "@/components/QuickAddSheet";
 import { Text } from "@/components/ui/Text";
+import { ToastHost } from "@/components/ui/ToastHost";
+import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { getAlarmModule } from "@/lib/alarm";
 import { handlePrayerResponse } from "@/lib/notifications";
 import { useHydrated } from "@/lib/hydration";
@@ -46,6 +48,7 @@ export default function RootLayout() {
   const router = useRouter();
   const pathname = usePathname();
   const uiMode = useSettings((s) => s.uiMode);
+  const reduceMotion = useReduceMotion();
   const planner = uiMode === "planner" || pathname.startsWith("/planner");
   const [fontsLoaded] = useFonts({ Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, AmiriQuran_400Regular });
   const hydrated = useHydrated([usePlanner, useClinic, useSettings, useAlarms, useDevice, usePrayerLog, useExtras, useCountdowns]);
@@ -160,7 +163,7 @@ export default function RootLayout() {
       {/* غلاف التجاوب: على الشاشات العريضة (آيباد/أفقي) يوسَّط المحتوى بعرض أقصى بدل التمدد */}
       <View style={{ flex: 1, alignItems: "center", backgroundColor: planner ? "#EAF3FC" : "#F4F4F4" }}>
         <View style={{ flex: 1, width: "100%", maxWidth: planner ? 1280 : 880 }}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: planner ? "#EAF3FC" : "#F4F4F4" } }}>
+          <Stack screenOptions={{ headerShown: false, animation: reduceMotion ? "none" : "default", contentStyle: { backgroundColor: planner ? "#EAF3FC" : "#F4F4F4" } }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
             <Stack.Screen name="ringing" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
@@ -179,6 +182,7 @@ export default function RootLayout() {
         </View>
       )}
       <QuickAddSheet />
+      <ToastHost />
       <LockGate />
       </ThemeRoot>
     </GestureHandlerRootView>

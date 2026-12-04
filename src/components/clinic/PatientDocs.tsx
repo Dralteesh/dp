@@ -1,3 +1,4 @@
+import { toast } from "@/store/useToast";
 import { buildDocCtx } from "@/lib/docCtx";
 import { useState } from "react";
 import { Alert, View } from "react-native";
@@ -59,7 +60,7 @@ export function PatientDocs({ patient }: { patient: Patient }) {
         مستندات PDF
       </Text>
       <View className="flex-row flex-wrap gap-2">
-        {can("clinic_prescriptions") ? <Chip label="وصفة" icon="document-text" color={green} onPress={() => (rxList.length ? setSheet("rx") : Alert.alert("لا وصفات", "أضف وصفة للمريض أولًا."))} /> : null}
+        {can("clinic_prescriptions") ? <Chip label="وصفة" icon="document-text" color={green} onPress={() => (rxList.length ? setSheet("rx") : toast("أضف وصفة للمريض أولًا.", "warn"))} /> : null}
         {can("clinic_payments") ? <Chip
           label="كشف حساب"
           icon="receipt"
@@ -112,7 +113,7 @@ export function PatientDocs({ patient }: { patient: Patient }) {
           icon="share-social"
           type="private"
           onPress={() => {
-            if (!reportText.trim()) return Alert.alert("اكتب نص التقرير");
+            if (!reportText.trim()) return toast("اكتب نص التقرير", "warn");
             setSheet(null);
             run(medicalReportHtml(ctx(), patient, reportText), "تقرير-طبي");
           }}
@@ -136,7 +137,7 @@ export function PatientDocs({ patient }: { patient: Patient }) {
           type="private"
           onPress={() => {
             const n = parseAmount(days);
-            if (n < 1) return Alert.alert("اكتب عدد الأيام");
+            if (n < 1) return toast("اكتب عدد الأيام", "warn");
             setSheet(null);
             run(sickLeaveHtml(ctx(), patient, { days: n, from, reason: reason.trim() || undefined }), "اجازة-مرضية");
           }}

@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { TextInput, View } from "react-native";
 import { Button } from "@/components/ui/Button";
@@ -37,7 +38,7 @@ function YesNo({ value, onChange }: { value: boolean; onChange: (v: boolean) => 
   return (
     <>
       <Chip label="لا" selected={!value} onPress={() => onChange(false)} />
-      <Chip label="نعم" selected={value} color="#16A34A" onPress={() => onChange(true)} />
+      <Chip label="نعم" selected={value} color={Clr.good} onPress={() => onChange(true)} />
     </>
   );
 }
@@ -104,7 +105,7 @@ export function PlanWizard({
         <YesNo value={a.infected} onChange={(v) => set({ infected: v, swelling: v ? a.swelling : false })} />
       </Ask>
       {a.infected ? (
-        <View style={{ paddingStart: 12, borderStartWidth: 3, borderStartColor: "#CBD5E1", marginBottom: 6 }}>
+        <View style={{ paddingStart: 12, borderStartWidth: 3, borderStartColor: Clr.line2, marginBottom: 6 }}>
           <Ask label="كم جلسة ضماد؟" hint="تدخل في سعر الحشو">
             <Chip label="2" selected={a.dressings === 2} onPress={() => set({ dressings: 2 })} />
             <Chip label="3" selected={a.dressings === 3} onPress={() => set({ dressings: 3 })} />
@@ -123,7 +124,7 @@ export function PlanWizard({
         <YesNo value={a.crown} onChange={(v) => set({ crown: v })} />
       </Ask>
       {a.crown ? (
-        <View style={{ paddingStart: 12, borderStartWidth: 3, borderStartColor: "#CBD5E1", marginBottom: 6 }}>
+        <View style={{ paddingStart: 12, borderStartWidth: 3, borderStartColor: Clr.line2, marginBottom: 6 }}>
           <Ask label="نوع التاج">
             {(Object.keys(CROWN_LABEL) as CrownType[]).map((k) => (
               <Chip key={k} label={CROWN_LABEL[k]} selected={a.crownType === k} onPress={() => set({ crownType: k })} />
@@ -154,9 +155,9 @@ export function PlanWizard({
             value={over[it.procedure] ?? (it.cost ? String(it.cost) : "")}
             onChangeText={(v) => setOver((o) => ({ ...o, [it.procedure]: v }))}
             placeholder="0"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Clr.faint}
             keyboardType="decimal-pad"
-            style={{ width: 92, borderWidth: 1, borderColor: "#E3E6EB", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6, textAlign: "center", fontFamily: "Cairo_400Regular", backgroundColor: "#F8FAFC" }}
+            style={{ width: 92, borderWidth: 1, borderColor: Clr.line, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6, textAlign: "center", fontFamily: "Cairo_400Regular", backgroundColor: "#F8FAFC" }}
           />
         </View>
       ))}

@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { Alert, Share, View } from "react-native";
@@ -21,10 +23,10 @@ import { useExtras } from "@/store/useExtras";
 import { useRole, withAccess } from "@/hooks/useRole";
 
 const STATE_META = {
-  valid: { label: "صالحة", bg: "#DCFCE7", fg: "#14532D" },
-  expiring: { label: "تنتهي قريبًا", bg: "#FEF3C7", fg: "#92400E" },
+  valid: { label: "صالحة", bg: Clr.goodBg, fg: "#14532D" },
+  expiring: { label: "تنتهي قريبًا", bg: Clr.warnBg, fg: Clr.warnInk },
   expired: { label: "منتهية", bg: "#E5E7EB", fg: "#374151" },
-  failed: { label: "فاشلة", bg: "#FEE2E2", fg: "#991B1B" },
+  failed: { label: "فاشلة", bg: Clr.badBg, fg: "#991B1B" },
 } as const;
 
 /** سجل التعقيم: دورات الأوتوكلاف والاختبار البيولوجي مع صلاحية الأدوات المعقّمة */
@@ -80,7 +82,7 @@ function SterilizationScreen() {
   };
 
   const save = () => {
-    if (!device.trim()) return Alert.alert("اسم الجهاز مطلوب", "مثال: أوتوكلاف 1");
+    if (!device.trim()) return toast("مثال: أوتوكلاف 1", "warn");
     addCycle({
       kind,
       date,
@@ -99,14 +101,14 @@ function SterilizationScreen() {
   const shareLog = () => {
     const from = addDays(today, -30);
     const rows = cycles.filter((c) => c.date >= from);
-    if (!rows.length) return Alert.alert("لا سجلات في آخر 30 يومًا");
+    if (!rows.length) return toast("لا سجلات في آخر 30 يومًا", "warn");
     Share.share({ message: logText(rows, "سجل التعقيم — آخر 30 يومًا") });
   };
 
   return (
     <Screen title="سجل التعقيم" subtitle="دورات الأوتوكلاف والاختبار البيولوجي" back overlay={rw ? <Fab color={green} onPress={openNew} /> : undefined}>
       {failedRecent.length > 0 ? (
-        <View className="rounded-2xl p-3 mb-3" style={{ backgroundColor: "#FEE2E2" }}>
+        <View className="rounded-2xl p-3 mb-3" style={{ backgroundColor: Clr.badBg }}>
           <Text w="bold" style={{ color: "#991B1B" }}>
             دورة فاشلة خلال آخر 7 أيام
           </Text>
@@ -117,14 +119,14 @@ function SterilizationScreen() {
       ) : null}
 
       <View className="flex-row gap-2.5 mb-3">
-        <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: spore.overdue ? "#FEF3C7" : "#DCFCE7" }}>
-          <Text className="text-xs" style={{ color: spore.overdue ? "#92400E" : "#14532D" }}>
+        <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: spore.overdue ? Clr.warnBg : Clr.goodBg }}>
+          <Text className="text-xs" style={{ color: spore.overdue ? Clr.warnInk : "#14532D" }}>
             الاختبار البيولوجي
           </Text>
-          <Text w="bold" style={{ color: spore.overdue ? "#92400E" : "#14532D" }}>
+          <Text w="bold" style={{ color: spore.overdue ? Clr.warnInk : "#14532D" }}>
             {spore.daysSince === null ? "لم يُسجَّل" : spore.daysSince === 0 ? "اليوم" : `قبل ${spore.daysSince} يوم`}
           </Text>
-          <Text className="text-xs" style={{ color: spore.overdue ? "#92400E" : "#14532D" }}>
+          <Text className="text-xs" style={{ color: spore.overdue ? Clr.warnInk : "#14532D" }}>
             {spore.overdue ? `متأخر (الموصى: كل ${SPORE_EVERY_DAYS} أيام)` : "ضمن المدة"}
           </Text>
         </View>
@@ -183,7 +185,7 @@ function SterilizationScreen() {
                         ])
                       }
                     >
-                      <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+                      <Ionicons name="trash-outline" size={18} color={Clr.faint} />
                     </Pressable> : null}
                   </View>
                   {c.notes ? <Text className="text-xs text-muted mt-2">{c.notes}</Text> : null}
@@ -235,8 +237,8 @@ function SterilizationScreen() {
         ) : null}
         <FieldRow label="النتيجة">
           <View className="flex-row gap-2">
-            <Chip label="ناجح" icon="checkmark" selected={passed} color="#16A34A" onPress={() => setPassed(true)} />
-            <Chip label="فاشل" icon="close" selected={!passed} color="#DC2626" onPress={() => setPassed(false)} />
+            <Chip label="ناجح" icon="checkmark" selected={passed} color={Clr.good} onPress={() => setPassed(true)} />
+            <Chip label="فاشل" icon="close" selected={!passed} color={Clr.bad} onPress={() => setPassed(false)} />
           </View>
         </FieldRow>
         {kind === "cycle" && passed ? (

@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { memo, useId, type ReactNode } from "react";
 import { StyleSheet } from "react-native";
 import Svg, {
@@ -76,7 +77,7 @@ function Far({ fill, opacity, transform }: { fill: string; opacity: number; tran
 
 function Cloud({ x, y, s }: { x: number; y: number; s: number }) {
   return (
-    <G transform={`translate(${x} ${y}) scale(${s})`} fill="#FFFFFF" opacity={0.26}>
+    <G transform={`translate(${x} ${y}) scale(${s})`} fill={Clr.white} opacity={0.26}>
       <Ellipse rx={34} ry={9} />
       <Ellipse cx={-14} cy={-8} rx={18} ry={10} />
       <Ellipse cx={12} cy={-10} rx={22} ry={12} />
@@ -132,7 +133,7 @@ export function PrayerScene({ sky, progress = 0, variant = "screen" }: Props) {
           <Stop offset="1" stopColor={warm ? "#ffd36b" : "#8c8cff"} stopOpacity={0} />
         </RadialGradient>
         <RadialGradient id={`${id}d`} gradientUnits="userSpaceOnUse" cx={cx - 8} cy={cy - 8} r={42}>
-          <Stop offset="0" stopColor={warm ? "#fffbe0" : "#ffffff"} />
+          <Stop offset="0" stopColor={warm ? "#fffbe0" : Clr.white} />
           <Stop offset="1" stopColor={warm ? "#ffc94d" : "#d7dcff"} />
         </RadialGradient>
         <LinearGradient id={`${id}h`} gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="300">
@@ -141,7 +142,7 @@ export function PrayerScene({ sky, progress = 0, variant = "screen" }: Props) {
         </LinearGradient>
         <Mask id={`${id}m`} maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="300">
           <Rect width="360" height="300" fill="#000000" />
-          <Circle cx={cx} cy={cy} r={30} fill="#FFFFFF" />
+          <Circle cx={cx} cy={cy} r={30} fill={Clr.white} />
           <Circle cx={cx + 14} cy={cy - 7} r={26} fill="#000000" />
         </Mask>
       </Defs>
@@ -151,30 +152,30 @@ export function PrayerScene({ sky, progress = 0, variant = "screen" }: Props) {
 
       {/* أشعة (الشروق والمغرب) */}
       {rays.map((d, i) => (
-        <Path key={i} d={d} fill="#FFFFFF" opacity={0.07} />
+        <Path key={i} d={d} fill={Clr.white} opacity={0.07} />
       ))}
 
       {/* مدار التقدّم */}
       {!small ? (
         <>
-          <Circle cx={cx} cy={cy} r={R} fill="none" stroke="#FFFFFF" strokeOpacity={0.2} strokeWidth={1.5} />
+          <Circle cx={cx} cy={cy} r={R} fill="none" stroke={Clr.white} strokeOpacity={0.2} strokeWidth={1.5} />
           <Circle
             cx={cx}
             cy={cy}
             r={R}
             fill="none"
-            stroke="#FFFFFF"
+            stroke={Clr.white}
             strokeOpacity={0.75}
             strokeWidth={2.5}
             strokeLinecap="round"
             strokeDasharray={`${(C * p).toFixed(1)} ${C.toFixed(1)}`}
             transform={`rotate(-90 ${cx} ${cy})`}
           />
-          <Circle cx={cx + Math.cos(ang) * R} cy={cy + Math.sin(ang) * R} r={4.5} fill="#FFFFFF" />
+          <Circle cx={cx + Math.cos(ang) * R} cy={cy + Math.sin(ang) * R} r={4.5} fill={Clr.white} />
         </>
       ) : null}
 
-      <Circle cx={cx} cy={cy} r={62} fill="#FFFFFF" opacity={0.1} />
+      <Circle cx={cx} cy={cy} r={62} fill={Clr.white} opacity={0.1} />
 
       {/* شمس أو هلال */}
       {warm ? (
@@ -192,7 +193,7 @@ export function PrayerScene({ sky, progress = 0, variant = "screen" }: Props) {
         </>
       ) : null}
       {t.birds && !small ? (
-        <G fill="none" stroke="#FFFFFF" strokeWidth={1.5} strokeLinecap="round" opacity={0.7}>
+        <G fill="none" stroke={Clr.white} strokeWidth={1.5} strokeLinecap="round" opacity={0.7}>
           <Path d="M240 70q4-5 8 0q4-5 8 0" />
           <Path d="M262 58q3-4 6 0q3-4 6 0" />
           <Path d="M222 88q3-4 6 0q3-4 6 0" />
@@ -278,9 +279,9 @@ export const SceneGlow = memo(function SceneGlow({ sky }: { sky: PrayerKey }) {
       </Defs>
       <Circle cx={cx} cy={cy} r={150} fill={`url(#${id}g)`} opacity={warm ? 0.8 : 0.45} />
       {rays.map((d, i) => (
-        <Path key={i} d={d} fill="#FFFFFF" opacity={0.07} />
+        <Path key={i} d={d} fill={Clr.white} opacity={0.07} />
       ))}
-      <Circle cx={cx} cy={cy} r={62} fill="#FFFFFF" opacity={0.1} />
+      <Circle cx={cx} cy={cy} r={62} fill={Clr.white} opacity={0.1} />
     </LayerBox>
   );
 });
@@ -296,12 +297,12 @@ export const SceneDisc = memo(function SceneDisc({ sky }: { sky: PrayerKey }) {
     <LayerBox>
       <Defs>
         <RadialGradient id={`${id}d`} gradientUnits="userSpaceOnUse" cx={cx - 8} cy={cy - 8} r={42}>
-          <Stop offset="0" stopColor={warm ? "#fffbe0" : "#ffffff"} />
+          <Stop offset="0" stopColor={warm ? "#fffbe0" : Clr.white} />
           <Stop offset="1" stopColor={warm ? "#ffc94d" : "#d7dcff"} />
         </RadialGradient>
         <Mask id={`${id}m`} maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="300">
           <Rect width="360" height="300" fill="#000000" />
-          <Circle cx={cx} cy={cy} r={30} fill="#FFFFFF" />
+          <Circle cx={cx} cy={cy} r={30} fill={Clr.white} />
           <Circle cx={cx + 14} cy={cy - 7} r={26} fill="#000000" />
         </Mask>
       </Defs>
@@ -325,20 +326,20 @@ export function SceneRing({ sky, progress = 0 }: { sky: PrayerKey; progress?: nu
   const ang = (-90 + p * 360) * (Math.PI / 180);
   return (
     <LayerBox>
-      <Circle cx={cx} cy={cy} r={R} fill="none" stroke="#FFFFFF" strokeOpacity={0.2} strokeWidth={1.5} />
+      <Circle cx={cx} cy={cy} r={R} fill="none" stroke={Clr.white} strokeOpacity={0.2} strokeWidth={1.5} />
       <Circle
         cx={cx}
         cy={cy}
         r={R}
         fill="none"
-        stroke="#FFFFFF"
+        stroke={Clr.white}
         strokeOpacity={0.75}
         strokeWidth={2.5}
         strokeLinecap="round"
         strokeDasharray={`${(C * p).toFixed(1)} ${C.toFixed(1)}`}
         transform={`rotate(-90 ${cx} ${cy})`}
       />
-      <Circle cx={cx + Math.cos(ang) * R} cy={cy + Math.sin(ang) * R} r={4.5} fill="#FFFFFF" />
+      <Circle cx={cx + Math.cos(ang) * R} cy={cy + Math.sin(ang) * R} r={4.5} fill={Clr.white} />
     </LayerBox>
   );
 }

@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
@@ -87,7 +88,7 @@ export default function IncomeScreen() {
     <Screen title="دخلي الشهري" subtitle="كل المصادر في مكان واحد" back>
       <View className="flex-row items-center justify-between mb-3">
         <Pressable onPress={() => setMonth(shiftMonth(month, -1))} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center">
-          <Ionicons name="chevron-forward" size={20} color="#0F172A" />
+          <Ionicons name="chevron-forward" size={20} color={Clr.ink} />
         </Pressable>
         <Pressable onPress={() => setMonth(thisMonth)}>
           <Text w="bold" className="text-lg text-center">
@@ -96,7 +97,7 @@ export default function IncomeScreen() {
           {month !== thisMonth ? <Text className="text-hospital text-xs text-center">العودة للشهر الحالي</Text> : null}
         </Pressable>
         <Pressable onPress={() => setMonth(shiftMonth(month, 1))} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center">
-          <Ionicons name="chevron-back" size={20} color="#0F172A" />
+          <Ionicons name="chevron-back" size={20} color={Clr.ink} />
         </Pressable>
       </View>
 
@@ -104,7 +105,7 @@ export default function IncomeScreen() {
         <Text className="text-sm" style={{ color: "#9AA3AF" }}>
           إجمالي الدخل
         </Text>
-        <Text w="bold" className="text-3xl mt-1" style={{ color: "#FFFFFF" }} numberOfLines={1} adjustsFontSizeToFit>
+        <Text w="bold" className="text-3xl mt-1" style={{ color: Clr.white }} numberOfLines={1} adjustsFontSizeToFit>
           {f(cur.total)}
         </Text>
         {usdRate > 0 ? (
@@ -115,15 +116,15 @@ export default function IncomeScreen() {
       </View>
 
       {noRates ? (
-        <View className="rounded-2xl p-3 mt-3" style={{ backgroundColor: "#FEF3C7" }}>
-          <Text className="text-sm" style={{ color: "#92400E" }}>
+        <View className="rounded-2xl p-3 mt-3" style={{ backgroundColor: Clr.warnBg }}>
+          <Text className="text-sm" style={{ color: Clr.warnInk }}>
             لم تُدخل راتبك وأجور الدوامات بعد، فلا يظهر هنا إلا صافي العيادة.
           </Text>
         </View>
       ) : null}
 
       <View className="mt-3">
-        <Row color="#64748B" title="الراتب الثابت" value={f(cur.salary)} />
+        <Row color={Clr.mute} title="الراتب الثابت" value={f(cur.salary)} />
         {cur.shifts.map((x) => (
           <Row
             key={x.type}
@@ -152,8 +153,8 @@ export default function IncomeScreen() {
             const active = s.month === month;
             return (
               <Pressable key={s.month} onPress={() => setMonth(s.month)} className="items-center flex-1">
-                <View style={{ width: 22, height: h, borderRadius: 7, backgroundColor: active ? "#0A3A57" : "#CBD5E1" }} />
-                <Text className="text-xs mt-1" style={{ color: active ? "#0A3A57" : "#64748B" }}>
+                <View style={{ width: 22, height: h, borderRadius: 7, backgroundColor: active ? "#0A3A57" : Clr.line2 }} />
+                <Text className="text-xs mt-1" style={{ color: active ? "#0A3A57" : Clr.mute }}>
                   {Number(s.month.slice(5))}
                 </Text>
               </Pressable>

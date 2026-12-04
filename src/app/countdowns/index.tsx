@@ -137,7 +137,6 @@ export default function CountdownsScreen() {
         data={data}
         keyExtractor={(c) => c.id}
         ListHeaderComponent={header}
-        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 140 }}
         renderItem={({ item }) => (
           <CountdownCard

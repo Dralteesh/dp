@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,7 +8,7 @@ import { TYPE_META } from "@/constants/shiftTypes";
 import { addDays, fromISO, todayISO, weekdayOf } from "@/lib/dates";
 import type { ShiftType } from "@/types";
 
-const BLUE = "#0E6FA5";
+const BLUE = Clr.accent;
 
 type Props = {
   selected: string;
@@ -33,7 +34,7 @@ export function WeekStrip({ selected, onSelect, onOpenCalendar, dotsFor }: Props
           onPress={() => onSelect(addDays(selected, -7))}
           className="w-9 h-9 rounded-full bg-surface border border-line items-center justify-center"
         >
-          <Ionicons name="chevron-forward" size={18} color="#0F172A" />
+          <Ionicons name="chevron-forward" size={18} color={Clr.ink} />
         </Pressable>
         <Pressable onPress={onOpenCalendar} className="flex-row items-center gap-1.5" hitSlop={8}>
           <Text w="bold" className="text-base">
@@ -46,7 +47,7 @@ export function WeekStrip({ selected, onSelect, onOpenCalendar, dotsFor }: Props
           onPress={() => onSelect(addDays(selected, 7))}
           className="w-9 h-9 rounded-full bg-surface border border-line items-center justify-center"
         >
-          <Ionicons name="chevron-back" size={18} color="#0F172A" />
+          <Ionicons name="chevron-back" size={18} color={Clr.ink} />
         </Pressable>
       </View>
 
@@ -58,7 +59,7 @@ export function WeekStrip({ selected, onSelect, onOpenCalendar, dotsFor }: Props
           const weekend = wd === 5 || wd === 6; // الجمعة والسبت
           const dots = dotsFor(iso).slice(0, 3);
           const head = isSel ? BLUE : weekend ? "#F3C9C0" : "#DCEEF8";
-          const headText = isSel ? "#FFFFFF" : weekend ? "#B03A26" : BLUE;
+          const headText = isSel ? Clr.white : weekend ? "#B03A26" : BLUE;
           return (
             <Pressable
               key={iso}
@@ -69,7 +70,7 @@ export function WeekStrip({ selected, onSelect, onOpenCalendar, dotsFor }: Props
                 style={{
                   borderRadius: 16,
                   overflow: "hidden",
-                  backgroundColor: isSel ? "#E4F1F9" : "#FFFFFF",
+                  backgroundColor: isSel ? "#E4F1F9" : Clr.white,
                   borderWidth: isSel ? 1.5 : 1,
                   borderColor: isSel ? BLUE : "#9CC3DA",
                   elevation: isSel ? 3 : 0,
@@ -83,7 +84,7 @@ export function WeekStrip({ selected, onSelect, onOpenCalendar, dotsFor }: Props
                 <View style={{ alignItems: "center", paddingTop: 4, paddingBottom: 5, minHeight: 50 }}>
                   <Text
                     w="bold"
-                    style={{ fontSize: 19, lineHeight: 26, color: isSel ? BLUE : "#0F172A", fontVariant: ["tabular-nums"] }}
+                    style={{ fontSize: 19, lineHeight: 26, color: isSel ? BLUE : Clr.ink, fontVariant: ["tabular-nums"] }}
                   >
                     {fromISO(iso).getDate()}
                   </Text>

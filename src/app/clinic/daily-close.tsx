@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useRole, withAccess } from "@/hooks/useRole";
 import { useMemo, useState } from "react";
@@ -62,7 +63,7 @@ function DailyCloseScreen() {
   const Stat = ({ label, value, color }: { label: string; value: string; color?: string }) => (
     <View style={{ width: "50%" }} className="mb-2">
       <Text className="text-xs text-muted">{label}</Text>
-      <Text w="bold" style={{ color: color ?? "#0F172A" }}>{value}</Text>
+      <Text w="bold" style={{ color: color ?? Clr.ink }}>{value}</Text>
     </View>
   );
 
@@ -71,7 +72,7 @@ function DailyCloseScreen() {
       <DateField label="اليوم" value={date} onChange={(v) => v && setDate(v)} />
       <Card className="mb-3">
         <View className="flex-row flex-wrap">
-          <Stat label="المقبوض" value={fmtMoney(d.collected, currency)} color="#16A34A" />
+          <Stat label="المقبوض" value={fmtMoney(d.collected, currency)} color={Clr.good} />
           <Stat label="المستحق الجديد" value={fmtMoney(d.charged, currency)} />
           <Stat label="عدد الدفعات" value={String(d.pays.length)} />
           <Stat label="عدد المواعيد" value={String(d.appts.length)} />
@@ -81,8 +82,8 @@ function DailyCloseScreen() {
             {Object.entries(d.counts).map(([k, v]) => {
               const m = STATUS_META[k as keyof typeof STATUS_META];
               return (
-                <View key={k} className="rounded-full px-2.5 py-1" style={{ backgroundColor: m?.soft ?? "#F1F5F9" }}>
-                  <Text w="semi" className="text-xs" style={{ color: m?.hex ?? "#475569" }}>{m?.label ?? k} {v}</Text>
+                <View key={k} className="rounded-full px-2.5 py-1" style={{ backgroundColor: m?.soft ?? Clr.bgSoft }}>
+                  <Text w="semi" className="text-xs" style={{ color: m?.hex ?? Clr.soft }}>{m?.label ?? k} {v}</Text>
                 </View>
               );
             })}
@@ -100,7 +101,7 @@ function DailyCloseScreen() {
             <Card key={o.id} className="mb-2">
               <View className="flex-row items-center justify-between">
                 <Text w="semi" className="flex-1" numberOfLines={1}>{p?.name ?? "مريض"}</Text>
-                <Text w="bold" style={{ color: "#DC2626" }}>{fmtMoney(o.bal, currency)}</Text>
+                <Text w="bold" style={{ color: Clr.bad }}>{fmtMoney(o.bal, currency)}</Text>
                 {p?.phone ? (
                   <Pressable
                     hitSlop={8}

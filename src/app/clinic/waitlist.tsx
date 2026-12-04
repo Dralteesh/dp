@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { Alert, Linking, View } from "react-native";
@@ -90,8 +92,8 @@ export default function WaitlistScreen() {
     setNotes("");
   };
   const save = () => {
-    if (!patientId) return Alert.alert("اختر المريض");
-    if (from && to && from > to) return Alert.alert("النطاق غير صحيح", "تاريخ البداية بعد النهاية.");
+    if (!patientId) return toast("اختر المريض", "warn");
+    if (from && to && from > to) return toast("تاريخ البداية بعد النهاية.", "warn");
     addWait({ patientId, procedure: procedure.trim() || "كشف واستشارة", part, from, to, date: day, time, notes: notes.trim() || undefined });
     setOpen(false);
     reset();
@@ -160,8 +162,8 @@ export default function WaitlistScreen() {
                       {w.from || w.to ? ` • ${w.from ? fmtDateShort(w.from) : "…"} → ${w.to ? fmtDateShort(w.to) : "…"}` : ""}
                     </Text>
                   </View>
-                  <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: w.status === "notified" ? "#FEF3C7" : "#F1F5F9" }}>
-                    <Text w="semi" className="text-xs" style={{ color: w.status === "notified" ? "#92400E" : "#475569" }}>
+                  <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: w.status === "notified" ? Clr.warnBg : Clr.bgSoft }}>
+                    <Text w="semi" className="text-xs" style={{ color: w.status === "notified" ? Clr.warnInk : Clr.soft }}>
                       {STATUS_LABEL[w.status]}
                     </Text>
                   </View>
@@ -186,7 +188,7 @@ export default function WaitlistScreen() {
                         <Chip
                           label="واتساب"
                           icon="logo-whatsapp"
-                          color="#16A34A"
+                          color={Clr.good}
                           onPress={() => {
                             setWaitStatus(w.id, "notified");
                             Linking.openURL(
@@ -210,7 +212,7 @@ export default function WaitlistScreen() {
                       ])
                     }
                   >
-                    <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+                    <Ionicons name="trash-outline" size={18} color={Clr.faint} />
                   </Pressable>
                 </View> : null}
               </Card>

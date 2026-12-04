@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
 import { Image, Keyboard, View } from "react-native";
@@ -44,9 +45,9 @@ const ICON_KEY: Record<Exclude<Name, "clinic">, keyof typeof NAV_ICONS> = {
 /** الشاشات المخفية من الشريط تُحسب تحت زرٍّ قريب منها ليبقى الزر مضاءً */
 const OWNER: Record<string, Name> = { calendar: "index", tasks: "index", documents: "index", docs: "index" };
 
-const BLUE = "#0E6FA5";
-const INK = "#0F1B3D";
-const MUTED = "#94A3B8";
+const BLUE = Clr.accent;
+const INK = Clr.navy;
+const MUTED = Clr.faint;
 
 /** شريط تنقل عائم: الرئيسية كبيرة في المنتصف، والعيادة بشعارها، والضغط المطوّل على الرئيسية = إضافة سريعة */
 export function FloatingTabBar({ state, navigation }: BarProps) {
@@ -87,18 +88,18 @@ export function FloatingTabBar({ state, navigation }: BarProps) {
         style={{
           height: 66,
           borderRadius: 33,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: Clr.white,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
           paddingHorizontal: 8,
           elevation: 12,
-          shadowColor: "#0F172A",
+          shadowColor: Clr.ink,
           shadowOpacity: 0.14,
           shadowRadius: 16,
           shadowOffset: { width: 0, height: 6 },
           borderWidth: 1,
-          borderColor: "#E3E6EB",
+          borderColor: Clr.line,
         }}
       >
         {ORDER.map((name) => {
@@ -118,7 +119,7 @@ export function FloatingTabBar({ state, navigation }: BarProps) {
                     height: 64,
                     borderRadius: 32,
                     marginTop: -26,
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: Clr.white,
                     alignItems: "center",
                     justifyContent: "center",
                     borderWidth: 4,

@@ -1,6 +1,8 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, TextInput, View } from "react-native";
+import { ActivityIndicator, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Sharing from "expo-sharing";
@@ -15,7 +17,7 @@ import { buildReaderHtml, isArabicText, readRaw, READER_INIT_JS } from "@/lib/kn
 import { inputAlign } from "@/lib/rtl";
 import { useKnowledge } from "@/store/useKnowledge";
 
-const BLUE = "#0E6FA5";
+const BLUE = Clr.accent;
 const MAX_BYTES = 6_000_000;
 
 /** قارئ المعرفة: ويب-فيو محلي، بحث داخل الصفحة، إشارات وملاحظات، حجم خط ووضع ليلي */
@@ -89,7 +91,7 @@ export default function KnowledgeReader() {
       else if (m.t === "hl") setHl({ n: m.n, i: m.i });
       else if (m.t === "snip" && item) {
         addMark(item.id, m.p, m.v || "إشارة");
-        Alert.alert("تمت إضافة الإشارة");
+        toast("تمت إضافة الإشارة", "warn");
       }
     } catch {
       // رسالة غير مفهومة
@@ -119,10 +121,10 @@ export default function KnowledgeReader() {
   }
 
   const bg = night ? "#0b1220" : "#F4F4F4";
-  const fg = night ? "#E2E8F0" : "#0F172A";
+  const fg = night ? "#E2E8F0" : Clr.ink;
   const icon = (name: React.ComponentProps<typeof Ionicons>["name"], onPress: () => void, active?: boolean) => (
-    <Pressable onPress={onPress} hitSlop={6} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: active ? BLUE : night ? "#1e293b" : "#FFFFFF" }}>
-      <Ionicons name={name} size={19} color={active ? "#FFFFFF" : fg} />
+    <Pressable onPress={onPress} hitSlop={6} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: active ? BLUE : night ? "#1e293b" : Clr.white }}>
+      <Ionicons name={name} size={19} color={active ? Clr.white : fg} />
     </Pressable>
   );
 
@@ -139,16 +141,16 @@ export default function KnowledgeReader() {
       </View>
 
       {searchOpen && (
-        <View className="flex-row items-center gap-2 mx-3 mb-2 rounded-2xl px-3 border" style={{ backgroundColor: night ? "#1e293b" : "#FFFFFF", borderColor: night ? "#334155" : "#E3E6EB" }}>
+        <View className="flex-row items-center gap-2 mx-3 mb-2 rounded-2xl px-3 border" style={{ backgroundColor: night ? "#1e293b" : Clr.white, borderColor: night ? "#334155" : Clr.line }}>
           <TextInput
             autoFocus={!q0}
             value={q}
             onChangeText={doSearch}
             placeholder="ابحث في هذه الصفحة"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Clr.faint}
             style={{ flex: 1, paddingVertical: 8, fontFamily: "Cairo_400Regular", fontSize: 15, textAlign: inputAlign(), color: fg }}
           />
-          <Text className="text-xs" style={{ color: "#94A3B8" }}>
+          <Text className="text-xs" style={{ color: Clr.faint }}>
             {hl.n ? `${hl.i + 1}/${hl.n}` : q ? "0" : ""}
           </Text>
           <Pressable onPress={() => run("window.__next(-1)")} hitSlop={8}>
@@ -192,7 +194,7 @@ export default function KnowledgeReader() {
       </View>
 
       {/* شريط سفلي: التقدم + الخط + الليل */}
-      <View className="flex-row items-center gap-3 px-4 py-2" style={{ backgroundColor: night ? "#0f172a" : "#FFFFFF" }}>
+      <View className="flex-row items-center gap-3 px-4 py-2" style={{ backgroundColor: night ? Clr.ink : Clr.white }}>
         <Pressable onPress={() => setPrefs({ fontSize: Math.max(13, fontSize - 2) })} hitSlop={8}>
           <Text w="bold" className="text-sm" style={{ color: fg }}>
             أ-
@@ -239,7 +241,7 @@ export default function KnowledgeReader() {
                   </Text>
                 </Pressable>
                 <Pressable onPress={() => removeMark(m.id)} hitSlop={8}>
-                  <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                  <Ionicons name="trash-outline" size={18} color={Clr.bad} />
                 </Pressable>
               </View>
             ))
@@ -270,7 +272,7 @@ export default function KnowledgeReader() {
                   <Text>{n.text}</Text>
                 </Pressable>
                 <Pressable onPress={() => removeNote(n.id)} hitSlop={8}>
-                  <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                  <Ionicons name="trash-outline" size={18} color={Clr.bad} />
                 </Pressable>
               </View>
             ))}

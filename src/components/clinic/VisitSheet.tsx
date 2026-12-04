@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, View } from "react-native";
@@ -104,7 +105,7 @@ export function VisitSheet({ apptId, onClose }: { apptId: string | null; onClose
 
   const row = (x: { id: string; label: string; cost: number }) => (
     <Pressable key={x.id} onPress={() => toggle(x.id)} className="flex-row items-center gap-3 py-2 border-t border-line">
-      <Ionicons name={checked.has(x.id) ? "checkbox" : "square-outline"} size={22} color={checked.has(x.id) ? green : "#94A3B8"} />
+      <Ionicons name={checked.has(x.id) ? "checkbox" : "square-outline"} size={22} color={checked.has(x.id) ? green : Clr.faint} />
       <Text w="semi" className="flex-1">
         {x.label}
       </Text>
@@ -155,7 +156,7 @@ export function VisitSheet({ apptId, onClose }: { apptId: string | null; onClose
                 }
                 className="flex-row items-center gap-3 py-2 border-t border-line"
               >
-                <Ionicons name={on ? "checkbox" : "square-outline"} size={22} color={on ? green : "#94A3B8"} />
+                <Ionicons name={on ? "checkbox" : "square-outline"} size={22} color={on ? green : Clr.faint} />
                 <View className="flex-1">
                   <Text w="semi">
                     {p.step.label}

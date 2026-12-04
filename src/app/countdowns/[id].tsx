@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useRef, useState } from "react";
 import { Alert, Modal, ScrollView, View } from "react-native";
@@ -52,9 +54,9 @@ export default function CountdownDetail() {
     try {
       const uri = await captureRef(shot, { format: "png", quality: 1, result: "tmpfile" });
       if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: "image/png", dialogTitle: "مشاركة العدّاد" });
-      else Alert.alert("المشاركة غير متاحة على هذا الجهاز");
+      else toast("المشاركة غير متاحة على هذا الجهاز", "warn");
     } catch {
-      Alert.alert("تعذّرت المشاركة", "حاول مرة أخرى.");
+      toast("حاول مرة أخرى.", "warn");
     } finally {
       setSharing(false);
     }
@@ -121,7 +123,7 @@ export default function CountdownDetail() {
             <PillButton
               label="نسخ"
               icon="copy-outline"
-              color="#475569"
+              color={Clr.soft}
               onPress={() => {
                 const nid = duplicate(cd.id);
                 if (nid) router.replace({ pathname: "/countdowns/[id]", params: { id: nid } });
@@ -129,7 +131,7 @@ export default function CountdownDetail() {
             />
           </View>
           <View style={{ flex: 1 }}>
-            <PillButton label="حذف" icon="trash-outline" color="#DC2626" onPress={confirmDelete} />
+            <PillButton label="حذف" icon="trash-outline" color={Clr.bad} onPress={confirmDelete} />
           </View>
         </View>
       </ScrollView>

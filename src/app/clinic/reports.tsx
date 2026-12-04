@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
@@ -76,19 +77,19 @@ function ReportsScreen() {
       ) : null}
       {seesProfit ? (
       <View className="flex-row gap-2.5 mt-2.5">
-        <Stat label="المصاريف" value={fmtMoney(report.expenses, currency)} bg="#FEF3C7" fg="#92400E" />
+        <Stat label="المصاريف" value={fmtMoney(report.expenses, currency)} bg={Clr.warnBg} fg={Clr.warnInk} />
         <Stat
           label="الصافي (مقبوض - مصاريف)"
           value={fmtMoney(report.net, currency)}
-          bg={report.net >= 0 ? "#DCFCE7" : "#FEE2E2"}
+          bg={report.net >= 0 ? Clr.goodBg : Clr.badBg}
           fg={report.net >= 0 ? "#14532D" : "#991B1B"}
         />
       </View>
       ) : null}
       <View className="flex-row gap-2.5 mt-2.5">
-        <Stat label="الجلسات" value={String(report.sessionsCount)} bg="#F1F5F9" fg="#0F172A" />
-        <Stat label="مرضى جدد" value={String(report.newPatients)} bg="#F1F5F9" fg="#0F172A" />
-        <Stat label="ذمم كل المرضى" value={fmtMoney(totalDebt, currency)} bg="#FEE2E2" fg="#991B1B" />
+        <Stat label="الجلسات" value={String(report.sessionsCount)} bg={Clr.bgSoft} fg={Clr.ink} />
+        <Stat label="مرضى جدد" value={String(report.newPatients)} bg={Clr.bgSoft} fg={Clr.ink} />
+        <Stat label="ذمم كل المرضى" value={fmtMoney(totalDebt, currency)} bg={Clr.badBg} fg="#991B1B" />
       </View>
 
       <SectionHeader title={period === "year" ? "المقبوض لكل شهر" : "المقبوض لكل يوم"} />
@@ -185,7 +186,7 @@ function ReportsScreen() {
               className="flex-row justify-between py-2 border-b border-line"
             >
               <Text w="semi">{d.patient.name}</Text>
-              <Text w="bold" style={{ color: "#DC2626" }}>
+              <Text w="bold" style={{ color: Clr.bad }}>
                 {fmtMoney(d.balance, currency)}
               </Text>
             </Pressable>

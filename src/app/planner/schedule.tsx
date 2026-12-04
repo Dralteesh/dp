@@ -1,6 +1,7 @@
+import { toast } from "@/store/useToast";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useRouter } from "expo-router";
@@ -156,7 +157,7 @@ export default function PlannerSchedule() {
     const a = day.find((x) => x.id === id);
     if (!a) return;
     if (clashes(newStart, a.durationMin, id)) {
-      Alert.alert("الوقت محجوز", "يتقاطع هذا الوقت مع موعد آخر.");
+      toast("يتقاطع هذا الوقت مع موعد آخر.", "warn");
       return;
     }
     updateAppointment(id, { startTime: minutesToTime(newStart) });

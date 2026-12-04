@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
@@ -86,11 +88,11 @@ function OrthoScreen() {
       startDate: f.startDate,
       endDate: f.endDate,
     });
-    Alert.alert("تم الحفظ");
+    toast("تم الحفظ", "warn");
   };
 
   const addVisit = () => {
-    if (!vDone.trim()) return Alert.alert("اكتب ما أُجري في الزيارة");
+    if (!vDone.trim()) return toast("اكتب ما أُجري في الزيارة", "warn");
     const visits = [...(cur?.visits ?? []), { id: uid(), date: vDate, done: vDone.trim(), next: clean(vNext) }];
     save(patient.id, { visits });
     setVDone("");
@@ -168,7 +170,7 @@ function OrthoScreen() {
                 ])
               }
             >
-              <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+              <Ionicons name="trash-outline" size={18} color={Clr.faint} />
             </Pressable>
           </View>
         </Card>

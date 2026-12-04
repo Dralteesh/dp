@@ -1,3 +1,6 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
+import { deletePlaceWithUndo, deleteTrackWithUndo } from "@/lib/undoDelete";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Linking, ScrollView, View } from "react-native";
@@ -21,7 +24,7 @@ import { PLACE_CATS, usePlaces, type Place, type PlaceCat, type Track } from "@/
 import { useKnowledge } from "@/store/useKnowledge";
 import { useShortcutMenu } from "@/store/useShortcutMenu";
 
-const BLUE = "#0E6FA5";
+const BLUE = Clr.accent;
 
 function MiniMap({ pts, w = 84, h = 56 }: { pts: Pt[]; w?: number; h?: number }) {
   const s = useMemo(() => {
@@ -44,8 +47,8 @@ function MiniMap({ pts, w = 84, h = 56 }: { pts: Pt[]; w?: number; h?: number })
       {s ? (
         <Svg width={w} height={h}>
           <Polyline points={s.line} fill="none" stroke={BLUE} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
-          <Circle cx={s.a.x} cy={s.a.y} r={3.5} fill="#16A34A" />
-          <Circle cx={s.b.x} cy={s.b.y} r={3.5} fill="#DC2626" />
+          <Circle cx={s.a.x} cy={s.a.y} r={3.5} fill={Clr.good} />
+          <Circle cx={s.b.x} cy={s.b.y} r={3.5} fill={Clr.bad} />
         </Svg>
       ) : null}
     </View>
@@ -57,7 +60,7 @@ const openInMaps = async (p: LL, name: string) => {
   try {
     await Linking.openURL(url);
   } catch {
-    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`).catch(() => Alert.alert("لا يوجد تطبيق خرائط"));
+    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`).catch(() => toast("لا يوجد تطبيق خرائط", "warn"));
   }
 };
 const navigateTo = async (p: LL) => {
@@ -67,7 +70,7 @@ const navigateTo = async (p: LL) => {
     try {
       await Linking.openURL(`geo:${p.lat},${p.lng}?q=${p.lat},${p.lng}`);
     } catch {
-      Alert.alert("لا يوجد تطبيق خرائط");
+      toast("لا يوجد تطبيق خرائط", "warn");
     }
   }
 };
@@ -75,7 +78,7 @@ const navigateTo = async (p: LL) => {
 /** أماكني: مواقع محفوظة (بمسافة واتجاه)، تسجيل مسارات GPS، استيراد/تصدير GPX */
 export default function PlacesScreen() {
   const router = useRouter();
-  const { places, tracks, rec, addPlace, patchPlace, removePlace, addTrack, renameTrack, removeTrack, startRec, stopRec } = usePlaces();
+  const { places, tracks, rec, addPlace, patchPlace, addTrack, renameTrack, startRec, stopRec } = usePlaces();
   const kItems = useKnowledge((s) => s.items);
   const showMenu = useShortcutMenu((s) => s.show);
 
@@ -100,7 +103,7 @@ export default function PlacesScreen() {
     try {
       const perm = await Location.requestForegroundPermissionsAsync();
       if (perm.status !== "granted") {
-        Alert.alert("الإذن مطلوب", "فعّل إذن الموقع من إعدادات الهاتف.");
+        toast("فعّل إذن الموقع من إعدادات الهاتف.", "warn");
         return null;
       }
       const last = await Location.getLastKnownPositionAsync();
@@ -110,7 +113,7 @@ export default function PlacesScreen() {
       setMe(p);
       return p;
     } catch {
-      Alert.alert("تعذّر تحديد الموقع", "تأكد من تشغيل GPS.");
+      toast("تأكد من تشغيل GPS.", "warn");
       return null;
     } finally {
       setLocBusy(false);
@@ -144,8 +147,8 @@ export default function PlacesScreen() {
 
   const saveForm = () => {
     const c = parseCoords(fCoords);
-    if (!fName.trim()) return Alert.alert("اكتب اسم المكان");
-    if (!c) return Alert.alert("الإحداثيات غير مفهومة", "اكتبها هكذا: 24.7136, 46.6753 أو الصق رابط خرائط.");
+    if (!fName.trim()) return toast("اكتب اسم المكان", "warn");
+    if (!c) return toast("اكتبها هكذا: 24.7136, 46.6753 أو الصق رابط خرائط.", "warn");
     const data = { name: fName.trim(), lat: c.lat, lng: c.lng, cat: fCat, note: fNote.trim() || undefined, knowledgeId: fLink };
     if (form?.id) patchPlace(form.id, data);
     else addPlace(data);
@@ -172,7 +175,7 @@ export default function PlacesScreen() {
         onPress: () => shareGpx(p.name, [{ name: p.name, lat: p.lat, lng: p.lng, desc: p.note }], []),
       },
       { label: "تعديل", icon: "pencil-outline", onPress: () => openForm(p) },
-      { label: "حذف", icon: "trash-outline", onPress: () => Alert.alert("حذف المكان؟", p.name, [{ text: "إلغاء", style: "cancel" }, { text: "حذف", style: "destructive", onPress: () => removePlace(p.id) }]) },
+      { label: "حذف", icon: "trash-outline", onPress: () => deletePlaceWithUndo(p.id) },
     ]);
 
   const shareGpx = async (name: string, w: Parameters<typeof buildGpx>[1], t: Parameters<typeof buildGpx>[2]) => {
@@ -180,7 +183,7 @@ export default function PlacesScreen() {
       const safe = name.replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 40) || "export";
       const uri = `${FileSystem.cacheDirectory}${safe}.gpx`;
       await FileSystem.writeAsStringAsync(uri, buildGpx(name, w, t));
-      if (!(await Sharing.isAvailableAsync())) return Alert.alert("المشاركة غير متاحة");
+      if (!(await Sharing.isAvailableAsync())) return toast("المشاركة غير متاحة", "warn");
       await Sharing.shareAsync(uri, { mimeType: "application/gpx+xml", dialogTitle: name });
     } catch (e) {
       Alert.alert("تعذّر التصدير", String((e as Error)?.message ?? e));
@@ -203,7 +206,7 @@ export default function PlacesScreen() {
           setRName(t.name);
         },
       },
-      { label: "حذف", icon: "trash-outline", onPress: () => Alert.alert("حذف المسار؟", t.name, [{ text: "إلغاء", style: "cancel" }, { text: "حذف", style: "destructive", onPress: () => removeTrack(t.id) }]) },
+      { label: "حذف", icon: "trash-outline", onPress: () => deleteTrackWithUndo(t.id) },
     ]);
 
   const importGpx = async () => {
@@ -231,13 +234,13 @@ export default function PlacesScreen() {
   const toggleRec = async () => {
     if (rec) {
       const t = stopRec();
-      if (!t) Alert.alert("لم يُحفظ المسار", "كان قصيرًا جدًا (أقل من نقطتين).");
+      if (!t) toast("كان قصيرًا جدًا (أقل من نقطتين).", "warn");
       else Alert.alert("تم حفظ المسار", `${fmtDist(t.distance)} • ${fmtDur(t.durationSec)}`);
       return;
     }
     const r = await startRec();
-    if (r === "denied") Alert.alert("الإذن مطلوب", "فعّل إذن الموقع من إعدادات الهاتف.");
-    else if (r === "error") Alert.alert("تعذّر بدء التسجيل", "تأكد من تشغيل GPS.");
+    if (r === "denied") toast("فعّل إذن الموقع من إعدادات الهاتف.", "warn");
+    else if (r === "error") toast("تأكد من تشغيل GPS.", "warn");
   };
 
   return (
@@ -247,7 +250,7 @@ export default function PlacesScreen() {
       subtitle={`${places.length} مكان • ${tracks.length} مسار`}
       right={
         <Pressable onPress={importGpx} hitSlop={8} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center">
-          <Ionicons name="download-outline" size={20} color="#0F172A" />
+          <Ionicons name="download-outline" size={20} color={Clr.ink} />
         </Pressable>
       }
       overlay={tab === "places" ? <Fab onPress={() => openForm()} color={BLUE} icon="add" /> : undefined}
@@ -307,7 +310,7 @@ export default function PlacesScreen() {
                       <Ionicons name="arrow-up-circle" size={26} color={meta.hex} />
                     </View>
                   ) : null}
-                  {p.knowledgeId && kItems.some((k) => k.id === p.knowledgeId) ? <Ionicons name="book" size={16} color="#94A3B8" /> : null}
+                  {p.knowledgeId && kItems.some((k) => k.id === p.knowledgeId) ? <Ionicons name="book" size={16} color={Clr.faint} /> : null}
                 </Pressable>
               );
             })
@@ -315,30 +318,30 @@ export default function PlacesScreen() {
         </View>
       ) : (
         <View className="mt-3">
-          <View className="rounded-3xl p-4 mb-3" style={{ backgroundColor: rec ? "#0F1B3D" : "#FFFFFF", borderWidth: rec ? 0 : 1, borderColor: "#E3E6EB" }}>
+          <View className="rounded-3xl p-4 mb-3" style={{ backgroundColor: rec ? Clr.navy : Clr.white, borderWidth: rec ? 0 : 1, borderColor: Clr.line }}>
             {rec ? (
               <View className="flex-row items-center justify-between mb-3">
                 <View>
-                  <Text className="text-xs" style={{ color: "#94A3B8" }}>
+                  <Text className="text-xs" style={{ color: Clr.faint }}>
                     المسافة
                   </Text>
-                  <Text w="bold" className="text-2xl" style={{ color: "#FFFFFF" }}>
+                  <Text w="bold" className="text-2xl" style={{ color: Clr.white }}>
                     {fmtDist(rec.distance)}
                   </Text>
                 </View>
                 <View>
-                  <Text className="text-xs" style={{ color: "#94A3B8" }}>
+                  <Text className="text-xs" style={{ color: Clr.faint }}>
                     المدة
                   </Text>
-                  <Text w="bold" className="text-2xl" style={{ color: "#FFFFFF" }}>
+                  <Text w="bold" className="text-2xl" style={{ color: Clr.white }}>
                     {fmtDur((now - rec.startedAt) / 1000)}
                   </Text>
                 </View>
                 <View>
-                  <Text className="text-xs" style={{ color: "#94A3B8" }}>
+                  <Text className="text-xs" style={{ color: Clr.faint }}>
                     النقاط
                   </Text>
-                  <Text w="bold" className="text-2xl" style={{ color: "#FFFFFF" }}>
+                  <Text w="bold" className="text-2xl" style={{ color: Clr.white }}>
                     {rec.pts.length}
                   </Text>
                 </View>

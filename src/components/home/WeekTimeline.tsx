@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useQuickAdd } from "@/store/useQuickAdd";
 import { useShortcutMenu } from "@/store/useShortcutMenu";
@@ -260,7 +261,7 @@ export function WeekTimeline({ selected, onSelect, onOpenCalendar, onOpenItem, i
                 className="items-center justify-center"
                 style={{ width: 30, height: 30, borderRadius: 15, marginTop: 1, backgroundColor: isSel ? BLUE : "transparent", borderWidth: isToday && !isSel ? 1.5 : 0, borderColor: BLUE }}
               >
-                <Text w="bold" className="text-sm" style={{ color: isSel ? "#FFFFFF" : undefined }}>
+                <Text w="bold" className="text-sm" style={{ color: isSel ? Clr.white : undefined }}>
                   {fromISO(iso).getDate()}
                 </Text>
               </View>

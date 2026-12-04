@@ -1,8 +1,13 @@
+import { Clr } from "@/design/ui";
 import { useTheme } from "@/hooks/useTheme";
 import { withAccess } from "@/hooks/useRole";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Section } from "@/components/ui/Section";
+import { warn } from "@/lib/haptics";
+import { toast } from "@/store/useToast";
+import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { AlertFlagPicker } from "@/components/clinic/AlertFlagPicker";
 import { DictateField } from "@/components/DictateField";
@@ -36,13 +41,17 @@ function PatientFormScreen() {
   const [flags, setFlags] = useState<AlertFlag[]>(existing?.alertFlags ?? []);
   const [notes, setNotes] = useState(existing?.notes ?? "");
   const [tags, setTags] = useState(existing?.tags?.join("، ") ?? "");
+  const [tried, setTried] = useState(false);
+  const insets = useSafeAreaInsets();
   const allPatients = useClinic((s) => s.patients);
   const known = [...new Set(allPatients.flatMap((p) => p.tags ?? []))].slice(0, 12);
 
   const save = () => {
     const n = name.trim();
     if (!n) {
-      Alert.alert("الاسم مطلوب", "اكتب اسم المريض.");
+      setTried(true);
+      warn();
+      toast("اكتب اسم المريض", "warn");
       return;
     }
     const year = Number(toWesternDigits(birthYear));
@@ -67,9 +76,38 @@ function PatientFormScreen() {
   };
 
   return (
-    <Screen title={existing ? "تعديل المريض" : "مريض جديد"} back>
+    <Screen
+      title={existing ? "تعديل المريض" : "مريض جديد"}
+      back
+      overlay={
+        <View
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: Clr.white,
+            borderTopWidth: 1,
+            borderTopColor: Clr.line,
+            paddingHorizontal: 16,
+            paddingTop: 10,
+            paddingBottom: Math.max(insets.bottom, 10),
+          }}
+        >
+          <Button label="حفظ" icon="checkmark" type="private" onPress={save} />
+        </View>
+      }
+    >
       <Card accent="private">
-        <Field label="الاسم" value={name} onChangeText={setName} placeholder="اسم المريض" autoFocus={!existing} />
+        <Field
+          label="الاسم"
+          value={name}
+          onChangeText={setName}
+          placeholder="اسم المريض"
+          autoFocus={!existing}
+          returnKeyType="next"
+          error={tried && !name.trim() ? "الاسم مطلوب" : undefined}
+        />
         <Field
           label="الهاتف"
           value={phone}
@@ -88,12 +126,16 @@ function PatientFormScreen() {
         <FieldRow label="حالة العلاج">
           <View className="flex-row gap-2">
             <Chip label="قيد المعالجة" selected={status === "active"} color={TYPE_META.private.hex} onPress={() => setStatus("active")} />
-            <Chip label="أنهى العلاج" selected={status === "finished"} color="#64748B" onPress={() => setStatus("finished")} />
+            <Chip label="أنهى العلاج" selected={status === "finished"} color={Clr.mute} onPress={() => setStatus("finished")} />
           </View>
         </FieldRow>
       </Card>
 
-      <Card className="mt-3">
+      <Section
+        title="التنبيهات الطبية والوسوم والملاحظات"
+        badge={flags.length || alerts.trim() ? "فيها تنبيهات" : "فارغة"}
+        defaultOpen={!existing || !!alerts.trim() || flags.length > 0 || !!notes.trim() || !!tags.trim()}
+      >
         <Field
           label="تنبيهات طبية"
           value={alerts}
@@ -121,11 +163,7 @@ function PatientFormScreen() {
           </View>
         ) : null}
         <DictateField label="ملاحظات" value={notes} onChangeText={setNotes} placeholder="ملاحظات عامة" multiline />
-      </Card>
-
-      <View className="mt-5">
-        <Button label="حفظ" icon="checkmark" type="private" onPress={save} />
-      </View>
+      </Section>
     </Screen>
   );
 }

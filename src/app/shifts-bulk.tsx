@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { Alert, Switch, View } from "react-native";
@@ -100,7 +102,7 @@ export default function ShiftsBulkScreen() {
   };
 
   const create = () => {
-    if (!fresh.length) return Alert.alert("لا توجد أيام", "اختر أيامًا جديدة لإنشاء أحداث لها.");
+    if (!fresh.length) return toast("اختر أيامًا جديدة لإنشاء أحداث لها.", "warn");
     const go = () => {
       const made = buildSeries(fresh, tpl);
       usePlanner.setState((s) => ({ events: [...s.events, ...made] }));
@@ -152,13 +154,13 @@ export default function ShiftsBulkScreen() {
           <Text w="semi" className="flex-1">
             ينتهي في اليوم التالي
           </Text>
-          <Switch value={endsNextDay} onValueChange={setEndsNextDay} trackColor={{ true: meta.hex, false: "#CBD5E1" }} thumbColor="#FFFFFF" />
+          <Switch value={endsNextDay} onValueChange={setEndsNextDay} trackColor={{ true: meta.hex, false: Clr.line2 }} thumbColor={Clr.white} />
         </View>
         <View className="flex-row items-center justify-between">
           <Text w="semi" className="flex-1">
             منبّه إجباري قبل ساعة
           </Text>
-          <Switch value={alarm} onValueChange={setAlarm} trackColor={{ true: "#DC2626", false: "#CBD5E1" }} thumbColor="#FFFFFF" />
+          <Switch value={alarm} onValueChange={setAlarm} trackColor={{ true: Clr.bad, false: Clr.line2 }} thumbColor={Clr.white} />
         </View>
       </Card>
 
@@ -179,13 +181,13 @@ export default function ShiftsBulkScreen() {
           <View>
             <View className="flex-row items-center justify-between mb-2">
               <Pressable onPress={() => moveMonth(-1)} hitSlop={10}>
-                <Ionicons name="chevron-forward" size={22} color="#0F172A" />
+                <Ionicons name="chevron-forward" size={22} color={Clr.ink} />
               </Pressable>
               <Text w="bold">
                 {MONTHS[ym.m]} {ym.y}
               </Text>
               <Pressable onPress={() => moveMonth(1)} hitSlop={10}>
-                <Ionicons name="chevron-back" size={22} color="#0F172A" />
+                <Ionicons name="chevron-back" size={22} color={Clr.ink} />
               </Pressable>
             </View>
             <View className="flex-row mb-1">
@@ -205,7 +207,7 @@ export default function ShiftsBulkScreen() {
                         className="w-9 h-9 rounded-full items-center justify-center"
                         style={{ backgroundColor: on ? meta.hex : "transparent" }}
                       >
-                        <Text w={on ? "bold" : "regular"} style={{ color: on ? meta.onSolid : c.inMonth ? "#0F172A" : "#CBD5E1" }}>
+                        <Text w={on ? "bold" : "regular"} style={{ color: on ? meta.onSolid : c.inMonth ? Clr.ink : Clr.line2 }}>
                           {Number(c.iso.slice(8))}
                         </Text>
                       </View>
@@ -256,18 +258,18 @@ export default function ShiftsBulkScreen() {
         )}
       </Card>
 
-      <View className="rounded-2xl p-3 mt-3" style={{ backgroundColor: clashes.length ? "#FEF3C7" : meta.soft }}>
-        <Text w="bold" style={{ color: clashes.length ? "#92400E" : meta.inkHex }}>
+      <View className="rounded-2xl p-3 mt-3" style={{ backgroundColor: clashes.length ? Clr.warnBg : meta.soft }}>
+        <Text w="bold" style={{ color: clashes.length ? Clr.warnInk : meta.inkHex }}>
           سيُنشأ {fresh.length} حدثًا
           {skipped.length ? ` (تخطّي ${skipped.length} موجودة)` : ""}
         </Text>
         {fresh.length ? (
-          <Text className="text-xs mt-1" style={{ color: clashes.length ? "#92400E" : meta.inkHex }}>
+          <Text className="text-xs mt-1" style={{ color: clashes.length ? Clr.warnInk : meta.inkHex }}>
             من {fmtDateShort(fresh[0])} إلى {fmtDateShort(fresh[fresh.length - 1])}
           </Text>
         ) : null}
         {clashes.length ? (
-          <Text className="text-xs mt-1.5" style={{ color: "#92400E" }}>
+          <Text className="text-xs mt-1.5" style={{ color: Clr.warnInk }}>
             تعارضات: {clashes.length}
             {"\n"}
             {summarizeClashes(clashes, 3)}
@@ -292,7 +294,7 @@ export default function ShiftsBulkScreen() {
                 </Text>
               </View>
               <Pressable hitSlop={10} onPress={() => removeSeries(s.id, s.title, s.count)}>
-                <Ionicons name="trash-outline" size={20} color="#DC2626" />
+                <Ionicons name="trash-outline" size={20} color={Clr.bad} />
               </Pressable>
             </View>
           ))}

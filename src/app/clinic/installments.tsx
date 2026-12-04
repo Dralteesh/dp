@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Linking, View } from "react-native";
@@ -84,9 +86,9 @@ function InstallmentsScreen() {
   const create = () => {
     const t = parseAmount(toWesternDigits(total));
     const n = Math.round(Number(toWesternDigits(count)));
-    if (!pid) return Alert.alert("اختر المريض");
-    if (!t || t <= 0) return Alert.alert("المبلغ غير صحيح");
-    if (!n || n < 1 || n > 36) return Alert.alert("عدد الدفعات", "اكتب رقمًا بين 1 و36.");
+    if (!pid) return toast("اختر المريض", "warn");
+    if (!t || t <= 0) return toast("المبلغ غير صحيح", "warn");
+    if (!n || n < 1 || n > 36) return toast("اكتب رقمًا بين 1 و36.", "warn");
     addPlan({ patientId: pid, title: title.trim() || "تقسيط علاج", items: buildItems(Math.round(t), n, first), treatmentPlanId: params.planId });
     setOpen(false);
     setTitle("");
@@ -127,7 +129,7 @@ function InstallmentsScreen() {
                   </Text>
                 </View>
                 {late.length ? (
-                  <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: "#FEE2E2" }}>
+                  <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: Clr.badBg }}>
                     <Text w="semi" className="text-xs" style={{ color: "#991B1B" }}>
                       {late.length} متأخر
                     </Text>
@@ -156,7 +158,7 @@ function InstallmentsScreen() {
                   <Chip
                     label="تذكير واتساب"
                     icon="logo-whatsapp"
-                    color="#16A34A"
+                    color={Clr.good}
                     onPress={() =>
                       Linking.openURL(
                         whatsappLink(pt.phone!, `السلام عليكم ${pt.name}، تذكير بقسط مستحق بقيمة ${fmtMoney(late.reduce((a, i) => a + i.amount, 0), currency)}${clinicName ? ` لدى ${clinicName}` : ""}. شكرًا لك.`),
@@ -174,7 +176,7 @@ function InstallmentsScreen() {
                     ])
                   }
                 >
-                  <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+                  <Ionicons name="trash-outline" size={18} color={Clr.faint} />
                 </Pressable>
               </View>
             </Card>

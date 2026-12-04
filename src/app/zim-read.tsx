@@ -1,6 +1,8 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, BackHandler, ScrollView, TextInput, View } from "react-native";
+import { ActivityIndicator, BackHandler, ScrollView, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -15,7 +17,7 @@ import { inputAlign } from "@/lib/rtl";
 import { useKnowledge } from "@/store/useKnowledge";
 import { useZim } from "@/store/useZim";
 
-const BLUE = "#0E6FA5";
+const BLUE = Clr.accent;
 const MAX_IMG = 1_500_000;
 
 /** قارئ ZIM: بحث بالعناوين، تنقّل بين الروابط الداخلية، صور تُحمَّل عند الظهور، مفضلة */
@@ -177,7 +179,7 @@ export default function ZimReader() {
         .catch(() => {});
     } else if (m.t === "link" && m.h) {
       if (/^[a-z][a-z0-9+.-]*:/i.test(m.h)) {
-        Alert.alert("رابط خارجي", "هذا الرابط يحتاج إنترنت ولا يوجد داخل الملف.");
+        toast("هذا الرابط يحتاج إنترنت ولا يوجد داخل الملف.", "warn");
         return;
       }
       showEntryPath(resolvePath(curPath.current, m.h), true);
@@ -200,11 +202,11 @@ export default function ZimReader() {
   }
 
   const bg = night ? "#0b1220" : "#F4F4F4";
-  const fg = night ? "#E2E8F0" : "#0F172A";
+  const fg = night ? "#E2E8F0" : Clr.ink;
   const isFav = !!cur && favs.some((f) => f.zimId === item.id && f.path === cur.path);
   const icon = (name: React.ComponentProps<typeof Ionicons>["name"], onPress: () => void, active?: boolean) => (
-    <Pressable onPress={onPress} hitSlop={6} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: active ? BLUE : night ? "#1e293b" : "#FFFFFF" }}>
-      <Ionicons name={name} size={19} color={active ? "#FFFFFF" : fg} />
+    <Pressable onPress={onPress} hitSlop={6} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: active ? BLUE : night ? "#1e293b" : Clr.white }}>
+      <Ionicons name={name} size={19} color={active ? Clr.white : fg} />
     </Pressable>
   );
   const myFavs = favs.filter((f) => f.zimId === item.id);
@@ -217,7 +219,7 @@ export default function ZimReader() {
           <Text w="bold" numberOfLines={1} className="text-base" style={{ color: fg }}>
             {cur?.title ?? item.name}
           </Text>
-          <Text className="text-xs" numberOfLines={1} style={{ color: "#94A3B8" }}>
+          <Text className="text-xs" numberOfLines={1} style={{ color: Clr.faint }}>
             {item.name}
           </Text>
         </View>
@@ -228,14 +230,14 @@ export default function ZimReader() {
       </View>
 
       {searchOpen && (
-        <View className="mx-3 mb-2 rounded-2xl border" style={{ backgroundColor: night ? "#1e293b" : "#FFFFFF", borderColor: night ? "#334155" : "#E3E6EB", maxHeight: 360 }}>
+        <View className="mx-3 mb-2 rounded-2xl border" style={{ backgroundColor: night ? "#1e293b" : Clr.white, borderColor: night ? "#334155" : Clr.line, maxHeight: 360 }}>
           <View className="flex-row items-center gap-2 px-3">
             <TextInput
               autoFocus
               value={q}
               onChangeText={setQ}
               placeholder="ابحث في العناوين (بداية الكلمة)"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Clr.faint}
               style={{ flex: 1, paddingVertical: 10, fontFamily: "Cairo_400Regular", fontSize: 15, textAlign: inputAlign(), color: fg }}
             />
             {searching ? <ActivityIndicator size="small" color={BLUE} /> : null}
@@ -289,7 +291,7 @@ export default function ZimReader() {
         )}
       </View>
 
-      <View className="flex-row items-center justify-center gap-6 px-4 py-2" style={{ backgroundColor: night ? "#0f172a" : "#FFFFFF" }}>
+      <View className="flex-row items-center justify-center gap-6 px-4 py-2" style={{ backgroundColor: night ? Clr.ink : Clr.white }}>
         <Pressable onPress={() => setPrefs({ fontSize: Math.max(13, fontSize - 2) })} hitSlop={8}>
           <Text w="bold" className="text-sm" style={{ color: fg }}>
             أ-
@@ -323,7 +325,7 @@ export default function ZimReader() {
                 </Text>
               </Pressable>
               <Pressable onPress={() => toggleFav(f)} hitSlop={8}>
-                <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                <Ionicons name="trash-outline" size={18} color={Clr.bad} />
               </Pressable>
             </View>
           ))

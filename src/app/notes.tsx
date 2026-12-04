@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { TextInput, View } from "react-native";
@@ -22,13 +23,13 @@ function NoteCard({ note, onPress }: { note: Note; onPress: () => void }) {
     <Pressable
       onPress={onPress}
       className="rounded-3xl p-4 mb-3 border border-line"
-      style={{ backgroundColor: note.color || "#FFFFFF" }}
+      style={{ backgroundColor: note.color || Clr.white }}
     >
       <View className="flex-row items-start justify-between gap-2">
         <Text w="bold" className="flex-1 text-base" numberOfLines={2}>
           {note.title || (note.text ? note.text.split("\n")[0] : "بدون عنوان")}
         </Text>
-        {note.pinned ? <Ionicons name="pin" size={16} color="#0E6FA5" /> : null}
+        {note.pinned ? <Ionicons name="pin" size={16} color={Clr.accent} /> : null}
       </View>
       {note.title && note.text ? (
         <Text className="text-sm text-slate-600 mt-1 leading-6" numberOfLines={6}>
@@ -73,14 +74,14 @@ export default function NotesScreen() {
   const open = (id: string) => router.push({ pathname: "/note/[id]", params: { id } });
 
   return (
-    <Screen title="الملاحظات" subtitle={`${notes.length} ملاحظة`} back overlay={<Fab onPress={() => open("new")} color="#0E6FA5" bottom={24} />}>
+    <Screen title="الملاحظات" subtitle={`${notes.length} ملاحظة`} back overlay={<Fab onPress={() => open("new")} color={Clr.accent} bottom={24} />}>
       <View className="flex-row items-center gap-2 bg-surface border border-line rounded-2xl px-3 mb-4">
-        <Ionicons name="search" size={18} color="#94A3B8" />
+        <Ionicons name="search" size={18} color={Clr.faint} />
         <TextInput
           value={q}
           onChangeText={setQ}
           placeholder="ابحث في الملاحظات"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={Clr.faint}
           style={{ flex: 1, paddingVertical: 11, fontFamily: "Cairo_400Regular", fontSize: 15, textAlign: inputAlign() }}
         />
       </View>

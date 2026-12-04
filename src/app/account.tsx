@@ -1,3 +1,4 @@
+import { toast } from "@/store/useToast";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import { Button } from "@/components/ui/Button";
@@ -72,7 +73,7 @@ export default function AccountScreen() {
 
   const submit = async (mode: "in" | "up") => {
     if (!email.trim() || password.length < 8) {
-      Alert.alert("بيانات ناقصة", "أدخل بريدًا صحيحًا وكلمة مرور من 8 أحرف على الأقل (بيانات المرضى حساسة).");
+      toast("أدخل بريدًا صحيحًا وكلمة مرور من 8 أحرف على الأقل (بيانات المرضى حساسة).", "warn");
       return;
     }
     setBusy(true);
@@ -84,7 +85,7 @@ export default function AccountScreen() {
           : await supabase.auth.signUp(creds);
       if (res.error) throw res.error;
       if (!res.data.session) {
-        Alert.alert("تحقق من بريدك", "أرسلنا رابط تأكيد. افتحه ثم سجّل الدخول.");
+        toast("أرسلنا رابط تأكيد. افتحه ثم سجّل الدخول.", "warn");
         return;
       }
       setPassword("");
@@ -98,7 +99,7 @@ export default function AccountScreen() {
 
   const sendResetCode = async () => {
     if (!email.trim()) {
-      Alert.alert("البريد مطلوب", "أدخل بريد حسابك أولًا.");
+      toast("أدخل بريد حسابك أولًا.", "warn");
       return;
     }
     setBusy(true);
@@ -106,7 +107,7 @@ export default function AccountScreen() {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
       if (error) throw error;
       setReset("code");
-      Alert.alert("تحقق من بريدك", "أرسلنا رمز استعادة إلى بريدك. أدخله مع كلمة المرور الجديدة.");
+      toast("أرسلنا رمز استعادة إلى بريدك. أدخله مع كلمة المرور الجديدة.", "warn");
     } catch (e: any) {
       Alert.alert("تعذّر الإرسال", e?.message ?? "حدث خطأ غير متوقع");
     } finally {
@@ -116,7 +117,7 @@ export default function AccountScreen() {
 
   const confirmReset = async () => {
     if (code.trim().length < 6 || password.length < 8) {
-      Alert.alert("بيانات ناقصة", "أدخل الرمز المكوّن من أرقام وكلمة مرور جديدة من 8 أحرف على الأقل.");
+      toast("أدخل الرمز المكوّن من أرقام وكلمة مرور جديدة من 8 أحرف على الأقل.", "warn");
       return;
     }
     setBusy(true);

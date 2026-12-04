@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { Alert, View } from "react-native";
@@ -84,11 +85,11 @@ function ExpensesScreen() {
       }
     >
       <Segmented value={period} onChange={setPeriod} options={PERIODS} />
-      <View className="rounded-2xl p-4 mt-4 mb-3" style={{ backgroundColor: "#FEF3C7" }}>
-        <Text className="text-sm" style={{ color: "#92400E" }}>
+      <View className="rounded-2xl p-4 mt-4 mb-3" style={{ backgroundColor: Clr.warnBg }}>
+        <Text className="text-sm" style={{ color: Clr.warnInk }}>
           إجمالي المصاريف
         </Text>
-        <Text w="bold" className="text-2xl" style={{ color: "#92400E" }}>
+        <Text w="bold" className="text-2xl" style={{ color: Clr.warnInk }}>
           {fmtMoney(total, currency)}
         </Text>
       </View>
@@ -120,7 +121,7 @@ function ExpensesScreen() {
                   ])
                 }
               >
-                <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                <Ionicons name="trash-outline" size={18} color={Clr.bad} />
               </Pressable>
               ) : null}
             </View>

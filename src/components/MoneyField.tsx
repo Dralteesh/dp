@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useState } from "react";
 import { View } from "react-native";
 import { Chip } from "@/components/ui/Chip";
@@ -49,7 +50,7 @@ export function MoneyField({ label = "المبلغ", m, autoFocus }: { label?: s
       <FieldRow label={label}>
         <View className="flex-row gap-2">
           <Chip label={currency} selected={m.cur === "base"} onPress={() => m.setCur("base")} />
-          <Chip label="$ دولار" selected={m.cur === "usd"} color="#16A34A" onPress={() => m.setCur("usd")} />
+          <Chip label="$ دولار" selected={m.cur === "usd"} color={Clr.good} onPress={() => m.setCur("usd")} />
         </View>
       </FieldRow>
       <Field value={m.text} onChangeText={m.setText} placeholder="0" keyboardType="decimal-pad" autoFocus={autoFocus} />

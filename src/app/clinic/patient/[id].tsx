@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useTheme } from "@/hooks/useTheme";
 import { TYPE_META } from "@/constants/shiftTypes";
@@ -207,22 +209,22 @@ export default function PatientScreen() {
 
   const saveSession = () => {
     if (!sProc.trim()) {
-      Alert.alert("الإجراء مطلوب", "اكتب الإجراء الذي تمّ.");
+      toast("اكتب الإجراء الذي تمّ.", "warn");
       return;
     }
     // المبلغ المطلوب من المريض يُسجَّل مع كل معالجة؛ إن كُتب بالدولار فلا بد من سعر الصرف
     if (!(sMoney.value > 0)) {
-      Alert.alert("المبلغ مطلوب", "اكتب المبلغ المراد تحصيله من المريض لهذه المعالجة.");
+      toast("اكتب المبلغ المراد تحصيله من المريض لهذه المعالجة.", "warn");
       return;
     }
     const m = sMoney.result();
     if (!m) {
-      Alert.alert("سعر الدولار مطلوب", "اكتب سعر الدولار اليوم.");
+      toast("اكتب سعر الدولار اليوم.", "warn");
       return;
     }
     const paid = sPaid.value > 0 ? sPaid.result() : null;
     if (sPaid.value > 0 && !paid) {
-      Alert.alert("سعر الدولار مطلوب", "اكتب سعر الدولار للمبلغ المدفوع.");
+      toast("اكتب سعر الدولار للمبلغ المدفوع.", "warn");
       return;
     }
     addSession({
@@ -270,8 +272,22 @@ export default function PatientScreen() {
       title={patient.name}
       subtitle={patient.status === "active" ? "قيد المعالجة" : "أنهى العلاج"}
       back
+      stickyHeader={
+        <View>
+          {canPay && money.balance > 0 ? (
+            <View className="flex-row items-center gap-2 mb-2">
+              <View className="rounded-full px-3 py-1" style={{ backgroundColor: Clr.badBg }} accessibilityLabel={`على المريض ${fmtMoney(money.balance, currency)}`}>
+                <Text w="semi" className="text-xs" style={{ color: "#B91C1C" }}>
+                  عليه {fmtMoney(money.balance, currency)}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+          <Segmented value={section} onChange={setSection} options={sectionOptions} />
+        </View>
+      }
       right={
-        rwPat ? <IconButton icon="create-outline" onPress={() => router.push({ pathname: "/clinic/patient-form", params: { id: patient.id } })} /> : undefined
+        rwPat ? <IconButton icon="create-outline" label="تعديل المريض" onPress={() => router.push({ pathname: "/clinic/patient-form", params: { id: patient.id } })} /> : undefined
       }
     >
       <MedicalAlertBar patient={patient} />
@@ -330,12 +346,6 @@ export default function PatientScreen() {
         </View> : null}
       </View>
 
-      <Segmented
-        value={section}
-        onChange={setSection}
-        options={sectionOptions}
-      />
-
       {/* ---------------- نظرة عامة ---------------- */}
       {section === "overview" && (
         <View className="mt-4">
@@ -374,7 +384,7 @@ export default function PatientScreen() {
                 />
               ))}
             {rwPat && !(hasOrtho && hasPerio && hasLab) ? (
-              <Chip label="إضافة ملف" icon="add" color="#64748B" onPress={() => setAddFile(true)} />
+              <Chip label="إضافة ملف" icon="add" color={Clr.mute} onPress={() => setAddFile(true)} />
             ) : null}
           </View>
           <View className="flex-row gap-2.5">
@@ -390,11 +400,11 @@ export default function PatientScreen() {
                 {fmtMoney(money.paid, currency)}
               </Text>
             </View>
-            <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: money.balance > 0 ? "#FEE2E2" : "#F1F5F9" }}>
-              <Text className="text-xs" style={{ color: money.balance > 0 ? "#DC2626" : "#64748B" }}>
+            <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: money.balance > 0 ? Clr.badBg : Clr.bgSoft }}>
+              <Text className="text-xs" style={{ color: money.balance > 0 ? Clr.bad : Clr.mute }}>
                 المتبقي
               </Text>
-              <Text w="bold" style={{ color: money.balance > 0 ? "#DC2626" : "#334155" }}>
+              <Text w="bold" style={{ color: money.balance > 0 ? Clr.bad : "#334155" }}>
                 {fmtMoney(money.balance, currency)}
               </Text>
             </View>
@@ -563,8 +573,8 @@ export default function PatientScreen() {
           <View className="flex-row gap-2 mt-3">
             {[
               { l: "المطلوب", v: money.charged, c: "#0B4F73" },
-              { l: "المدفوع", v: money.paid, c: "#16A34A" },
-              { l: "المتبقي", v: Math.max(0, money.balance), c: money.balance > 0 ? "#DC2626" : "#64748B" },
+              { l: "المدفوع", v: money.paid, c: Clr.good },
+              { l: "المتبقي", v: Math.max(0, money.balance), c: money.balance > 0 ? Clr.bad : Clr.mute },
             ].map((x) => (
               <View key={x.l} className="flex-1 rounded-2xl p-3 bg-slate-50">
                 <Text className="text-xs text-muted">{x.l}</Text>
@@ -595,7 +605,7 @@ export default function PatientScreen() {
                       </Text>
                       {s.foreign ? <Text className="text-xs text-muted">{foreignLabel(s.foreign)}</Text> : null}
                       <Pressable hitSlop={8} onPress={() => setEditMoney({ kind: "session", id: s.id })} accessibilityLabel="تعديل">
-                        <Ionicons name="create-outline" size={19} color="#64748B" />
+                        <Ionicons name="create-outline" size={19} color={Clr.mute} />
                       </Pressable>
                     </View>
                   </View>
@@ -664,11 +674,11 @@ export default function PatientScreen() {
             <Chip label="الفواتير" icon="receipt-outline" color={TYPE_META.private.hex} onPress={() => router.push({ pathname: "/clinic/invoices", params: { patientId: patient.id } })} />
             <Chip label="الأقساط" icon="calendar-outline" color={TYPE_META.private.hex} onPress={() => router.push({ pathname: "/clinic/installments", params: { patientId: patient.id } })} />
           </View>
-          <View className="rounded-2xl p-4 mb-3" style={{ backgroundColor: money.balance > 0 ? "#FEE2E2" : "#DCFCE7" }}>
-            <Text className="text-sm" style={{ color: money.balance > 0 ? "#DC2626" : "#14532D" }}>
+          <View className="rounded-2xl p-4 mb-3" style={{ backgroundColor: money.balance > 0 ? Clr.badBg : Clr.goodBg }}>
+            <Text className="text-sm" style={{ color: money.balance > 0 ? Clr.bad : "#14532D" }}>
               {money.balance > 0 ? "المتبقي على المريض" : "الحساب مسدّد"}
             </Text>
-            <Text w="bold" className="text-2xl" style={{ color: money.balance > 0 ? "#DC2626" : "#14532D" }}>
+            <Text w="bold" className="text-2xl" style={{ color: money.balance > 0 ? Clr.bad : "#14532D" }}>
               {fmtMoney(Math.max(0, money.balance), currency)}
             </Text>
           </View>
@@ -691,7 +701,7 @@ export default function PatientScreen() {
                       </Text>
                     </View>
                     <Pressable hitSlop={8} onPress={() => setEditMoney({ kind: "payment", id: p.id })} accessibilityLabel="تعديل">
-                      <Ionicons name="create-outline" size={19} color="#64748B" />
+                      <Ionicons name="create-outline" size={19} color={Clr.mute} />
                     </Pressable>
                   </View>
                 </Card>

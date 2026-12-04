@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { Linking, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -73,15 +74,15 @@ export function NeedsList({ rows, compact }: { rows: NeedRow[]; compact?: boolea
               </View>
             </View>
             <View className="flex-row items-center gap-1.5 mt-2">
-              <Ionicons name={r.overdue ? "alert-circle" : "time-outline"} size={15} color={r.overdue ? "#DC2626" : "#64748B"} />
-              <Text className="text-xs" style={{ color: r.overdue ? "#DC2626" : "#64748B" }}>
+              <Ionicons name={r.overdue ? "alert-circle" : "time-outline"} size={15} color={r.overdue ? Clr.bad : Clr.mute} />
+              <Text className="text-xs" style={{ color: r.overdue ? Clr.bad : Clr.mute }}>
                 {r.reason}
               </Text>
             </View>
             {compact ? null : (
               <View className="flex-row flex-wrap gap-2 mt-3">
                 <Chip label="احجز" icon="calendar" color={green} selected onPress={() => router.push({ pathname: "/clinic/appointment-form", params: bookParams(r) })} />
-                {r.patient.phone ? <Chip label="واتساب" icon="logo-whatsapp" color="#16A34A" onPress={() => whatsapp(r)} /> : null}
+                {r.patient.phone ? <Chip label="واتساب" icon="logo-whatsapp" color={Clr.good} onPress={() => whatsapp(r)} /> : null}
                 {r.waitId ? <Chip label="إسقاط" icon="close" onPress={() => setWaitStatus(r.waitId!, "dropped")} /> : null}
               </View>
             )}

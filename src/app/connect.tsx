@@ -1,5 +1,7 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { useEffect, useState } from "react";
-import { Alert, Linking, View } from "react-native";
+import { Linking, View } from "react-native";
 import * as Notifications from "expo-notifications";
 import { Ionicons } from "@expo/vector-icons";
 import { Button } from "@/components/ui/Button";
@@ -30,7 +32,7 @@ function StatusRow({ ok, label }: { ok: boolean | null; label: string }) {
       <Ionicons
         name={ok ? "checkmark-circle" : ok === false ? "close-circle" : "ellipse-outline"}
         size={20}
-        color={ok ? "#16A34A" : ok === false ? "#DC2626" : "#94A3B8"}
+        color={ok ? Clr.good : ok === false ? Clr.bad : Clr.faint}
       />
       <Text>{label}</Text>
     </View>
@@ -50,11 +52,11 @@ export default function ConnectScreen() {
     const ok = await ensureNotificationPermission();
     setNotifOk(ok);
     if (!ok) {
-      Alert.alert("الإذن مطلوب", "فعّل الإشعارات للتطبيق من إعدادات الهاتف.");
+      toast("فعّل الإشعارات للتطبيق من إعدادات الهاتف.", "warn");
       return;
     }
     await sendTestNotification(5);
-    Alert.alert("تم", "سيصلك إشعار تجريبي خلال 5 ثوانٍ. تأكد أنه ظهر على الساعة أيضًا.");
+    toast("سيصلك إشعار تجريبي خلال 5 ثوانٍ. تأكد أنه ظهر على الساعة أيضًا.", "warn");
   };
 
   const openBattery = async () => {
@@ -95,7 +97,7 @@ export default function ConnectScreen() {
             variant="soft"
             onPress={async () => {
               await refreshWidgets();
-              Alert.alert("تم", "طُلب تحديث الودجت.");
+              toast("طُلب تحديث الودجت.", "warn");
             }}
           />
         </View>

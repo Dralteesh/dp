@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 import { DateField } from "@/components/pickers";
@@ -53,7 +55,7 @@ export function EditMoneySheet({ target, onClose }: { target: MoneyTarget; onClo
 
   const save = () => {
     const v = parseAmount(amount);
-    if (v <= 0) return Alert.alert("أدخل المبلغ");
+    if (v <= 0) return toast("أدخل المبلغ", "warn");
     // تعديل أو نقل حركة ليوم مغلق يطلب تأكيدًا (التاريخ القديم والجديد)
     confirmIfClosed([row!.date, date], "تعديل الحركة", () => apply(v));
   };
@@ -104,9 +106,9 @@ export function EditMoneySheet({ target, onClose }: { target: MoneyTarget; onClo
       {payment && !payment.refund && myPlans.length ? (
         <FieldRow label="خطة العلاج">
           <View className="flex-row flex-wrap gap-2">
-            <Chip label="عامة (بلا خطة)" selected={!planId} color="#0E6FA5" onPress={() => setPlanId(undefined)} />
+            <Chip label="عامة (بلا خطة)" selected={!planId} color={Clr.accent} onPress={() => setPlanId(undefined)} />
             {myPlans.map((p) => (
-              <Chip key={p.id} label={p.title} selected={planId === p.id} color="#0E6FA5" onPress={() => setPlanId(p.id)} />
+              <Chip key={p.id} label={p.title} selected={planId === p.id} color={Clr.accent} onPress={() => setPlanId(p.id)} />
             ))}
           </View>
         </FieldRow>

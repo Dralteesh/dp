@@ -1,6 +1,7 @@
+import { toast } from "@/store/useToast";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -30,7 +31,7 @@ export function QuickSession({ patientId }: { patientId: string }) {
     if (!item) return;
     const cost = priceInBase(item, rate);
     if (cost === null) {
-      Alert.alert("سعر الدولار غير مضبوط", "هذا البند بالدولار. اضبط سعر الدولار من «دخلي الشهري ← الأجور وسعر الدولار».");
+      toast("هذا البند بالدولار. اضبط سعر الدولار من «دخلي الشهري ← الأجور وسعر الدولار».", "warn");
       return;
     }
     addSession({

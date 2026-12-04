@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, ScrollView, Switch, View } from "react-native";
@@ -17,7 +19,7 @@ import { useSettings } from "@/store/useSettings";
 import type { QuickAddItem, ShiftType } from "@/types";
 
 const ROW_H = 64;
-const BLUE = "#0E6FA5";
+const BLUE = Clr.accent;
 
 /** أيقونات Ionicons للاختيار (40 فأكثر) */
 const ICONS = [
@@ -110,19 +112,19 @@ function EditRow({ item, index, count, activeIdx, overIdx, dragY, onReorder, onM
       >
         <GestureDetector gesture={pan}>
           <View className="w-9 h-10 items-center justify-center" accessibilityLabel="اسحب لإعادة الترتيب">
-            <Ionicons name="reorder-three" size={24} color="#94A3B8" />
+            <Ionicons name="reorder-three" size={24} color={Clr.faint} />
           </View>
         </GestureDetector>
 
         <Pressable onPress={onEdit} className="flex-1 flex-row items-center gap-2.5">
           <View
             className="w-9 h-9 rounded-xl items-center justify-center"
-            style={{ backgroundColor: item.kind === "event-type" ? look.hex : "#FFFFFF", borderWidth: item.kind === "event-type" ? 0 : 1, borderColor: "#E3E6EB" }}
+            style={{ backgroundColor: item.kind === "event-type" ? look.hex : Clr.white, borderWidth: item.kind === "event-type" ? 0 : 1, borderColor: Clr.line }}
           >
             <Ionicons
               name={look.icon as never}
               size={18}
-              color={item.kind === "event-type" ? look.onSolid : item.hex || "#0F172A"}
+              color={item.kind === "event-type" ? look.onSolid : item.hex || Clr.ink}
             />
           </View>
           <Text w="semi" className="flex-1 text-sm" numberOfLines={1}>
@@ -132,16 +134,16 @@ function EditRow({ item, index, count, activeIdx, overIdx, dragY, onReorder, onM
 
         <View className="items-center justify-center" style={{ width: 22 }}>
           <Pressable onPress={() => onMove(-1)} hitSlop={6} disabled={index === 0} style={{ opacity: index === 0 ? 0.25 : 1 }} accessibilityLabel="أعلى">
-            <Ionicons name="chevron-up" size={18} color="#475569" />
+            <Ionicons name="chevron-up" size={18} color={Clr.soft} />
           </Pressable>
           <Pressable onPress={() => onMove(1)} hitSlop={6} disabled={index === count - 1} style={{ opacity: index === count - 1 ? 0.25 : 1 }} accessibilityLabel="أسفل">
-            <Ionicons name="chevron-down" size={18} color="#475569" />
+            <Ionicons name="chevron-down" size={18} color={Clr.soft} />
           </Pressable>
         </View>
-        <Switch value={item.visible} onValueChange={onToggle} trackColor={{ true: BLUE, false: "#CBD5E1" }} thumbColor="#FFFFFF" />
+        <Switch value={item.visible} onValueChange={onToggle} trackColor={{ true: BLUE, false: Clr.line2 }} thumbColor={Clr.white} />
         {item.kind === "route" ? (
           <Pressable onPress={onDelete} hitSlop={8} className="w-8 h-10 items-center justify-center" accessibilityLabel="حذف">
-            <Ionicons name="trash-outline" size={19} color="#DC2626" />
+            <Ionicons name="trash-outline" size={19} color={Clr.bad} />
           </Pressable>
         ) : (
           <View style={{ width: 32 }} />
@@ -235,12 +237,12 @@ export function QuickAddEditor({ items }: { items: QuickAddItem[] }) {
     if (!form) return;
     const label = form.label.trim();
     if (!label) {
-      Alert.alert("النص مطلوب", "اكتب اسمًا للاختصار.");
+      toast("اكتب اسمًا للاختصار.", "warn");
       return;
     }
     const hex = normalizeHex(form.hex) ?? undefined;
     if (form.hex.trim() && !hex) {
-      Alert.alert("لون غير صالح", "اكتب اللون بصيغة hex مثل #2563EB.");
+      toast("اكتب اللون بصيغة hex مثل #2563EB.", "warn");
       return;
     }
     const isType = form.kind === "event-type" && !!form.type;
@@ -258,7 +260,7 @@ export function QuickAddEditor({ items }: { items: QuickAddItem[] }) {
     };
     // لا نكرر نوع حدث موجودًا أصلًا
     if (form.isNew && isType && items.some((i) => i.kind === "event-type" && i.type === item.type)) {
-      Alert.alert("موجود", "هذا النوع موجود في القائمة. أظهره بالمفتاح بدل إضافته.");
+      toast("هذا النوع موجود في القائمة. أظهره بالمفتاح بدل إضافته.", "warn");
       return;
     }
     save(form.isNew ? [...items, item] : items.map((i) => (i.id === item.id ? item : i)));
@@ -270,7 +272,7 @@ export function QuickAddEditor({ items }: { items: QuickAddItem[] }) {
     return (
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Pressable onPress={() => setForm(null)} className="flex-row items-center gap-1.5 mb-3 self-start" hitSlop={8}>
-          <Ionicons name="arrow-forward" size={18} color="#0F172A" />
+          <Ionicons name="arrow-forward" size={18} color={Clr.ink} />
           <Text w="semi">{form.isNew ? "إضافة اختصار" : "تعديل البند"}</Text>
         </Pressable>
 
@@ -285,10 +287,10 @@ export function QuickAddEditor({ items }: { items: QuickAddItem[] }) {
                   key={d.key}
                   onPress={() => pickDest(d)}
                   className="flex-row items-center gap-1.5 rounded-full px-3 py-2 border"
-                  style={{ backgroundColor: on ? BLUE : "#FFFFFF", borderColor: on ? BLUE : "#E3E6EB" }}
+                  style={{ backgroundColor: on ? BLUE : Clr.white, borderColor: on ? BLUE : Clr.line }}
                 >
-                  <Ionicons name={d.icon as never} size={14} color={on ? "#FFFFFF" : "#475569"} />
-                  <Text w="semi" className="text-xs" style={{ color: on ? "#FFFFFF" : "#475569" }}>
+                  <Ionicons name={d.icon as never} size={14} color={on ? Clr.white : Clr.soft} />
+                  <Text w="semi" className="text-xs" style={{ color: on ? Clr.white : Clr.soft }}>
                     {d.label}
                   </Text>
                 </Pressable>
@@ -306,9 +308,9 @@ export function QuickAddEditor({ items }: { items: QuickAddItem[] }) {
                   key={n}
                   onPress={() => setForm({ ...form, icon: n })}
                   className="w-11 h-11 rounded-xl items-center justify-center border"
-                  style={{ backgroundColor: on ? BLUE : "#F8FAFC", borderColor: on ? BLUE : "#E3E6EB" }}
+                  style={{ backgroundColor: on ? BLUE : "#F8FAFC", borderColor: on ? BLUE : Clr.line }}
                 >
-                  <Ionicons name={n as never} size={20} color={on ? "#FFFFFF" : "#334155"} />
+                  <Ionicons name={n as never} size={20} color={on ? Clr.white : "#334155"} />
                 </Pressable>
               );
             })}
@@ -320,9 +322,9 @@ export function QuickAddEditor({ items }: { items: QuickAddItem[] }) {
             <Pressable
               onPress={() => setForm({ ...form, hex: "" })}
               className="rounded-full px-3 py-2 border"
-              style={{ backgroundColor: !form.hex ? "#0F172A" : "#FFFFFF", borderColor: !form.hex ? "#0F172A" : "#E3E6EB" }}
+              style={{ backgroundColor: !form.hex ? Clr.ink : Clr.white, borderColor: !form.hex ? Clr.ink : Clr.line }}
             >
-              <Text w="semi" className="text-xs" style={{ color: !form.hex ? "#FFFFFF" : "#475569" }}>
+              <Text w="semi" className="text-xs" style={{ color: !form.hex ? Clr.white : Clr.soft }}>
                 افتراضي
               </Text>
             </Pressable>
@@ -331,7 +333,7 @@ export function QuickAddEditor({ items }: { items: QuickAddItem[] }) {
                 key={c}
                 onPress={() => setForm({ ...form, hex: c })}
                 className="w-9 h-9 rounded-full items-center justify-center"
-                style={{ backgroundColor: c, borderWidth: normalizeHex(form.hex) === c ? 3 : 0, borderColor: "#0F172A" }}
+                style={{ backgroundColor: c, borderWidth: normalizeHex(form.hex) === c ? 3 : 0, borderColor: Clr.ink }}
               />
             ))}
           </View>

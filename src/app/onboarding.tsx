@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { useEffect, useState } from "react";
 import { Alert, BackHandler, View } from "react-native";
 import { router } from "expo-router";
@@ -57,7 +59,7 @@ function Dots({ step }: { step: Step }) {
   return (
     <View className="flex-row justify-center gap-2 mb-4">
       {STEPS.map((s, i) => (
-        <View key={s} style={{ width: i === at ? 26 : 8, height: 8, borderRadius: 4, backgroundColor: i <= at ? "#0F1B3D" : "#CBD5E1" }} />
+        <View key={s} style={{ width: i === at ? 26 : 8, height: 8, borderRadius: 4, backgroundColor: i <= at ? Clr.navy : Clr.line2 }} />
       ))}
     </View>
   );
@@ -211,7 +213,7 @@ export default function OnboardingScreen() {
   /** تسجيل دخول أو إنشاء حساب. يعيد معرّف المستخدم، أو null (بيانات ناقصة، أو بانتظار تأكيد البريد) */
   const authenticate = async (mode: "in" | "up", afterConfirm = ""): Promise<string | null> => {
     if (!email.trim() || password.length < 8) {
-      Alert.alert("بيانات ناقصة", "أدخل بريدًا صحيحًا وكلمة مرور من 8 أحرف على الأقل (بيانات المرضى حساسة).");
+      toast("أدخل بريدًا صحيحًا وكلمة مرور من 8 أحرف على الأقل (بيانات المرضى حساسة).", "warn");
       return null;
     }
     const creds = { email: email.trim(), password };
@@ -291,7 +293,7 @@ export default function OnboardingScreen() {
   /** mode: تسجيل دخول/إنشاء حساب ثم انضمام؛ بلا mode = المستخدم مسجّل الدخول أصلًا */
   const runJoin = async (mode?: "in" | "up") => {
     if (joinCode.trim().length < 6) {
-      Alert.alert("رمز ناقص", "أدخل رمز الدعوة كاملًا.");
+      toast("أدخل رمز الدعوة كاملًا.", "warn");
       return;
     }
     setBusy(true);
@@ -311,13 +313,13 @@ export default function OnboardingScreen() {
       const v = await pickLogo();
       if (v) setClinicLogo(v);
     } catch {
-      Alert.alert("تعذّر اختيار الصورة", "تأكد من السماح للتطبيق بالوصول إلى الصور.");
+      toast("تأكد من السماح للتطبيق بالوصول إلى الصور.", "warn");
     }
   };
 
   const nextFromClinic = () => {
     if (!clinicName.trim()) {
-      Alert.alert("اسم العيادة مطلوب", "اكتب اسم عيادتك ليظهر في التطبيق والمستندات ورسائل المرضى.");
+      toast("اكتب اسم عيادتك ليظهر في التطبيق والمستندات ورسائل المرضى.", "warn");
       return;
     }
     // نحفظ فورًا حتى لا يضيع ما كُتب لو أُغلق التطبيق
@@ -339,7 +341,7 @@ export default function OnboardingScreen() {
       const Location = await import("expo-location");
       const perm = await Location.requestForegroundPermissionsAsync();
       if (!perm.granted) {
-        Alert.alert("الإذن مطلوب", "فعّل إذن الموقع للتطبيق من إعدادات الهاتف، أو غيّر الموقع لاحقًا من إعدادات الصلاة.");
+        toast("فعّل إذن الموقع للتطبيق من إعدادات الهاتف، أو غيّر الموقع لاحقًا من إعدادات الصلاة.", "warn");
         return;
       }
       const pos =
@@ -364,7 +366,7 @@ export default function OnboardingScreen() {
       }
       setPlaceName(name);
     } catch {
-      Alert.alert("تعذّر تحديد الموقع", "شغّل GPS وجرّب مجددًا، أو اضبطه لاحقًا من إعدادات الصلاة.");
+      toast("شغّل GPS وجرّب مجددًا، أو اضبطه لاحقًا من إعدادات الصلاة.", "warn");
     } finally {
       setBusy(false);
     }
@@ -376,11 +378,11 @@ export default function OnboardingScreen() {
 
   const nextFromWork = () => {
     if (!workDays.length) {
-      Alert.alert("اختر يوم دوام واحدًا على الأقل", "يُستعمل لحجز المواعيد التلقائية.");
+      toast("يُستعمل لحجز المواعيد التلقائية.", "warn");
       return;
     }
     if (workFrom >= workTo) {
-      Alert.alert("ساعات الدوام", "وقت النهاية يجب أن يكون بعد وقت البداية.");
+      toast("وقت النهاية يجب أن يكون بعد وقت البداية.", "warn");
       return;
     }
     const cur = currency.trim() || "ل.س";
@@ -403,7 +405,7 @@ export default function OnboardingScreen() {
   const nextFromUi = () => {
     if (uiMode === "classic") {
       if (!Object.values(shown).some(Boolean) && !showTasks) {
-        Alert.alert("اختر شيئًا واحدًا على الأقل", "الرئيسية لا يمكن أن تكون فارغة.");
+        toast("الرئيسية لا يمكن أن تكون فارغة.", "warn");
         return;
       }
       useHomeLayout.setState((st) => ({ items: st.items.map((i) => ({ ...i, hidden: !shown[i.id] })) }));
@@ -423,7 +425,7 @@ export default function OnboardingScreen() {
     try {
       const level = await LocalAuthentication.getEnrolledLevelAsync();
       if (level === LocalAuthentication.SecurityLevel.NONE) {
-        Alert.alert("لا يوجد قفل للهاتف", "فعّل بصمة أو رمزًا أو نمطًا لقفل الهاتف من إعدادات النظام ثم أعد المحاولة.");
+        toast("فعّل بصمة أو رمزًا أو نمطًا لقفل الهاتف من إعدادات النظام ثم أعد المحاولة.", "warn");
         return;
       }
       const r = await LocalAuthentication.authenticateAsync({ promptMessage: "تأكيد تفعيل القفل", cancelLabel: "إلغاء", disableDeviceFallback: false });
@@ -431,7 +433,7 @@ export default function OnboardingScreen() {
       useDevice.getState().set({ lockEnabled: true });
       setLockOn(true);
     } catch {
-      Alert.alert("تعذّر تفعيل القفل", "جرّب لاحقًا من «الأمان» في الإعدادات.");
+      toast("جرّب لاحقًا من «الأمان» في الإعدادات.", "warn");
     }
   };
 
@@ -450,7 +452,7 @@ export default function OnboardingScreen() {
         {session ? (
           <Card>
             <View className="flex-row items-center gap-2 mb-1">
-              <Ionicons name="checkmark-circle" size={20} color="#16A34A" />
+              <Ionicons name="checkmark-circle" size={20} color={Clr.good} />
               <Text w="semi" className="flex-1" numberOfLines={1}>
                 {session.user.email}
               </Text>
@@ -584,7 +586,7 @@ export default function OnboardingScreen() {
         <Dots step={step} />
         <Card>
           <View className="flex-row items-center gap-3 mb-4">
-            <Logo uri={clinicLogo} size={76} icon="storefront" bg="#16A34A" />
+            <Logo uri={clinicLogo} size={76} icon="storefront" bg={Clr.good} />
             <View className="flex-1">
               <Text w="semi">شعار العيادة</Text>
               <Text className="text-xs text-muted mb-2">اختياري — يمكن تغييره لاحقًا</Text>

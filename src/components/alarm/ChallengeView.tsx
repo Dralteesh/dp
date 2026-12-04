@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
@@ -80,10 +81,10 @@ function MathChallenge({ onSolved }: { onSolved: () => void }) {
               borderRadius: 16,
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: k === "✓" ? "#FFFFFF" : "rgba(255,255,255,0.2)",
+              backgroundColor: k === "✓" ? Clr.white : "rgba(255,255,255,0.2)",
             }}
           >
-            <Text w="bold" style={{ fontSize: 24, color: k === "✓" ? "#C2410C" : "#FFFFFF" }}>
+            <Text w="bold" style={{ fontSize: 24, color: k === "✓" ? "#C2410C" : Clr.white }}>
               {k}
             </Text>
           </Pressable>
@@ -139,7 +140,7 @@ function HoldChallenge({ onSolved }: { onSolved: () => void }) {
             borderRadius: 95,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: holding ? "#FFFFFF" : "rgba(255,255,255,0.25)",
+            backgroundColor: holding ? Clr.white : "rgba(255,255,255,0.25)",
             borderWidth: 6,
             borderColor: "rgba(255,255,255,0.5)",
             overflow: "hidden",
@@ -148,10 +149,10 @@ function HoldChallenge({ onSolved }: { onSolved: () => void }) {
           <View
             style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: `${pct * 100}%`, backgroundColor: "#FDBA74" }}
           />
-          <Text w="bold" style={{ fontSize: 44, color: holding ? "#C2410C" : "#FFFFFF" }}>
+          <Text w="bold" style={{ fontSize: 44, color: holding ? "#C2410C" : Clr.white }}>
             {Math.max(0, Math.ceil(HOLD_SECONDS - secs))}
           </Text>
-          <Ionicons name="finger-print" size={30} color={holding ? "#C2410C" : "#FFFFFF"} />
+          <Ionicons name="finger-print" size={30} color={holding ? "#C2410C" : Clr.white} />
         </View>
       </Pressable>
     </View>
@@ -186,7 +187,7 @@ function PhraseChallenge({ onSolved }: { onSolved: () => void }) {
           paddingHorizontal: 16,
           paddingVertical: 12,
           fontSize: 20,
-          color: "#FFFFFF",
+          color: Clr.white,
           textAlign: "right",
           backgroundColor: "rgba(255,255,255,0.22)",
           fontFamily: "Cairo_600SemiBold",
@@ -264,7 +265,7 @@ function MemoryChallenge({ onSolved }: { onSolved: () => void }) {
               width: 83,
               height: 83,
               borderRadius: 20,
-              backgroundColor: lit === i ? "#FFFFFF" : "rgba(255,255,255,0.22)",
+              backgroundColor: lit === i ? Clr.white : "rgba(255,255,255,0.22)",
             }}
           />
         ))}
@@ -333,10 +334,10 @@ function ShakeChallenge({ onSolved }: { onSolved: () => void }) {
           }}
         >
           <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: `${pct * 100}%`, backgroundColor: "#FDBA74" }} />
-          <Text w="bold" style={{ fontSize: 44, color: "#FFFFFF" }}>
+          <Text w="bold" style={{ fontSize: 44, color: Clr.white }}>
             {Math.max(0, SHAKE_TARGET - count)}
           </Text>
-          <Ionicons name="phone-portrait-outline" size={30} color="#FFFFFF" />
+          <Ionicons name="phone-portrait-outline" size={30} color={Clr.white} />
         </View>
       </Pressable>
     </View>
@@ -407,10 +408,10 @@ function StepsChallenge({ target, onSolved }: { target: number; onSolved: () => 
           }}
         >
           <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: `${pct * 100}%`, backgroundColor: "#FDBA74" }} />
-          <Text w="bold" style={{ fontSize: 44, color: "#FFFFFF" }}>
+          <Text w="bold" style={{ fontSize: 44, color: Clr.white }}>
             {Math.max(0, target - count)}
           </Text>
-          <Ionicons name="walk" size={30} color="#FFFFFF" />
+          <Ionicons name="walk" size={30} color={Clr.white} />
         </View>
       </Pressable>
     </View>
@@ -475,7 +476,7 @@ function LocationChallenge({ data, onSolved }: { data?: AlarmChallengeData; onSo
   }
   return (
     <View className="items-center">
-      <Ionicons name="location" size={64} color="#FFFFFF" />
+      <Ionicons name="location" size={64} color={Clr.white} />
       <Text w="semi" className="text-white text-lg mt-3">
         اذهب إلى الموقع المحدّد
       </Text>

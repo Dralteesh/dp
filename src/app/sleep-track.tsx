@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo } from "react";
 import { Alert, View } from "react-native";
@@ -12,7 +14,7 @@ import { nextAlarmFire } from "@/lib/alarm";
 import { useAlarms } from "@/store/useAlarms";
 import { useSleep } from "@/store/useSleep";
 
-const NAVY = "#0F1B3D";
+const NAVY = Clr.navy;
 const STARS = Array.from({ length: 26 }, (_, i) => ({
   x: (i * 37 + 11) % 100,
   y: (i * 53 + 7) % 70,
@@ -39,7 +41,7 @@ export default function SleepTrackScreen() {
   const stop = () => {
     const log = stopSession();
     if (!log) {
-      Alert.alert("جلسة قصيرة", "أقل من 20 دقيقة، لم تُسجَّل كنوم.");
+      toast("أقل من 20 دقيقة، لم تُسجَّل كنوم.", "warn");
       router.back();
       return;
     }
@@ -80,7 +82,7 @@ export default function SleepTrackScreen() {
       </View>
 
       {/* الأسفل */}
-      <View style={{ backgroundColor: "#FFFFFF", borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 18, paddingBottom: insets.bottom + 18, alignItems: "center", gap: 10 }}>
+      <View style={{ backgroundColor: Clr.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 18, paddingBottom: insets.bottom + 18, alignItems: "center", gap: 10 }}>
         <Pressable
           onPress={session ? stop : () => startSession(alarmLabel)}
           accessibilityLabel={session ? "إيقاف التعقب" : "بدء التعقب"}
@@ -92,7 +94,7 @@ export default function SleepTrackScreen() {
         </Pressable>
         {session ? (
           <Pressable onPress={() => Alert.alert("إلغاء الجلسة", "لن تُسجَّل هذه الجلسة.", [{ text: "رجوع", style: "cancel" }, { text: "إلغاء الجلسة", style: "destructive", onPress: () => { cancelSession(); router.back(); } }])}>
-            <Text className="text-xs" style={{ color: "#64748B" }}>
+            <Text className="text-xs" style={{ color: Clr.mute }}>
               إلغاء دون حفظ
             </Text>
           </Pressable>

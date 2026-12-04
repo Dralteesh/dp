@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { memo, useEffect, useId, useMemo, type ReactNode } from "react";
 import { StyleSheet } from "react-native";
 import Animated, {
@@ -71,10 +72,10 @@ const EXIT = FadeOut.duration(1000);
 type Pal = { top: string; bot: string; op: number };
 
 function cloudPal(kind: Kind, night: boolean, ambient: boolean): Pal {
-  if (kind === "clear") return night ? { top: "#B8C2EA", bot: "#7F8AC0", op: 0.2 } : { top: "#FFFFFF", bot: "#E3ECF8", op: ambient ? 0.26 : 0 };
+  if (kind === "clear") return night ? { top: "#B8C2EA", bot: "#7F8AC0", op: 0.2 } : { top: Clr.white, bot: "#E3ECF8", op: ambient ? 0.26 : 0 };
   switch (kind) {
     case "partly":
-      return night ? { top: "#AEB8E0", bot: "#6F7AB0", op: 0.5 } : { top: "#FFFFFF", bot: "#DDE7F4", op: 0.62 };
+      return night ? { top: "#AEB8E0", bot: "#6F7AB0", op: 0.5 } : { top: Clr.white, bot: "#DDE7F4", op: 0.62 };
     case "cloudy":
       return night ? { top: "#8E98B8", bot: "#59627F", op: 0.8 } : { top: "#EAEFF5", bot: "#B7C2D2", op: 0.82 };
     case "fog":
@@ -210,7 +211,7 @@ function Bird({ x, y, delay, reduced }: { x: number; y: number; delay: number; r
   return (
     <Animated.View style={[{ position: "absolute", left: x, top: y }, st]}>
       <Svg width={28} height={14} viewBox="0 0 28 14">
-        <Path d="M0 10Q7 0 14 9Q21 0 28 10" fill="none" stroke="#FFFFFF" strokeWidth={1.8} strokeLinecap="round" strokeOpacity={0.75} />
+        <Path d="M0 10Q7 0 14 9Q21 0 28 10" fill="none" stroke={Clr.white} strokeWidth={1.8} strokeLinecap="round" strokeOpacity={0.75} />
       </Svg>
     </Animated.View>
   );
@@ -380,7 +381,7 @@ function SnowLayer({ W, H, spec, angle }: { W: number; H: number; spec: SnowLaye
       const x = r() * OW;
       const y = rad + r() * (TILE_H - rad * 2);
       const o = spec.op[0] + r() * (spec.op[1] - spec.op[0]);
-      return <Circle key={i} cx={x} cy={y} r={rad} fill="#FFFFFF" fillOpacity={o} />;
+      return <Circle key={i} cx={x} cy={y} r={rad} fill={Clr.white} fillOpacity={o} />;
     });
   }, [OW, spec]);
   return (
@@ -486,7 +487,7 @@ function Flash({ delay, cycle, x, W, zoneTop, zoneBottom, reduced }: { delay: nu
       <Animated.View pointerEvents="none" style={[{ position: "absolute", left: x * W - 40, top: zoneTop - 20, width: 80, height: bh }, bolt]}>
         <Svg width={80} height={bh} viewBox="0 0 100 300" preserveAspectRatio="none">
           <Path d="M58 0L40 92L64 94L32 192L56 194L22 300" fill="none" stroke="#C9D6FF" strokeWidth={9} strokeOpacity={0.3} strokeLinejoin="round" />
-          <Path d="M58 0L40 92L64 94L32 192L56 194L22 300" fill="none" stroke="#FFFFFF" strokeWidth={3} strokeLinejoin="round" />
+          <Path d="M58 0L40 92L64 94L32 192L56 194L22 300" fill="none" stroke={Clr.white} strokeWidth={3} strokeLinejoin="round" />
         </Svg>
       </Animated.View>
     </>

@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo } from "react";
 import { View } from "react-native";
@@ -53,15 +54,15 @@ export function WeekSchedule({ start, input, onShift, onOpen }: Props) {
   return (
     <View className="rounded-[28px] p-4" style={{ backgroundColor: PANEL }}>
       <View className="flex-row items-center justify-between mb-3">
-        <Text w="bold" style={{ fontSize: 26, color: "#FFFFFF" }}>
+        <Text w="bold" style={{ fontSize: 26, color: Clr.white }}>
           الجدول
         </Text>
         <View className="flex-row gap-2">
           <Pressable onPress={() => onShift(-COLS)} hitSlop={8} className="w-9 h-9 rounded-full items-center justify-center" style={{ backgroundColor: "#2B313B" }}>
-            <Ionicons name="chevron-forward" size={18} color="#FFFFFF" />
+            <Ionicons name="chevron-forward" size={18} color={Clr.white} />
           </Pressable>
           <Pressable onPress={() => onShift(COLS)} hitSlop={8} className="w-9 h-9 rounded-full items-center justify-center" style={{ backgroundColor: "#2B313B" }}>
-            <Ionicons name="chevron-back" size={18} color="#FFFFFF" />
+            <Ionicons name="chevron-back" size={18} color={Clr.white} />
           </Pressable>
         </View>
       </View>
@@ -80,7 +81,7 @@ export function WeekSchedule({ start, input, onShift, onOpen }: Props) {
                 className="rounded-full items-center justify-center"
                 style={{ width: 30, height: 30, backgroundColor: isToday ? "#F59E0B" : "transparent" }}
               >
-                <Text w="bold" style={{ color: isToday ? "#1E2229" : "#FFFFFF", fontVariant: ["tabular-nums"] }}>
+                <Text w="bold" style={{ color: isToday ? "#1E2229" : Clr.white, fontVariant: ["tabular-nums"] }}>
                   {d.getDate()}
                 </Text>
               </View>

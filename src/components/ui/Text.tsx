@@ -12,5 +12,5 @@ type Props = TextProps & { w?: Weight; className?: string };
 
 /** نص التطبيق: خط Cairo ولون افتراضي. استخدمه بدل Text من react-native */
 export function Text({ w = "regular", className = "", ...rest }: Props) {
-  return <RNText {...rest} className={`${FAMILY[w]} text-ink ${className}`} />;
+  return <RNText maxFontSizeMultiplier={1.3} {...rest} className={`${FAMILY[w]} text-ink ${className}`} />;
 }

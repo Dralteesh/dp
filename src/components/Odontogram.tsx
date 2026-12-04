@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { type LayoutChangeEvent, View, useWindowDimensions } from "react-native";
@@ -34,7 +35,7 @@ const SELECT_FILL = "#BFE3F7";
 const INK = "#1E3A4F";
 const MUTED = "#6B7A88";
 const EDGE = "#7B8794";
-const TOOTH_TOP = "#FFFFFF";
+const TOOTH_TOP = Clr.white;
 const TOOTH_BOTTOM = "#E6DFCB";
 const SOFT = "rgba(30,58,79,0.08)";
 
@@ -102,7 +103,7 @@ export function Odontogram({ teeth, selected, onSelect, dentition: dentProp, onD
         return (
           <G key={key}>
             <Line x1={sh.cx} y1={sh.cy + sh.h * 0.28} x2={sh.cx} y2={sh.cy - sh.h * 0.12} stroke={col} strokeWidth={u(2.4)} strokeLinecap="round" />
-            <Circle cx={sh.cx} cy={sh.cy - sh.h * 0.2} r={u(5.5)} fill={col} stroke="#FFFFFF" strokeWidth={u(1.2)} />
+            <Circle cx={sh.cx} cy={sh.cy - sh.h * 0.2} r={u(5.5)} fill={col} stroke={Clr.white} strokeWidth={u(1.2)} />
           </G>
         );
       case "circle":
@@ -112,17 +113,17 @@ export function Odontogram({ teeth, selected, onSelect, dentition: dentProp, onD
         const side = mk === "mesial" ? inner : -inner;
         const ex = sh.cx + side * sh.w * 0.5;
         const sweep = side === 1 ? 0 : 1;
-        return <Path key={key} d={`M ${ex} ${sh.cy - r} A ${r} ${r} 0 0 ${sweep} ${ex} ${sh.cy + r} Z`} fill={col} fillOpacity={0.85} stroke="#FFFFFF" strokeWidth={u(1)} />;
+        return <Path key={key} d={`M ${ex} ${sh.cy - r} A ${r} ${r} 0 0 ${sweep} ${ex} ${sh.cy + r} Z`} fill={col} fillOpacity={0.85} stroke={Clr.white} strokeWidth={u(1)} />;
       }
       case "two":
         return (
           <G key={key}>
-            <Circle cx={sh.cx - sh.w * 0.18} cy={sh.cy} r={u(4.5)} fill={col} stroke="#FFFFFF" strokeWidth={u(1)} />
-            <Circle cx={sh.cx + sh.w * 0.18} cy={sh.cy} r={u(4.5)} fill={col} stroke="#FFFFFF" strokeWidth={u(1)} />
+            <Circle cx={sh.cx - sh.w * 0.18} cy={sh.cy} r={u(4.5)} fill={col} stroke={Clr.white} strokeWidth={u(1)} />
+            <Circle cx={sh.cx + sh.w * 0.18} cy={sh.cy} r={u(4.5)} fill={col} stroke={Clr.white} strokeWidth={u(1)} />
           </G>
         );
       case "dot":
-        return <Circle key={key} cx={sh.cx} cy={sh.cy} r={u(5.5)} fill={col} stroke="#FFFFFF" strokeWidth={u(1.4)} />;
+        return <Circle key={key} cx={sh.cx} cy={sh.cy} r={u(5.5)} fill={col} stroke={Clr.white} strokeWidth={u(1.4)} />;
     }
   };
 
@@ -135,7 +136,7 @@ export function Odontogram({ teeth, selected, onSelect, dentition: dentProp, onD
     const inDraft = draft.includes(code);
     const gone = st === "missing" || st === "extraction";
     const fill = active ? SELECT_FILL : meta ? meta.hex : "url(#tg)";
-    const numColor = active ? INK : meta ? "#FFFFFF" : MUTED;
+    const numColor = active ? INK : meta ? Clr.white : MUTED;
     const fs = u(9);
     return (
       <G key={code}>
@@ -152,15 +153,15 @@ export function Odontogram({ teeth, selected, onSelect, dentition: dentProp, onD
             strokeDasharray={gone ? `${u(3)},${u(2)}` : undefined}
           />
           {sh.type.lines.map((ld, i) => (
-            <Path key={i} d={ld} fill="none" stroke={meta ? "#FFFFFF" : EDGE} strokeOpacity={meta ? 0.7 : 0.9} strokeWidth={u(1.2)} strokeLinecap="round" strokeLinejoin="round" />
+            <Path key={i} d={ld} fill="none" stroke={meta ? Clr.white : EDGE} strokeOpacity={meta ? 0.7 : 0.9} strokeWidth={u(1.2)} strokeLinecap="round" strokeLinejoin="round" />
           ))}
         </G>
-        {st === "crown" ? <Line x1={sh.cx - sh.w * 0.38} y1={sh.cy - sh.h * 0.2} x2={sh.cx + sh.w * 0.38} y2={sh.cy - sh.h * 0.2} stroke="#FFFFFF" strokeWidth={u(1.4)} strokeOpacity={0.9} /> : null}
+        {st === "crown" ? <Line x1={sh.cx - sh.w * 0.38} y1={sh.cy - sh.h * 0.2} x2={sh.cx + sh.w * 0.38} y2={sh.cy - sh.h * 0.2} stroke={Clr.white} strokeWidth={u(1.4)} strokeOpacity={0.9} /> : null}
         {st === "implant" ? (
           <G>
-            <Line x1={sh.cx} y1={sh.cy - sh.h * 0.32} x2={sh.cx} y2={sh.cy + sh.h * 0.32} stroke="#FFFFFF" strokeWidth={u(1.4)} strokeOpacity={0.9} />
-            <Line x1={sh.cx - sh.w * 0.2} y1={sh.cy - sh.h * 0.12} x2={sh.cx + sh.w * 0.2} y2={sh.cy - sh.h * 0.12} stroke="#FFFFFF" strokeWidth={u(1.2)} strokeOpacity={0.9} />
-            <Line x1={sh.cx - sh.w * 0.2} y1={sh.cy + sh.h * 0.1} x2={sh.cx + sh.w * 0.2} y2={sh.cy + sh.h * 0.1} stroke="#FFFFFF" strokeWidth={u(1.2)} strokeOpacity={0.9} />
+            <Line x1={sh.cx} y1={sh.cy - sh.h * 0.32} x2={sh.cx} y2={sh.cy + sh.h * 0.32} stroke={Clr.white} strokeWidth={u(1.4)} strokeOpacity={0.9} />
+            <Line x1={sh.cx - sh.w * 0.2} y1={sh.cy - sh.h * 0.12} x2={sh.cx + sh.w * 0.2} y2={sh.cy - sh.h * 0.12} stroke={Clr.white} strokeWidth={u(1.2)} strokeOpacity={0.9} />
+            <Line x1={sh.cx - sh.w * 0.2} y1={sh.cy + sh.h * 0.1} x2={sh.cx + sh.w * 0.2} y2={sh.cy + sh.h * 0.1} stroke={Clr.white} strokeWidth={u(1.2)} strokeOpacity={0.9} />
           </G>
         ) : null}
         {gone ? <Line x1={sh.cx - sh.w * 0.5} y1={sh.cy} x2={sh.cx + sh.w * 0.5} y2={sh.cy} stroke={INK} strokeWidth={u(1.4)} strokeOpacity={0.6} /> : null}
@@ -184,7 +185,7 @@ export function Odontogram({ teeth, selected, onSelect, dentition: dentProp, onD
     return (
       <G key={key}>
         {d ? <Path d={d} fill="none" stroke={BRIDGE_COLOR} strokeOpacity={dashed ? 0.7 : 0.55} strokeWidth={u(8)} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dashed ? `${u(10)},${u(7)}` : undefined} /> : null}
-        {codes.map((c) => (shapes[c] ? <Circle key={c} cx={shapes[c].cx} cy={shapes[c].cy} r={u(4.5)} fill={BRIDGE_COLOR} stroke="#FFFFFF" strokeWidth={u(1.2)} /> : null))}
+        {codes.map((c) => (shapes[c] ? <Circle key={c} cx={shapes[c].cx} cy={shapes[c].cy} r={u(4.5)} fill={BRIDGE_COLOR} stroke={Clr.white} strokeWidth={u(1.2)} /> : null))}
       </G>
     );
   };
@@ -223,7 +224,7 @@ export function Odontogram({ teeth, selected, onSelect, dentition: dentProp, onD
       style={{ paddingHorizontal: 14, paddingVertical: 5, borderRadius: 14, backgroundColor: dentition === id ? INK : "transparent" }}
       accessibilityLabel={label}
     >
-      <Text w="semi" style={{ fontSize: 12, color: dentition === id ? "#FFFFFF" : INK }}>
+      <Text w="semi" style={{ fontSize: 12, color: dentition === id ? Clr.white : INK }}>
         {label}
       </Text>
     </Pressable>
@@ -288,8 +289,8 @@ export function Odontogram({ teeth, selected, onSelect, dentition: dentProp, onD
               }}
               style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: chainMode ? BRIDGE_COLOR : SOFT }}
             >
-              <Ionicons name="link" size={15} color={chainMode ? "#FFFFFF" : INK} />
-              <Text w="semi" style={{ fontSize: 12.5, color: chainMode ? "#FFFFFF" : INK }}>
+              <Ionicons name="link" size={15} color={chainMode ? Clr.white : INK} />
+              <Text w="semi" style={{ fontSize: 12.5, color: chainMode ? Clr.white : INK }}>
                 {chainMode ? "إلغاء الجسر" : "جسر / تجبير"}
               </Text>
             </Pressable>
@@ -314,7 +315,7 @@ export function Odontogram({ teeth, selected, onSelect, dentition: dentProp, onD
                 <Ionicons name="backspace-outline" size={22} color={INK} />
               </Pressable>
               <Pressable onPress={saveDraft} disabled={draft.length < 2} style={{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: 14, backgroundColor: draft.length < 2 ? "#C9C3B2" : BRIDGE_COLOR }}>
-                <Text w="bold" style={{ fontSize: 12.5, color: "#FFFFFF" }}>
+                <Text w="bold" style={{ fontSize: 12.5, color: Clr.white }}>
                   حفظ الجسر
                 </Text>
               </Pressable>

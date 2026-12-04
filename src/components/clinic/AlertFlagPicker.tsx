@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { View } from "react-native";
 import { Chip } from "@/components/ui/Chip";
 import { FieldRow } from "@/components/ui/Field";
@@ -15,7 +16,7 @@ export function AlertFlagPicker({ value, onChange }: { value: AlertFlag[]; onCha
             key={f}
             label={ALERT_META[f].label}
             selected={value.includes(f)}
-            color={ALERT_META[f].level === "high" ? "#DC2626" : "#D97706"}
+            color={ALERT_META[f].level === "high" ? Clr.bad : "#D97706"}
             onPress={() => toggle(f)}
           />
         ))}

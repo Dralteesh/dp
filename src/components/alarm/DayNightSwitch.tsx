@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useRef } from "react";
 import { Animated, Easing, View } from "react-native";
@@ -36,7 +37,7 @@ export function DayNightSwitch({ pm, onToggle }: { pm: boolean; onToggle: () => 
           borderRadius: H / 2,
           overflow: "hidden",
           borderWidth: 2,
-          borderColor: "#CBD5E1",
+          borderColor: Clr.line2,
           backgroundColor: "#16203A",
         }}
       >
@@ -90,7 +91,7 @@ export function DayNightSwitch({ pm, onToggle }: { pm: boolean; onToggle: () => 
           </Animated.View>
         </Animated.View>
       </Pressable>
-      <Text w="semi" style={{ fontSize: 11, color: "#64748B", marginTop: 3 }}>
+      <Text w="semi" style={{ fontSize: 11, color: Clr.mute, marginTop: 3 }}>
         {pm ? "مساءً" : "صباحًا"}
       </Text>
     </View>

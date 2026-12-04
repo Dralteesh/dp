@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { PressableScale } from "@/components/ui/PressableScale";
@@ -14,7 +15,7 @@ type Props = {
 };
 
 /** زر عائم أسفل الشاشة (فوق شريط التبويبات) */
-export function Fab({ onPress, icon = "add", color = "#6366F1", iconColor = "#FFFFFF", bottom = 28 }: Props) {
+export function Fab({ onPress, icon = "add", color = "#6366F1", iconColor = Clr.white, bottom = 28 }: Props) {
   return (
     <View style={{ position: "absolute", bottom, ...fabSide() }} pointerEvents="box-none">
       <PressableScale

@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Image, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { IconName } from "@/constants/shiftTypes";
@@ -13,7 +14,7 @@ export function Logo({
   uri,
   size = 40,
   icon = "medkit",
-  bg = "#0F172A",
+  bg = Clr.ink,
   app,
   clinic,
 }: {
@@ -43,7 +44,7 @@ export function Logo({
     <View
       style={{ width: size, height: size, borderRadius: r, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}
     >
-      <Ionicons name={icon} size={size * 0.52} color="#FFFFFF" />
+      <Ionicons name={icon} size={size * 0.52} color={Clr.white} />
     </View>
   );
 }

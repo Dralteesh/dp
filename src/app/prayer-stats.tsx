@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { View } from "react-native";
 import { Screen } from "@/components/ui/Screen";
 import { Card } from "@/components/ui/Card";
@@ -8,7 +9,7 @@ import { FARD, PRAYER_LABELS } from "@/lib/prayer";
 import { bestStreak, countDay, currentStreak, perPrayer, rangeStats } from "@/lib/prayerStats";
 import { usePrayerLog } from "@/store/usePrayerLog";
 
-const GREEN = "#16A34A";
+const GREEN = Clr.good;
 const pct = (r: number) => `${Math.round(r * 100)}%`;
 
 function Stat({ label, value }: { label: string; value: string }) {

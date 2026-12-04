@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useMemo } from "react";
 import { Linking, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -54,14 +55,14 @@ export function PatientStatusHeader({ patientId }: { patientId: string }) {
       <View className="flex-row gap-2">
         {cell("calendar-outline", "الموعد القادم", next ? `${fmtDateShort(next.date)} ${fmtTime(next.startTime)}` : "لا يوجد", next ? "#2563EB" : "#D97706")}
         {cell("clipboard-outline", "المتبقي من الخطة", sum.open ? `${sum.open} بند • ${fmtMoney(sum.openCost, currency)}` : "لا بنود مفتوحة", "#0F766E")}
-        {cell("wallet-outline", "الرصيد", bal.balance > 0 ? fmtMoney(bal.balance, currency) : "مسدَّد", bal.balance > 0 ? "#DC2626" : "#16A34A")}
+        {cell("wallet-outline", "الرصيد", bal.balance > 0 ? fmtMoney(bal.balance, currency) : "مسدَّد", bal.balance > 0 ? Clr.bad : Clr.good)}
       </View>
       {bal.balance > 0 && patient?.phone ? (
         <View className="flex-row mt-2">
           <Chip
             label="تذكير واتساب بالمتبقي"
             icon="logo-whatsapp"
-            color="#16A34A"
+            color={Clr.good}
             onPress={() =>
               Linking.openURL(whatsappLink(patient.phone!, `السلام عليكم ${patient.name}، المتبقي لك من حساب العلاج ${fmtMoney(bal.balance, currency)}${clinicName ? ` لدى ${clinicName}` : ""}. شكرًا لك.`))
             }

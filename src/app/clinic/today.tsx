@@ -1,5 +1,6 @@
+import { Clr } from "@/design/ui";
 import { useMemo, useState } from "react";
-import { Alert, Linking, View } from "react-native";
+import { Linking, View } from "react-native";
 import { useRouter } from "expo-router";
 import { MoneyField, useMoneyInput } from "@/components/MoneyField";
 import { MedicalAlertBar } from "@/components/clinic/MedicalAlertBar";
@@ -9,6 +10,8 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
+import { success, warn } from "@/lib/haptics";
+import { toast } from "@/store/useToast";
 import { Sheet } from "@/components/ui/Sheet";
 import { Text } from "@/components/ui/Text";
 import { STATUS_META } from "@/constants/clinic";
@@ -67,21 +70,33 @@ export default function TodayScreen() {
     plans.flatMap((p) => p.items).filter((i) => ids?.includes(i.id) && !i.done).reduce((a, i) => a + itemNet(i), 0);
   const expected = list.reduce((a, x) => a + costOf(x.planItemIds), 0);
   const doneCount = list.filter((a) => a.status === "done").length;
+  /** أول موعد لم ينتهِ: يُعلَّم «التالي» ليعرف الطبيب أين وصل */
+  const nextId = list.find((a) => a.status !== "done")?.id;
 
   const finish = (id: string) => {
     const a = appointments.find((x) => x.id === id);
     if (!a) return;
     if (visitNeedsSheet(a)) setVisitFor(id);
-    else setStatus(id, "done");
+    else {
+      setStatus(id, "done");
+      success();
+      toast("تم إنهاء الزيارة", "success");
+    }
   };
 
   const pay = () => {
     const a = appointments.find((x) => x.id === payFor);
     const r = money.result();
-    if (!a || !r) return Alert.alert("المبلغ غير صالح", money.cur === "usd" ? "اكتب مبلغًا وسعر الدولار." : "اكتب مبلغًا أكبر من صفر.");
+    if (!a || !r) {
+      warn();
+      toast(money.cur === "usd" ? "اكتب مبلغًا وسعر الدولار" : "اكتب مبلغًا أكبر من صفر", "warn");
+      return;
+    }
     addPayment({ patientId: a.patientId, date: today, amount: r.amount, foreign: r.foreign, note: "دفعة عند الزيارة" });
     money.reset();
     setPayFor(null);
+    success();
+    toast("سُجّلت الدفعة", "success");
   };
 
   return (
@@ -111,15 +126,24 @@ export default function TodayScreen() {
                       {teeth.length ? ` • سن ${[...new Set(teeth)].join("،")}` : ""}
                     </Text>
                   </View>
-                  <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: st.soft }}>
-                    <Text w="semi" className="text-xs" style={{ color: st.hex }}>
-                      {st.label}
-                    </Text>
+                  <View className="items-end gap-1">
+                    {a.id === nextId ? (
+                      <View className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: green }}>
+                        <Text w="bold" className="text-xs" style={{ color: Clr.white }}>
+                          التالي
+                        </Text>
+                      </View>
+                    ) : null}
+                    <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: st.soft }}>
+                      <Text w="semi" className="text-xs" style={{ color: st.hex }}>
+                        {st.label}
+                      </Text>
+                    </View>
                   </View>
                 </View>
                 {p ? <MedicalAlertBar patient={p} compact /> : null}
                 {seesMoney ? (
-                  <Text className="text-xs mt-1.5" style={{ color: bal > 0 ? "#DC2626" : "#16A34A" }}>
+                  <Text className="text-xs mt-1.5" style={{ color: bal > 0 ? Clr.bad : Clr.good }}>
                     {bal > 0 ? `على المريض ${fmtMoney(bal, currency)}` : "حسابه مسدَّد"}
                     {costOf(a.planItemIds) ? ` • تكلفة اليوم ${fmtMoney(costOf(a.planItemIds), currency)}` : ""}
                   </Text>
@@ -159,7 +183,7 @@ export default function TodayScreen() {
                     <Text className="text-xs text-muted">{fmtTime(a.startTime)} • {a.procedure}</Text>
                   </View>
                   {p?.phone ? (
-                    <Chip label="واتساب" icon="logo-whatsapp" color="#16A34A" onPress={() => Linking.openURL(whatsappLink(p.phone!, confirmMessage(p.name, a.date, a.startTime, clinicName)))} />
+                    <Chip label="واتساب" icon="logo-whatsapp" color={Clr.good} onPress={() => Linking.openURL(whatsappLink(p.phone!, confirmMessage(p.name, a.date, a.startTime, clinicName)))} />
                   ) : (
                     <Text className="text-xs text-muted">لا رقم</Text>
                   )}

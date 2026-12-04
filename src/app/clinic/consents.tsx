@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
@@ -68,8 +69,8 @@ function ConsentsScreen() {
                   <Text w="bold">{c.title}</Text>
                   <Text className="text-xs text-muted">{fmtDateShort(c.date)}</Text>
                 </View>
-                <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: c.signed ? "#DCFCE7" : "#FEF3C7" }}>
-                  <Text w="semi" className="text-xs" style={{ color: c.signed ? "#166534" : "#92400E" }}>
+                <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: c.signed ? Clr.goodBg : Clr.warnBg }}>
+                  <Text w="semi" className="text-xs" style={{ color: c.signed ? "#166534" : Clr.warnInk }}>
                     {c.signed ? "موقَّع" : "بانتظار التوقيع"}
                   </Text>
                 </View>
@@ -88,7 +89,7 @@ function ConsentsScreen() {
                     ])
                   }
                 >
-                  <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+                  <Ionicons name="trash-outline" size={18} color={Clr.faint} />
                 </Pressable>
               </View>
             </Card>

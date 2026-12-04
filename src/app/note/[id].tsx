@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, TextInput, View } from "react-native";
@@ -66,7 +67,7 @@ export default function NoteEditor() {
     <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: color || screenBg() }}>
       <View className="flex-row items-center gap-3 px-4 pt-2 pb-2">
         <Pressable onPress={() => router.back()} hitSlop={10} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.07)" }}>
-          <Ionicons name="arrow-forward" size={20} color="#0F172A" />
+          <Ionicons name="arrow-forward" size={20} color={Clr.ink} />
         </Pressable>
         <View className="flex-1" />
         <Pressable
@@ -75,10 +76,10 @@ export default function NoteEditor() {
           className="w-10 h-10 rounded-full items-center justify-center"
           style={{ backgroundColor: "rgba(0,0,0,0.07)" }}
         >
-          <Ionicons name={current?.pinned ? "pin" : "pin-outline"} size={20} color="#0E6FA5" />
+          <Ionicons name={current?.pinned ? "pin" : "pin-outline"} size={20} color={Clr.accent} />
         </Pressable>
         <Pressable hitSlop={10} onPress={del} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.07)" }}>
-          <Ionicons name="trash-outline" size={20} color="#DC2626" />
+          <Ionicons name="trash-outline" size={20} color={Clr.bad} />
         </Pressable>
       </View>
 
@@ -87,17 +88,17 @@ export default function NoteEditor() {
           value={title}
           onChangeText={setTitle}
           placeholder="العنوان"
-          placeholderTextColor="#94A3B8"
-          style={{ fontFamily: "Cairo_700Bold", fontSize: 26, color: "#0F172A", textAlign: inputAlign(), paddingVertical: 6 }}
+          placeholderTextColor={Clr.faint}
+          style={{ fontFamily: "Cairo_700Bold", fontSize: 26, color: Clr.ink, textAlign: inputAlign(), paddingVertical: 6 }}
         />
         <TextInput
           value={text}
           onChangeText={setText}
           placeholder="اكتب ملاحظتك..."
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={Clr.faint}
           multiline
           autoFocus={!existing}
-          style={{ fontFamily: "Cairo_400Regular", fontSize: 17, lineHeight: 30, color: "#0F172A", textAlign: inputAlign(), minHeight: 280, textAlignVertical: "top" }}
+          style={{ fontFamily: "Cairo_400Regular", fontSize: 17, lineHeight: 30, color: Clr.ink, textAlign: inputAlign(), minHeight: 280, textAlignVertical: "top" }}
         />
 
         <Text w="semi" className="text-sm text-slate-600 mt-4 mb-2">
@@ -107,14 +108,14 @@ export default function NoteEditor() {
           {NOTE_COLORS.map((c) => (
             <Pressable
               key={c}
-              onPress={() => setColor(c === "#FFFFFF" ? "" : c)}
+              onPress={() => setColor(c === Clr.white ? "" : c)}
               style={{
                 width: 34,
                 height: 34,
                 borderRadius: 17,
                 backgroundColor: c,
-                borderWidth: (color || "#FFFFFF") === c ? 3 : 1,
-                borderColor: (color || "#FFFFFF") === c ? "#0E6FA5" : "#0B4F73",
+                borderWidth: (color || Clr.white) === c ? 3 : 1,
+                borderColor: (color || Clr.white) === c ? Clr.accent : "#0B4F73",
               }}
             />
           ))}

@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 import { MoneyField, useMoneyInput } from "@/components/MoneyField";
@@ -47,10 +49,10 @@ export function MoneyAddSheet({ visible, onClose, mode, patientId: initialPatien
   }, [visible]);
 
   const save = () => {
-    if (!patientId) return Alert.alert("اختر المريض");
+    if (!patientId) return toast("اختر المريض", "warn");
     const r = m.result();
-    if (!r) return Alert.alert("أدخل المبلغ", "المبلغ مطلوب (وسعر الدولار إن كان بالدولار).");
-    if (step === "refund" && !note.trim()) return Alert.alert("سبب الاسترداد", "اكتب سبب الاسترداد (مطلوب).");
+    if (!r) return toast("المبلغ مطلوب (وسعر الدولار إن كان بالدولار).", "warn");
+    if (step === "refund" && !note.trim()) return toast("اكتب سبب الاسترداد (مطلوب).", "warn");
     confirmIfClosed(date, step === "refund" ? "الاسترداد" : step === "payment" ? "الدفعة" : "الذمة", () => commit(patientId, r));
   };
 
@@ -100,14 +102,14 @@ export function MoneyAddSheet({ visible, onClose, mode, patientId: initialPatien
             <>
               <Field label="البيان" value={desc} onChangeText={setDesc} placeholder="مثال: علاج سابق / مستلزمات" />
               <View className="flex-row mb-3">
-                <Chip label="رصيد سابق (قبل التطبيق)" icon={previous ? "checkmark" : undefined} selected={previous} color="#0E6FA5" onPress={() => setPrevious((v) => !v)} />
+                <Chip label="رصيد سابق (قبل التطبيق)" icon={previous ? "checkmark" : undefined} selected={previous} color={Clr.accent} onPress={() => setPrevious((v) => !v)} />
               </View>
             </>
           ) : null}
           <DateField label={step === "payment" ? "تاريخ الدفع" : step === "refund" ? "تاريخ الاسترداد" : "التاريخ"} value={date} onChange={(v) => v && setDate(v)} />
           {step === "payment" ? (
             <View className="flex-row mb-3">
-              <Chip label="إرسال إيصال PDF بعد الحفظ" icon={withReceipt ? "checkmark" : "share-outline"} selected={withReceipt} color="#0E6FA5" onPress={() => setWithReceipt((v) => !v)} />
+              <Chip label="إرسال إيصال PDF بعد الحفظ" icon={withReceipt ? "checkmark" : "share-outline"} selected={withReceipt} color={Clr.accent} onPress={() => setWithReceipt((v) => !v)} />
             </View>
           ) : null}
           <Field label={step === "refund" ? "سبب الاسترداد (مطلوب)" : "ملاحظة (اختياري)"} value={note} onChangeText={setNote} placeholder={step === "payment" ? "مثال: دفعة أولى" : step === "refund" ? "مثال: إلغاء العلاج" : ""} />

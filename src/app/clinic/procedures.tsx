@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, Image, View } from "react-native";
@@ -82,7 +84,7 @@ function Row({ item, index, count, activeIdx, overIdx, dragY, onReorder, onEdit,
       <View className="flex-row items-center gap-2 bg-surface border border-line rounded-2xl px-2" style={{ height: ROW_H - 8 }}>
         <GestureDetector gesture={pan}>
           <View className="w-9 h-10 items-center justify-center" accessibilityLabel="اسحب لإعادة الترتيب">
-            <Ionicons name="reorder-three" size={24} color="#94A3B8" />
+            <Ionicons name="reorder-three" size={24} color={Clr.faint} />
           </View>
         </GestureDetector>
         <Pressable onPress={onEdit} className="flex-1 flex-row items-center gap-3">
@@ -95,7 +97,7 @@ function Row({ item, index, count, activeIdx, overIdx, dragY, onReorder, onEdit,
           </View>
         </Pressable>
         <Pressable onPress={onDelete} hitSlop={8} className="w-9 h-10 items-center justify-center" accessibilityLabel="حذف">
-          <Ionicons name="trash-outline" size={19} color="#DC2626" />
+          <Ionicons name="trash-outline" size={19} color={Clr.bad} />
         </Pressable>
       </View>
     </Animated.View>
@@ -149,9 +151,9 @@ export default function ProceduresScreen() {
     if (!form) return;
     const name = form.name.trim();
     const minutes = Math.round(Number(form.minutes.replace(/[^\d.]/g, "")));
-    if (!name) return Alert.alert("اكتب اسم الإجراء");
-    if (!minutes || minutes < 5 || minutes > 600) return Alert.alert("المدة بين 5 و600 دقيقة");
-    if (list.some((p) => p.id !== form.id && p.name.trim() === name)) return Alert.alert("هذا الاسم موجود");
+    if (!name) return toast("اكتب اسم الإجراء", "warn");
+    if (!minutes || minutes < 5 || minutes > 600) return toast("المدة بين 5 و600 دقيقة", "warn");
+    if (list.some((p) => p.id !== form.id && p.name.trim() === name)) return toast("هذا الاسم موجود", "warn");
     const keywords = form.keywords
       .split(/[,،\n]/)
       .map((k) => k.trim())
@@ -165,9 +167,9 @@ export default function ProceduresScreen() {
     <Pressable
       onPress={() => setTab(id)}
       className="flex-1 items-center py-2 rounded-xl"
-      style={{ backgroundColor: tab === id ? hex : "#F1F5F9" }}
+      style={{ backgroundColor: tab === id ? hex : Clr.bgSoft }}
     >
-      <Text w="semi" className="text-xs" style={{ color: tab === id ? "#FFFFFF" : "#475569" }}>
+      <Text w="semi" className="text-xs" style={{ color: tab === id ? Clr.white : Clr.soft }}>
         {label}
       </Text>
     </Pressable>
@@ -246,9 +248,9 @@ export default function ProceduresScreen() {
                         key={n}
                         onPress={() => setForm({ ...form, icon: { kind: "ionicon", name: n } })}
                         className="w-11 h-11 rounded-xl items-center justify-center"
-                        style={{ backgroundColor: on ? hex : "#F1F5F9" }}
+                        style={{ backgroundColor: on ? hex : Clr.bgSoft }}
                       >
-                        <Ionicons name={n as never} size={22} color={on ? "#FFFFFF" : "#334155"} />
+                        <Ionicons name={n as never} size={22} color={on ? Clr.white : "#334155"} />
                       </Pressable>
                     );
                   })}

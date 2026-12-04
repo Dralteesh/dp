@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
@@ -104,7 +105,7 @@ function ProfitScreen() {
   const Stat = ({ label, value, color }: { label: string; value: number; color?: string }) => (
     <View style={{ width: "50%" }} className="mb-2">
       <Text className="text-xs text-muted">{label}</Text>
-      <Text w="bold" style={{ color: color ?? "#0F172A" }}>{fmtMoney(value, currency)}</Text>
+      <Text w="bold" style={{ color: color ?? Clr.ink }}>{fmtMoney(value, currency)}</Text>
     </View>
   );
 
@@ -112,11 +113,11 @@ function ProfitScreen() {
     <Screen title="الربح الشهري" subtitle={monthLabel(month)} back>
       <View className="flex-row items-center justify-between mb-3">
         <Pressable hitSlop={10} onPress={() => setMonth(shiftMonth(month, -1))} accessibilityLabel="الشهر السابق">
-          <Ionicons name="chevron-forward" size={24} color="#475569" />
+          <Ionicons name="chevron-forward" size={24} color={Clr.soft} />
         </Pressable>
         <Text w="bold">{monthLabel(month)}</Text>
         <Pressable hitSlop={10} disabled={month >= nowMonth} onPress={() => setMonth(shiftMonth(month, 1))} accessibilityLabel="الشهر التالي">
-          <Ionicons name="chevron-back" size={24} color={month >= nowMonth ? "#CBD5E1" : "#475569"} />
+          <Ionicons name="chevron-back" size={24} color={month >= nowMonth ? Clr.line2 : Clr.soft} />
         </Pressable>
       </View>
 
@@ -124,9 +125,9 @@ function ProfitScreen() {
 
       <Card className="mb-3">
         <View className="flex-row flex-wrap">
-          <Stat label="المقبوض (صافي)" value={r.collected} color="#16A34A" />
-          <Stat label="المصاريف" value={r.expenses} color="#DC2626" />
-          <Stat label="صافي الربح" value={r.net} color={r.net >= 0 ? "#16A34A" : "#DC2626"} />
+          <Stat label="المقبوض (صافي)" value={r.collected} color={Clr.good} />
+          <Stat label="المصاريف" value={r.expenses} color={Clr.bad} />
+          <Stat label="صافي الربح" value={r.net} color={r.net >= 0 ? Clr.good : Clr.bad} />
           <Stat label="المستحق الجديد" value={r.charged} />
         </View>
         {r.refunds > 0 ? <Text className="text-xs text-muted">منها استرداد {fmtMoney(r.refunds, currency)}</Text> : null}

@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -45,13 +46,13 @@ export function TimelinePrefsPanel() {
           </View>
           <View className="flex-row items-center gap-2">
             <Pressable onPress={() => set({ [r.key]: clamp(r, tl[r.key] - r.step) } as Partial<TimelinePrefs>)} hitSlop={6} className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center" accessibilityLabel="أنقص">
-              <Ionicons name="remove" size={18} color="#0F172A" />
+              <Ionicons name="remove" size={18} color={Clr.ink} />
             </Pressable>
             <Text w="bold" className="text-center" style={{ minWidth: 52, fontVariant: ["tabular-nums"] }}>
               {tl[r.key]} {r.unit}
             </Text>
             <Pressable onPress={() => set({ [r.key]: clamp(r, tl[r.key] + r.step) } as Partial<TimelinePrefs>)} hitSlop={6} className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center" accessibilityLabel="زِد">
-              <Ionicons name="add" size={18} color="#0F172A" />
+              <Ionicons name="add" size={18} color={Clr.ink} />
             </Pressable>
           </View>
         </View>

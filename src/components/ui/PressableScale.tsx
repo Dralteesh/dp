@@ -1,6 +1,7 @@
 import { Pressable } from "@/components/ui/Press";
 import type { ReactNode } from "react";
 import { type StyleProp, type ViewStyle } from "react-native";
+import { tap } from "@/lib/haptics";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
 type Props = {
@@ -13,6 +14,10 @@ type Props = {
   /** صنف للمحتوى المتحرّك (الشكل: خلفية، حواف ...) */
   className?: string;
   style?: StyleProp<ViewStyle>;
+  /** اهتزاز خفيف عند الضغط (افتراضيًا مفعّل للأزرار الرئيسية فقط عبر Button) */
+  haptic?: boolean;
+  accessibilityLabel?: string;
+  accessibilityRole?: "button" | "link" | "tab" | "none";
 };
 
 /** ضغطة تفاعلية: يتقلّص العنصر قليلًا عند اللمس */
@@ -24,6 +29,9 @@ export function PressableScale({
   containerClassName,
   className,
   style,
+  haptic,
+  accessibilityLabel,
+  accessibilityRole = "button",
 }: Props) {
   const scale = useSharedValue(1);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -32,7 +40,17 @@ export function PressableScale({
     <Pressable
       className={containerClassName}
       disabled={disabled}
-      onPress={onPress}
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: !!disabled }}
+      onPress={
+        onPress && haptic
+          ? () => {
+              tap();
+              onPress();
+            }
+          : onPress
+      }
       onLongPress={onLongPress}
       onPressIn={() => {
         scale.value = withSpring(0.96, { damping: 15, stiffness: 300 });

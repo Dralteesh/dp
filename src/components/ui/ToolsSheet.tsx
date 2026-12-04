@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
@@ -8,6 +9,7 @@ import { PressableScale } from "@/components/ui/PressableScale";
 import { Sheet } from "@/components/ui/Sheet";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
+import { useRecents } from "@/store/useRecents";
 
 export type Tool = { id: string; label: string; icon: string; path: string; params?: Record<string, string> };
 
@@ -53,6 +55,7 @@ export function ToolsSheet({ visible, onClose, title, tools, defaultIds, saved, 
   };
   const open = (t: Tool) => {
     close();
+    useRecents.getState().push({ href: t.path, title: t.label, icon: t.icon });
     router.push((t.params ? { pathname: t.path, params: t.params } : t.path) as never);
   };
 
@@ -72,11 +75,11 @@ export function ToolsSheet({ visible, onClose, title, tools, defaultIds, saved, 
           onPress={() => setEditing((e) => !e)}
           hitSlop={8}
           className="flex-row items-center gap-1.5 rounded-full px-3 py-1.5"
-          style={{ backgroundColor: editing ? COL.hex : "#F1F5F9" }}
+          style={{ backgroundColor: editing ? COL.hex : Clr.bgSoft }}
           accessibilityLabel={editing ? "تم" : "تعديل"}
         >
-          <Ionicons name={editing ? "checkmark" : "pencil"} size={15} color={editing ? "#FFFFFF" : "#0F172A"} />
-          <Text w="semi" className="text-xs" style={{ color: editing ? "#FFFFFF" : "#0F172A" }}>
+          <Ionicons name={editing ? "checkmark" : "pencil"} size={15} color={editing ? Clr.white : Clr.ink} />
+          <Text w="semi" className="text-xs" style={{ color: editing ? Clr.white : Clr.ink }}>
             {editing ? "تم" : "تعديل"}
           </Text>
         </Pressable>
@@ -113,13 +116,13 @@ export function ToolsSheet({ visible, onClose, title, tools, defaultIds, saved, 
                 {t.label}
               </Text>
               <Pressable onPress={() => move(i, -1)} hitSlop={6} disabled={i === 0} style={{ opacity: i === 0 ? 0.3 : 1 }} className="w-8 h-9 items-center justify-center" accessibilityLabel="أعلى">
-                <Ionicons name="chevron-up" size={20} color="#475569" />
+                <Ionicons name="chevron-up" size={20} color={Clr.soft} />
               </Pressable>
               <Pressable onPress={() => move(i, 1)} hitSlop={6} disabled={i === shown.length - 1} style={{ opacity: i === shown.length - 1 ? 0.3 : 1 }} className="w-8 h-9 items-center justify-center" accessibilityLabel="أسفل">
-                <Ionicons name="chevron-down" size={20} color="#475569" />
+                <Ionicons name="chevron-down" size={20} color={Clr.soft} />
               </Pressable>
               <Pressable onPress={() => save(ids.filter((x) => x !== t.id))} hitSlop={6} className="w-8 h-9 items-center justify-center" accessibilityLabel="إزالة">
-                <Ionicons name="remove-circle" size={24} color="#DC2626" />
+                <Ionicons name="remove-circle" size={24} color={Clr.bad} />
               </Pressable>
             </View>
           ))}
@@ -136,7 +139,7 @@ export function ToolsSheet({ visible, onClose, title, tools, defaultIds, saved, 
                     {t.label}
                   </Text>
                   <Pressable onPress={() => save([...ids, t.id])} hitSlop={6} className="w-8 h-9 items-center justify-center" accessibilityLabel="إضافة">
-                    <Ionicons name="add-circle" size={26} color="#16A34A" />
+                    <Ionicons name="add-circle" size={26} color={Clr.good} />
                   </Pressable>
                 </View>
               ))}

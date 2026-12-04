@@ -1,3 +1,4 @@
+import { deleteTaskWithUndo } from "@/lib/undoDelete";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { DateField } from "@/components/pickers";
@@ -19,7 +20,6 @@ type Props = {
 export function TaskSheet({ visible, task, onClose }: Props) {
   const addTask = usePlanner((s) => s.addTask);
   const updateTask = usePlanner((s) => s.updateTask);
-  const removeTask = usePlanner((s) => s.removeTask);
 
   const [title, setTitle] = useState("");
   const [priority, setPriority] = useState<Priority>("normal");
@@ -73,8 +73,8 @@ export function TaskSheet({ visible, task, onClose }: Props) {
             variant="danger"
             icon="trash-outline"
             onPress={() => {
-              removeTask(task.id);
               onClose();
+              deleteTaskWithUndo(task.id);
             }}
           />
         ) : null}

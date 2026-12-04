@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { ActivityIndicator, Alert, View } from "react-native";
@@ -9,7 +10,7 @@ import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useZim, type ZimItem } from "@/store/useZim";
 
-const BLUE = "#0E6FA5";
+const BLUE = Clr.accent;
 const fmtSize = (b: number) => (b > 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b > 1e6 ? `${Math.round(b / 1e6)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
 
 /** ملفات ZIM: ويكيبيديا وغيرها (صيغة Kiwix) تُقرأ بلا إنترنت */
@@ -74,7 +75,7 @@ export default function ZimLibrary() {
                 </Text>
               ) : null}
             </View>
-            <Ionicons name="chevron-back" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-back" size={18} color={Clr.faint} />
           </Pressable>
         ))
       )}

@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useRef, useState } from "react";
 import { type GestureResponderEvent, Modal, PanResponder, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -70,7 +71,7 @@ export function SignaturePad({ visible, title = "التوقيع", onSave, onCanc
           <View
             {...pan.panHandlers}
             onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-            style={{ height: H, borderRadius: 16, borderWidth: 1.5, borderColor: "#CBD5E1", backgroundColor: "#F8FAFC", overflow: "hidden" }}
+            style={{ height: H, borderRadius: 16, borderWidth: 1.5, borderColor: Clr.line2, backgroundColor: "#F8FAFC", overflow: "hidden" }}
           >
             <Svg width="100%" height={H} pointerEvents="none">
               {[...paths, live].filter(Boolean).map((d, i) => (

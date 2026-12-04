@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { Modal, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,7 +11,7 @@ export function ShortcutMenuHost() {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={hide} statusBarTranslucent>
       <Pressable style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.45)", justifyContent: "center", paddingHorizontal: 36 }} onPress={hide}>
-        <View style={{ backgroundColor: "#FFFFFF", borderRadius: 26, padding: 10, elevation: 12 }}>
+        <View style={{ backgroundColor: Clr.white, borderRadius: 26, padding: 10, elevation: 12 }}>
           {title ? (
             <Text w="bold" className="text-center text-muted text-xs" style={{ paddingVertical: 8 }}>
               {title}
@@ -35,7 +36,7 @@ export function ShortcutMenuHost() {
               })}
             >
               <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#D6EBF7", alignItems: "center", justifyContent: "center" }}>
-                <Ionicons name={it.icon as never} size={19} color="#0E6FA5" />
+                <Ionicons name={it.icon as never} size={19} color={Clr.accent} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text w="semi" className="text-base">

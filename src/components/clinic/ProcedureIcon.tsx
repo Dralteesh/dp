@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Image, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { TREATMENT_ICONS } from "@/constants/icons";
@@ -8,7 +9,7 @@ import type { ProcedureIcon as Icon } from "@/types";
 type IconProps = { icon: Icon; size?: number; color?: string };
 
 /** يرسم أيقونة إجراء: ملف مرسل مع التطبيق، أو Ionicons، أو صورة اختارها المستخدم */
-export function ProcedureGlyph({ icon, size = 40, color = "#0E6FA5" }: IconProps) {
+export function ProcedureGlyph({ icon, size = 40, color = Clr.accent }: IconProps) {
   if (icon.kind === "asset") {
     const src = TREATMENT_ICONS[icon.key];
     if (src) return <Image source={src} style={{ width: size, height: size }} resizeMode="contain" />;

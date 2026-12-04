@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { View } from "react-native";
 import Animated, {
@@ -55,14 +56,14 @@ export function TaskItem({ task, onToggle, onPress }: Props) {
                 height: 28,
                 borderRadius: 14,
                 borderWidth: 2,
-                borderColor: task.done ? "#16A34A" : typeHex ?? "#CBD5E1",
-                backgroundColor: task.done ? "#16A34A" : "transparent",
+                borderColor: task.done ? Clr.good : typeHex ?? Clr.line2,
+                backgroundColor: task.done ? Clr.good : "transparent",
                 alignItems: "center",
                 justifyContent: "center",
               },
             ]}
           >
-            {task.done ? <Ionicons name="checkmark" size={18} color="#FFFFFF" /> : null}
+            {task.done ? <Ionicons name="checkmark" size={18} color={Clr.white} /> : null}
           </Animated.View>
         </Pressable>
 
@@ -72,7 +73,7 @@ export function TaskItem({ task, onToggle, onPress }: Props) {
             numberOfLines={2}
             style={{
               textDecorationLine: task.done ? "line-through" : "none",
-              color: task.done ? "#94A3B8" : "#0F172A",
+              color: task.done ? Clr.faint : Clr.ink,
             }}
           >
             {task.title}
@@ -80,7 +81,7 @@ export function TaskItem({ task, onToggle, onPress }: Props) {
           {task.dueDate ? (
             <Text
               className="text-xs mt-0.5"
-              style={{ color: overdue ? "#DC2626" : "#64748B" }}
+              style={{ color: overdue ? Clr.bad : Clr.mute }}
             >
               {overdue ? "متأخرة • " : ""}
               {relativeDay(task.dueDate)}

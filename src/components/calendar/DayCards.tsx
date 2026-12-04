@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo } from "react";
 import { View } from "react-native";
@@ -35,7 +36,7 @@ export function DayCards({ start, days = 10, input, onOpen, onAdd }: Props) {
         const d = fromISO(iso);
         const lead = items[0] ? TYPE_META[items[0].type] : null;
         const bg = lead ? lead.soft : "#E9E7DF";
-        const ink = lead ? lead.inkHex : "#475569";
+        const ink = lead ? lead.inkHex : Clr.soft;
         return (
           <View key={iso} className="rounded-[28px] p-4 flex-row" style={{ backgroundColor: bg }}>
             <View style={{ width: 118 }}>

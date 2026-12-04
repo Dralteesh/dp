@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, TextInput, View } from "react-native";
@@ -18,7 +20,7 @@ import { useKnowledge, type KItem } from "@/store/useKnowledge";
 import { useZim } from "@/store/useZim";
 import { useShortcutMenu } from "@/store/useShortcutMenu";
 
-const BLUE = "#0E6FA5";
+const BLUE = Clr.accent;
 const fmtSize = (b: number) => (b > 1_000_000 ? `${(b / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1000))} KB`);
 type View_ = "items" | "marks" | "notes";
 
@@ -129,7 +131,7 @@ export default function KnowledgeScreen() {
     setEdit(null);
   };
   const saveCompose = async () => {
-    if (!cBody.trim()) return Alert.alert("اكتب نص المقال أو الصقه أولًا");
+    if (!cBody.trim()) return toast("اكتب نص المقال أو الصقه أولًا", "warn");
     const id = await addText(cTitle || cBody.trim().slice(0, 40), cBody, cTopic);
     setCompose(false);
     setCTitle("");
@@ -151,22 +153,22 @@ export default function KnowledgeScreen() {
           <Text w="bold">ملفات ZIM</Text>
           <Text className="text-xs text-muted">{zimCount > 0 ? `${zimCount} ملف • ويكيبيديا وغيرها` : "ويكيبيديا وغيرها بصيغة Kiwix"}</Text>
         </View>
-        <Ionicons name="chevron-back" size={18} color="#94A3B8" />
+        <Ionicons name="chevron-back" size={18} color={Clr.faint} />
       </Pressable>
 
       {/* البحث */}
       <View className="flex-row items-center gap-2 bg-surface border border-line rounded-2xl px-3 mb-3">
-        <Ionicons name="search" size={18} color="#94A3B8" />
+        <Ionicons name="search" size={18} color={Clr.faint} />
         <TextInput
           value={q}
           onChangeText={setQ}
           placeholder="بحث في عناوين ونصوص كل المواد"
-          placeholderTextColor="#94A3B8"
-          style={{ flex: 1, paddingVertical: 10, fontFamily: "Cairo_400Regular", fontSize: 15, textAlign: inputAlign(), color: "#0F172A" }}
+          placeholderTextColor={Clr.faint}
+          style={{ flex: 1, paddingVertical: 10, fontFamily: "Cairo_400Regular", fontSize: 15, textAlign: inputAlign(), color: Clr.ink }}
         />
         {busy ? <ActivityIndicator size="small" color={BLUE} /> : q ? (
           <Pressable onPress={() => setQ("")} hitSlop={10}>
-            <Ionicons name="close-circle" size={18} color="#94A3B8" />
+            <Ionicons name="close-circle" size={18} color={Clr.faint} />
           </Pressable>
         ) : null}
       </View>
@@ -218,20 +220,20 @@ export default function KnowledgeScreen() {
                 <Pressable onPress={() => open(resume.id, { pos: resume.progress })} className="rounded-3xl p-4 mb-4" style={{ backgroundColor: BLUE }}>
                   <View className="flex-row items-center gap-3">
                     <View className="w-12 h-12 rounded-2xl items-center justify-center" style={{ backgroundColor: "rgba(255,255,255,0.18)" }}>
-                      <Ionicons name="book" size={24} color="#FFFFFF" />
+                      <Ionicons name="book" size={24} color={Clr.white} />
                     </View>
                     <View className="flex-1">
                       <Text className="text-xs" style={{ color: "#D6EBF7" }}>
                         تابع القراءة
                       </Text>
-                      <Text w="bold" numberOfLines={1} style={{ color: "#FFFFFF" }}>
+                      <Text w="bold" numberOfLines={1} style={{ color: Clr.white }}>
                         {resume.title}
                       </Text>
                       <Text className="text-xs" style={{ color: "#D6EBF7" }}>
                         وصلت إلى {Math.round((resume.progress ?? 0) * 100)}%
                       </Text>
                     </View>
-                    <Ionicons name="chevron-back" size={20} color="#FFFFFF" />
+                    <Ionicons name="chevron-back" size={20} color={Clr.white} />
                   </View>
                 </Pressable>
               ) : null}
@@ -247,7 +249,7 @@ export default function KnowledgeScreen() {
                     className="flex-row items-center gap-3 bg-surface border border-line rounded-2xl p-3 mb-2"
                   >
                     <View className="w-11 h-11 rounded-2xl items-center justify-center" style={{ backgroundColor: isHtmlExt(it.ext) ? "#DBEAFE" : "#E2E8F0" }}>
-                      <Ionicons name={isHtmlExt(it.ext) ? "globe-outline" : "document-text-outline"} size={22} color={isHtmlExt(it.ext) ? "#2563EB" : "#475569"} />
+                      <Ionicons name={isHtmlExt(it.ext) ? "globe-outline" : "document-text-outline"} size={22} color={isHtmlExt(it.ext) ? "#2563EB" : Clr.soft} />
                     </View>
                     <View className="flex-1">
                       <Text w="semi" numberOfLines={2}>

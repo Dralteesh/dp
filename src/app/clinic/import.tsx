@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { useState } from "react";
 import { withAccess } from "@/hooks/useRole";
 import { Alert, Switch, View } from "react-native";
@@ -15,7 +17,7 @@ import { buildLegacyPlan, isLegacyExport, type LegacyPlan } from "@/lib/legacyIm
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
 
-const BLUE = "#0E6FA5";
+const BLUE = Clr.accent;
 
 /** استيراد ملف JSON من البرنامج السابق: معاينة أولًا ثم دمج دون حذف بياناتك الحالية */
 function ImportScreen() {
@@ -40,7 +42,7 @@ function ImportScreen() {
       try {
         raw = JSON.parse(text);
       } catch {
-        Alert.alert("ملف غير صالح", "الملف ليس JSON صحيحًا.");
+        toast("الملف ليس JSON صحيحًا.", "warn");
         return;
       }
       if (!isLegacyExport(raw)) {
@@ -101,7 +103,7 @@ function ImportScreen() {
       {done ? (
         <Card className="mb-3">
           <View className="items-center py-4 gap-2">
-            <Ionicons name="checkmark-circle" size={48} color="#16A34A" />
+            <Ionicons name="checkmark-circle" size={48} color={Clr.good} />
             <Text w="bold" className="text-lg">
               تم الاستيراد
             </Text>
@@ -163,7 +165,7 @@ function ImportScreen() {
                 <View className="flex-1 pe-3">
                   <Text w="semi">استخدام اسم العيادة: {plan.clinic.name}</Text>
                 </View>
-                <Switch value={applyName} onValueChange={setApplyName} trackColor={{ true: BLUE, false: "#CBD5E1" }} thumbColor="#FFFFFF" />
+                <Switch value={applyName} onValueChange={setApplyName} trackColor={{ true: BLUE, false: Clr.line2 }} thumbColor={Clr.white} />
               </View>
             </Card>
           ) : null}

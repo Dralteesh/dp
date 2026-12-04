@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { FitSvg } from "@/components/ui/FitSvg";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -20,7 +21,7 @@ import type { AlarmItem } from "@/types";
 import { screenBg } from "@/lib/ui";
 
 // ---------- ألوان تصميم Clucky ----------
-const CARD = "#FFFFFF";
+const CARD = Clr.white;
 const RED = "#E32D0B";
 const GREEN = "#22C55E";
 const INK = "#111111";
@@ -119,7 +120,7 @@ export default function AlarmsScreen() {
 
   const header = (
     <View style={{ gap: 12, marginBottom: 12 }}>
-      <Pressable onPress={() => router.push("/sleep")} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#0F1B3D", borderRadius: 20, padding: 14 }}>
+      <Pressable onPress={() => router.push("/sleep")} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: Clr.navy, borderRadius: 20, padding: 14 }}>
         <Ionicons name="moon" size={22} color="#A5B4FC" />
         <Text w="bold" style={{ color: "#fff", flex: 1 }}>
           النوم والصحة: سجل نومك وأفضل وقت للنوم

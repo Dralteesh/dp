@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -173,7 +174,7 @@ export function PrayerScreenClassic() {
     <>
         <View className="flex-row items-center justify-between px-1 mb-1.5">
           <Pressable hitSlop={10} onPress={() => setIso(addDays(iso, -1))}>
-            <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
+            <Ionicons name="chevron-forward" size={20} color={Clr.white} />
           </Pressable>
           <Pressable onPress={() => setIso(todayISO())} className="items-center">
             <Text w="bold" className="text-white">
@@ -186,7 +187,7 @@ export function PrayerScreenClassic() {
             ) : null}
           </Pressable>
           <Pressable hitSlop={10} onPress={() => setIso(addDays(iso, 1))}>
-            <Ionicons name="chevron-back" size={20} color="#FFFFFF" />
+            <Ionicons name="chevron-back" size={20} color={Clr.white} />
           </Pressable>
         </View>
 
@@ -227,12 +228,12 @@ export function PrayerScreenClassic() {
                       className="w-6 h-6 rounded-full items-center justify-center"
                       style={{
                         borderWidth: 1.5,
-                        borderColor: "#FFFFFF",
+                        borderColor: Clr.white,
                         backgroundColor: prayed ? "#22C55E" : "transparent",
                         opacity: prayed ? 1 : 0.7,
                       }}
                     >
-                      {prayed ? <Ionicons name="checkmark" size={15} color="#FFFFFF" /> : null}
+                      {prayed ? <Ionicons name="checkmark" size={15} color={Clr.white} /> : null}
                     </View>
                   </Pressable>
                 ) : (
@@ -242,7 +243,7 @@ export function PrayerScreenClassic() {
                   <Ionicons
                     name={on ? "notifications" : "notifications-off-outline"}
                     size={20}
-                    color="#FFFFFF"
+                    color={Clr.white}
                     style={{ opacity: on ? 1 : 0.55 }}
                   />
                 </Pressable>
@@ -313,7 +314,7 @@ export function PrayerScreenClassic() {
               style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
               accessibilityLabel="أدوات الصلاة"
             >
-              <Ionicons name="apps-outline" size={18} color="#FFFFFF" />
+              <Ionicons name="apps-outline" size={18} color={Clr.white} />
             </Pressable>
           </View>
           <Pressable onPress={openWeather} className="items-center" accessibilityLabel="فتح الطقس">
@@ -332,7 +333,7 @@ export function PrayerScreenClassic() {
               style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
               accessibilityLabel="الأذكار"
             >
-              <Ionicons name="sparkles-outline" size={18} color="#FFFFFF" />
+              <Ionicons name="sparkles-outline" size={18} color={Clr.white} />
             </Pressable>
             <Pressable
               onPress={() => router.push("/prayer-settings" as never)}
@@ -341,7 +342,7 @@ export function PrayerScreenClassic() {
               style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
               accessibilityLabel="إعدادات الصلاة"
             >
-              <Ionicons name="settings-outline" size={18} color="#FFFFFF" />
+              <Ionicons name="settings-outline" size={18} color={Clr.white} />
             </Pressable>
           </View>
         </View>
@@ -375,11 +376,11 @@ export function PrayerScreenClassic() {
           backgroundColor: "rgba(255,255,255,0.2)",
         }}
       >
-        <Ionicons name={(wx ? ICON_OF[kindOf(wx.now.code)] : "partly-sunny") as never} size={16} color="#FFFFFF" />
+        <Ionicons name={(wx ? ICON_OF[kindOf(wx.now.code)] : "partly-sunny") as never} size={16} color={Clr.white} />
         <Text w="semi" className="text-white text-xs">
           {wx && wxFresh ? `${fmtTemp(wx.now.temp, units)} • ${labelOf(wx.now.code, wx.now.isDay)}` : "الطقس"}
         </Text>
-        <Ionicons name="chevron-back" size={14} color="#FFFFFF" style={{ opacity: 0.8 }} />
+        <Ionicons name="chevron-back" size={14} color={Clr.white} style={{ opacity: 0.8 }} />
       </Pressable>
 
       {/* اللوح السفلي: التاريخ + الصلوات */}

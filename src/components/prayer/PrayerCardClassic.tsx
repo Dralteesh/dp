@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useMemo } from "react";
 import { useNow } from "@/hooks/useNow";
 import { View } from "react-native";
@@ -90,7 +91,7 @@ export function PrayerCardClassic({ next, onPress, onLongPress, compact }: Props
           overflow: "hidden",
         }}
       >
-        <View style={{ width: `${progress * 100}%`, height: 6, backgroundColor: "#FFFFFF" }} />
+        <View style={{ width: `${progress * 100}%`, height: 6, backgroundColor: Clr.white }} />
       </View>
     </PressableScale>
   );

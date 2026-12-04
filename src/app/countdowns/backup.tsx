@@ -1,3 +1,4 @@
+import { toast } from "@/store/useToast";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -32,8 +33,8 @@ export default function CountdownsBackup() {
   };
 
   const doExport = () => {
-    if (pw.length < 6) return Alert.alert("كلمة المرور قصيرة", "استخدم 6 أحرف على الأقل.");
-    if (pw !== pw2) return Alert.alert("غير متطابقتين", "أعد كتابة كلمة المرور.");
+    if (pw.length < 6) return toast("استخدم 6 أحرف على الأقل.", "warn");
+    if (pw !== pw2) return toast("أعد كتابة كلمة المرور.", "warn");
     later("جارٍ التشفير…", async () => {
       const err = await exportEncrypted(pw);
       if (err) Alert.alert("تعذّر", err);

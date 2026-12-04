@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { Alert, Linking, View } from "react-native";
@@ -91,7 +93,7 @@ export default function FollowupsScreen() {
   }, [patients, plans, sessions, appointments, labOrders, orthoCases]);
 
   const addRule = (p: Patient, label: string, everyDays: number, matchSource?: string) => {
-    if (!label.trim() || !(everyDays > 0)) return Alert.alert("بيانات ناقصة", "اكتب اسم المتابعة والمدة بالأيام.");
+    if (!label.trim() || !(everyDays > 0)) return toast("اكتب اسم المتابعة والمدة بالأيام.", "warn");
     const rule: FollowUpRule = { id: uid(), label: label.trim(), everyDays: Math.round(everyDays), matchSource, anchor: todayISO(), active: true };
     updatePatient(p.id, { followUps: [...(p.followUps ?? []), rule] });
     setRuleFor(null);
@@ -106,7 +108,7 @@ export default function FollowupsScreen() {
     try {
       await Linking.openURL(url);
     } catch {
-      Alert.alert("تعذّر فتح واتساب", "تأكد من تثبيت واتساب على الهاتف.");
+      toast("تأكد من تثبيت واتساب على الهاتف.", "warn");
     }
   };
 
@@ -129,7 +131,7 @@ export default function FollowupsScreen() {
 
   const nextUnsent = () => {
     const a = appts.find((x) => !x.remindedAt && pat(x.patientId)?.phone);
-    if (!a) return Alert.alert("اكتمل", "لا مواعيد أخرى تنتظر التذكير.");
+    if (!a) return toast("لا مواعيد أخرى تنتظر التذكير.", "warn");
     sendReminder(a.id);
   };
 
@@ -179,7 +181,7 @@ export default function FollowupsScreen() {
                         </Text>
                       </View>
                     </View>
-                    <Text className="text-xs mt-2" style={{ color: d.daysLeft < 0 ? "#DC2626" : "#64748B" }}>
+                    <Text className="text-xs mt-2" style={{ color: d.daysLeft < 0 ? Clr.bad : Clr.mute }}>
                       {d.daysLeft < 0 ? `متأخر ${-d.daysLeft} يومًا` : d.daysLeft === 0 ? "مستحق اليوم" : `بعد ${d.daysLeft} أيام`}
                       {d.hasUpcoming ? " • لديه موعد قادم" : ""}
                     </Text>
@@ -197,7 +199,7 @@ export default function FollowupsScreen() {
                         <Chip
                           label="واتساب"
                           icon="logo-whatsapp"
-                          color="#16A34A"
+                          color={Clr.good}
                           onPress={() => open(whatsappLink(d.patient.phone!, `السلام عليكم ${d.patient.name}، حان موعد ${d.rule.label}. يسعدنا ترتيب موعد يناسبك.${sign}`))}
                         />
                       ) : null}
@@ -256,7 +258,7 @@ export default function FollowupsScreen() {
                             ])
                           }
                         >
-                          <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+                          <Ionicons name="trash-outline" size={18} color={Clr.faint} />
                         </Pressable>
                           </>
                         ) : null}
@@ -325,9 +327,9 @@ export default function FollowupsScreen() {
                       disabled={!p?.phone}
                       onPress={() => sendReminder(a.id)}
                       className="w-10 h-10 rounded-full items-center justify-center"
-                      style={{ backgroundColor: p?.phone ? TYPE_META.private.soft : "#F1F5F9" }}
+                      style={{ backgroundColor: p?.phone ? TYPE_META.private.soft : Clr.bgSoft }}
                     >
-                      <Ionicons name="logo-whatsapp" size={20} color={p?.phone ? green : "#94A3B8"} />
+                      <Ionicons name="logo-whatsapp" size={20} color={p?.phone ? green : Clr.faint} />
                     </Pressable>
                   </View>
                 </Card>

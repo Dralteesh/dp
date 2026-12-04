@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {
@@ -38,7 +39,7 @@ export function StarField({ count = 16 }: { count?: number }) {
             width: st.s,
             height: st.s,
             borderRadius: st.s,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: Clr.white,
             opacity: st.o,
           }}
         />

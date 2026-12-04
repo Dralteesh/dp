@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Clr } from "@/design/ui";
+import { useState, type ReactNode } from "react";
 import { TextInput, View, type TextInputProps } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { PL } from "@/design/planner";
@@ -8,10 +9,13 @@ import { useSettings } from "@/store/useSettings";
 type Props = TextInputProps & {
   label?: string;
   hint?: string;
+  /** رسالة خطأ تحت الحقل مع إطار أحمر */
+  error?: string;
 };
 
 /** حقل إدخال بعنوان */
-export function Field({ label, hint, style, ...rest }: Props) {
+export function Field({ label, hint, error, style, onFocus, onBlur, ...rest }: Props) {
+  const [focused, setFocused] = useState(false);
   const pl = useSettings((s) => s.uiMode) === "planner";
   return (
     <View className="mb-3">
@@ -21,16 +25,25 @@ export function Field({ label, hint, style, ...rest }: Props) {
         </Text>
       ) : null}
       <TextInput
-        placeholderTextColor={pl ? PL.muted : "#94A3B8"}
+        placeholderTextColor={pl ? PL.muted : Clr.faint}
+        accessibilityLabel={label}
         {...rest}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
         style={[
           {
             fontFamily: "Cairo_400Regular",
             fontSize: 16,
-            color: pl ? PL.navy : "#0F172A",
+            color: pl ? PL.navy : Clr.ink,
             backgroundColor: pl ? PL.white : "#F8FAFC",
-            borderWidth: 1,
-            borderColor: pl ? PL.border : "#E3E6EB",
+            borderWidth: focused || error ? 2 : 1,
+            borderColor: error ? Clr.bad : focused ? (pl ? PL.blue : "#6366F1") : pl ? PL.border : Clr.line,
             borderRadius: 12,
             paddingHorizontal: 14,
             paddingVertical: 10,
@@ -41,7 +54,13 @@ export function Field({ label, hint, style, ...rest }: Props) {
           style,
         ]}
       />
-      {hint ? <Text className="text-xs text-muted mt-1">{hint}</Text> : null}
+      {error ? (
+        <Text accessibilityRole="alert" className="text-xs text-danger mt-1">
+          {error}
+        </Text>
+      ) : hint ? (
+        <Text className="text-xs text-muted mt-1">{hint}</Text>
+      ) : null}
     </View>
   );
 }

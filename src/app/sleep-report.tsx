@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo } from "react";
 import { ScrollView, View } from "react-native";
@@ -10,10 +11,10 @@ import { DAYS_SHORT } from "@/constants/arabic";
 import { addDays, fmtDateFull, fmtTime, toISO, weekdayOf } from "@/lib/dates";
 import { sleepHours, sleepScore, useSleep } from "@/store/useSleep";
 
-const NAVY = "#0F1B3D";
-const BLUE = "#0E6FA5";
+const NAVY = Clr.navy;
+const BLUE = Clr.accent;
 const hm = (h: number) => `${Math.floor(h)}س ${String(Math.round((h % 1) * 60)).padStart(2, "0")}د`;
-const scoreColor = (s: number) => (s >= 80 ? "#16A34A" : s >= 60 ? "#D97706" : "#DC2626");
+const scoreColor = (s: number) => (s >= 80 ? Clr.good : s >= 60 ? "#D97706" : Clr.bad);
 
 function Ring({ value }: { value: number }) {
   const R = 52;
@@ -76,7 +77,7 @@ export default function SleepReportScreen() {
   const cycles = Math.floor(hours / 1.5);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F1F5F9", paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: Clr.bgSoft, paddingTop: insets.top }}>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
         <Pressable onPress={() => router.back()} hitSlop={10} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" }} accessibilityLabel="رجوع">
           <Ionicons name="chevron-forward" size={22} color={NAVY} />
@@ -120,7 +121,7 @@ export default function SleepReportScreen() {
                   {hm(hours)}
                 </Text>
                 <Text className="text-xs text-muted">إجمالي النوم</Text>
-                <Text className="text-xs mt-3" style={{ color: hours < 7 ? "#DC2626" : "#16A34A" }}>
+                <Text className="text-xs mt-3" style={{ color: hours < 7 ? Clr.bad : Clr.good }}>
                   {hours < 7 ? "أقل من الموصى به (7–9 س)" : hours > 9 ? "أكثر من الموصى به" : "ضمن الموصى به"}
                 </Text>
               </View>

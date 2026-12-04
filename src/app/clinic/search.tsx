@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
@@ -68,8 +69,8 @@ export default function SearchScreen() {
         <Text w="semi" numberOfLines={1}>{title}</Text>
         {sub ? <Text className="text-xs text-muted" numberOfLines={1}>{sub}</Text> : null}
       </View>
-      {right ? <Text w="bold" style={{ color: color ?? "#0F172A" }}>{right}</Text> : null}
-      <Ionicons name="chevron-back" size={16} color="#94A3B8" style={{ marginStart: 8 }} />
+      {right ? <Text w="bold" style={{ color: color ?? Clr.ink }}>{right}</Text> : null}
+      <Ionicons name="chevron-back" size={16} color={Clr.faint} style={{ marginStart: 8 }} />
     </Pressable>
   );
 
@@ -104,7 +105,7 @@ export default function SearchScreen() {
                   title={nameOf(p.patientId)}
                   sub={`${fmtDateShort(p.date)}${p.note ? ` • ${p.note}` : ""}`}
                   right={`${p.amount < 0 ? "−" : "+"}${fmtMoney(Math.abs(p.amount), currency)}`}
-                  color={p.amount < 0 ? "#DC2626" : "#16A34A"}
+                  color={p.amount < 0 ? Clr.bad : Clr.good}
                   onPress={() => setEdit({ kind: "payment", id: p.id })}
                 />
               ))}

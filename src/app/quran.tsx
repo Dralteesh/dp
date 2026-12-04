@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, Modal, Share, TextInput, View, useWindowDimensions } from "react-native";
@@ -113,7 +115,7 @@ function Reader({ startPage, onList }: { startPage: number; onList: () => void }
   const tr = useSettings((s) => s.quranTranslation);
   const update = useSettings((s) => s.update);
   const theme = prefs.paper ? PAPER : NIGHT;
-  const bg = prefs.paper ? "#F6EBD3" : "#0F1B3D";
+  const bg = prefs.paper ? "#F6EBD3" : Clr.navy;
   const barBg = prefs.paper ? "rgba(120,90,30,0.10)" : DS.glass;
   const barInk = prefs.paper ? "#4A3A1E" : "#fff";
 
@@ -175,7 +177,7 @@ function Reader({ startPage, onList }: { startPage: number; onList: () => void }
   };
   const jumpToLast = () => {
     const bm = prefs.bookmarks[prefs.bookmarks.length - 1];
-    if (!bm) return Alert.alert("لا علامات", "اضغط آية ثم «علامة» لحفظ موضعها.");
+    if (!bm) return toast("اضغط آية ثم «علامة» لحفظ موضعها.", "warn");
     const pg = Number(bm.split("@")[1]) || 1;
     listRef.current?.scrollToIndex({ index: pg - 1, animated: false });
   };
@@ -255,7 +257,7 @@ function Reader({ startPage, onList }: { startPage: number; onList: () => void }
         <Pressable onPress={() => prefs.set({ tajweed: !prefs.tajweed })} hitSlop={6} style={{ paddingHorizontal: 12, height: 34, borderRadius: 17, backgroundColor: prefs.tajweed ? DS.good : "transparent", borderWidth: 1, borderColor: prefs.tajweed ? DS.good : theme.frame, alignItems: "center", justifyContent: "center" }}>
           <Text w="semi" style={{ color: prefs.tajweed ? "#052e1b" : prefs.paper ? "#4A3A1E" : "#fff", fontSize: 12 }}>تجويد</Text>
         </Pressable>
-        <Pressable onPress={() => prefs.set({ paper: !prefs.paper })} hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: prefs.paper ? "#0F1B3D" : "#F6EBD3" }} accessibilityLabel="وضع القراءة">
+        <Pressable onPress={() => prefs.set({ paper: !prefs.paper })} hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: prefs.paper ? Clr.navy : "#F6EBD3" }} accessibilityLabel="وضع القراءة">
           <Ionicons name={prefs.paper ? "moon" : "sunny"} size={17} color={prefs.paper ? "#FBBF24" : "#7A5A12"} />
         </Pressable>
       </View>

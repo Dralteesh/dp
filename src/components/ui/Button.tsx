@@ -1,4 +1,5 @@
-import { View } from "react-native";
+import { Clr } from "@/design/ui";
+import { ActivityIndicator, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { PressableScale } from "@/components/ui/PressableScale";
 import { Text } from "@/components/ui/Text";
@@ -15,6 +16,8 @@ type Props = {
   icon?: IconName;
   disabled?: boolean;
   small?: boolean;
+  /** يعرض مؤشر تحميل ويمنع الضغط المتكرر */
+  loading?: boolean;
   className?: string;
 };
 
@@ -26,6 +29,7 @@ export function Button({
   icon,
   disabled,
   small,
+  loading,
   className = "",
 }: Props) {
   useTheme();
@@ -33,7 +37,7 @@ export function Button({
 
   let bg = "bg-ink";
   let text = "text-white";
-  let iconColor = "#FFFFFF";
+  let iconColor = Clr.white;
   let border = "border border-transparent";
 
   if (variant === "solid" && meta) {
@@ -43,32 +47,38 @@ export function Button({
   } else if (variant === "soft") {
     bg = meta ? meta.cls.soft : "bg-slate-100";
     text = meta ? meta.cls.text : "text-ink";
-    iconColor = meta ? meta.inkHex : "#0F172A";
+    iconColor = meta ? meta.inkHex : Clr.ink;
   } else if (variant === "outline") {
     bg = "bg-surface";
     text = meta ? meta.cls.text : "text-ink";
     border = meta ? `border ${meta.cls.border}` : "border border-line";
-    iconColor = meta ? meta.inkHex : "#0F172A";
+    iconColor = meta ? meta.inkHex : Clr.ink;
   } else if (variant === "danger") {
     bg = "bg-red-50";
     text = "text-danger";
-    iconColor = "#DC2626";
+    iconColor = Clr.bad;
   } else if (variant === "ghost") {
     bg = "bg-transparent";
     text = "text-ink";
-    iconColor = "#0F172A";
+    iconColor = Clr.ink;
   }
 
   return (
     <PressableScale
       onPress={onPress}
-      disabled={disabled}
-      style={{ minHeight: small ? 40 : 46 }}
+      disabled={disabled || loading}
+      haptic
+      accessibilityLabel={label}
+      style={{ minHeight: small ? 44 : 48 }}
       className={`flex-row items-center justify-center gap-2 rounded-xl ${bg} ${border} ${
         small ? "px-3 py-2" : "px-4 py-3"
-      } ${disabled ? "opacity-40" : ""} ${className}`}
+      } ${disabled ? "opacity-40" : loading ? "opacity-80" : ""} ${className}`}
     >
-      {icon ? <Ionicons name={icon} size={small ? 16 : 18} color={iconColor} /> : null}
+      {loading ? (
+        <ActivityIndicator size="small" color={iconColor} />
+      ) : icon ? (
+        <Ionicons name={icon} size={small ? 16 : 18} color={iconColor} />
+      ) : null}
       <Text w="semi" className={`${text} ${small ? "text-sm" : "text-base"}`}>
         {label}
       </Text>
@@ -77,21 +87,37 @@ export function Button({
 }
 
 /** زر دائري صغير بأيقونة فقط */
+/** أوصاف افتراضية لأشهر الأيقونات حتى لا يبقى زر أيقونة بلا اسم لقارئ الشاشة */
+const ICON_LABELS: Record<string, string> = {
+  add: "إضافة", "add-circle": "إضافة", "add-circle-outline": "إضافة", close: "إغلاق", "close-circle": "إغلاق",
+  search: "بحث", "search-outline": "بحث", "trash-outline": "حذف", trash: "حذف", "create-outline": "تعديل",
+  pencil: "تعديل", "settings-outline": "الإعدادات", settings: "الإعدادات", share: "مشاركة", "share-outline": "مشاركة",
+  "share-social-outline": "مشاركة", "chevron-back": "السابق", "chevron-forward": "التالي", "arrow-back": "رجوع",
+  "arrow-forward": "التالي", checkmark: "تأكيد", "ellipsis-horizontal": "المزيد", "ellipsis-vertical": "المزيد",
+  "notifications-outline": "التنبيهات", "calendar-outline": "التقويم", "document-text-outline": "مستند",
+  "download-outline": "تنزيل", "print-outline": "طباعة", "call-outline": "اتصال", "refresh": "تحديث",
+};
+
 export function IconButton({
   icon,
   onPress,
-  color = "#0F172A",
+  color = Clr.ink,
   className = "",
+  label,
 }: {
   icon: IconName;
   onPress?: () => void;
   color?: string;
   className?: string;
+  /** وصف لقارئ الشاشة (مهم لأزرار الأيقونات) */
+  label?: string;
 }) {
   return (
     <PressableScale
       onPress={onPress}
-      className={`w-10 h-10 rounded-full bg-surface border border-line items-center justify-center ${className}`}
+      haptic
+      accessibilityLabel={label ?? ICON_LABELS[icon as string]}
+      className={`w-11 h-11 rounded-full bg-surface border border-line items-center justify-center ${className}`}
     >
       <View>
         <Ionicons name={icon} size={20} color={color} />

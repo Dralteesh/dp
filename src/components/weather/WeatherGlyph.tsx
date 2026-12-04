@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useId } from "react";
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { kindOf } from "@/lib/weather";
@@ -14,7 +15,7 @@ export function WeatherGlyph({ code, isDay = true, size = 120 }: { code: number;
       <Rect x={dx + 14 * s} y={dy + 48 * s} width={72 * s} height={28 * s} rx={14 * s} fill={fill} />
       <Circle cx={dx + 36 * s} cy={dy + 48 * s} r={16 * s} fill={fill} />
       <Circle cx={dx + 58 * s} cy={dy + 42 * s} r={20 * s} fill={fill} />
-      <Ellipse cx={dx + 50 * s} cy={dy + 40 * s} rx={22 * s} ry={8 * s} fill="#FFFFFF" opacity={0.35} />
+      <Ellipse cx={dx + 50 * s} cy={dy + 40 * s} rx={22 * s} ry={8 * s} fill={Clr.white} opacity={0.35} />
     </G>
   );
 
@@ -54,7 +55,7 @@ export function WeatherGlyph({ code, isDay = true, size = 120 }: { code: number;
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Defs>
         <LinearGradient id={`${id}c`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#FFFFFF" />
+          <Stop offset="0" stopColor={Clr.white} />
           <Stop offset="1" stopColor="#CFDDF5" />
         </LinearGradient>
         <LinearGradient id={`${id}cs`} x1="0" y1="0" x2="0" y2="1">
@@ -79,7 +80,7 @@ export function WeatherGlyph({ code, isDay = true, size = 120 }: { code: number;
         <>
           {moon(50, 50, 26)}
           {[[20, 24], [82, 30], [76, 78], [24, 74]].map(([x, y], i) => (
-            <Circle key={i} cx={x} cy={y} r={i % 2 ? 2 : 3} fill="#FFFFFF" opacity={0.85} />
+            <Circle key={i} cx={x} cy={y} r={i % 2 ? 2 : 3} fill={Clr.white} opacity={0.85} />
           ))}
         </>
       ))}
@@ -118,7 +119,7 @@ export function WeatherGlyph({ code, isDay = true, size = 120 }: { code: number;
         <>
           {cloud(0, -12, 0.95)}
           {[30, 50, 70].map((x, i) => (
-            <Circle key={x} cx={x} cy={i % 2 ? 90 : 84} r={3.6} fill="#FFFFFF" />
+            <Circle key={x} cx={x} cy={i % 2 ? 90 : 84} r={3.6} fill={Clr.white} />
           ))}
         </>
       )}

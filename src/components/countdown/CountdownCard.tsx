@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -18,7 +19,7 @@ export function CountdownCard({ cd, onPress, onLongPress }: Props) {
   const now = useTicker(tickResolution(cd, Date.now()));
   const v = viewOf(cd, now);
   const ink = inkOn(cd);
-  const cardInk = cd.bg.kind === "image" || cd.bg.kind === "video" ? "#FFFFFF" : ink;
+  const cardInk = cd.bg.kind === "image" || cd.bg.kind === "video" ? Clr.white : ink;
   const rep = repeatLabel(cd.repeat);
 
   return (

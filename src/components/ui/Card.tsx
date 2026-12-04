@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { TYPE_META } from "@/constants/shiftTypes";
 import type { ShiftType } from "@/types";
 import { useTheme } from "@/hooks/useTheme";
+import { UI } from "@/design/ui";
 
 type Props = {
   children: ReactNode;
@@ -16,6 +17,7 @@ export function Card({ children, className = "", accent }: Props) {
   return (
     <View
       className={`bg-surface rounded-2xl border border-line p-4 overflow-hidden ${className}`}
+      style={UI.shadow.soft}
     >
       {accent ? (
         <View

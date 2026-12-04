@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -102,7 +103,7 @@ export function ApptPlanSection({ procedure, teeth, opens, linked, onToggleItem,
             const tt = itemTeeth(o.item);
             return (
               <Pressable key={o.item.id} onPress={() => onToggleItem(o)} className="flex-row items-center gap-3 py-2 border-t border-line">
-                <Ionicons name={on ? "checkbox" : "square-outline"} size={22} color={on ? green : "#94A3B8"} />
+                <Ionicons name={on ? "checkbox" : "square-outline"} size={22} color={on ? green : Clr.faint} />
                 <View className="flex-1">
                   <Text w="semi">
                     {o.item.procedure}

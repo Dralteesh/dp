@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { memo, useId, type ReactNode } from "react";
 import Svg, {
   Circle,
@@ -86,12 +87,12 @@ function Moon({ id, t, cy }: { id: string; t: PrayerTheme2; cy: number }) {
       <Defs>
         <Mask id={`${id}m`} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW_W} height={VIEW_H}>
           <Rect width={VIEW_W} height={VIEW_H} fill="#000000" />
-          <Circle cx={cx} cy={cy} r={r} fill="#FFFFFF" />
+          <Circle cx={cx} cy={cy} r={r} fill={Clr.white} />
           <Circle cx={cx + r * 0.5} cy={cy - r * 0.22} r={r * 0.86} fill="#000000" />
         </Mask>
       </Defs>
-      <Circle cx={cx} cy={cy} r={r + 22} fill="#FFFFFF" opacity={0.07} />
-      <Circle cx={cx} cy={cy} r={r + 10} fill="#FFFFFF" opacity={0.08} />
+      <Circle cx={cx} cy={cy} r={r + 22} fill={Clr.white} opacity={0.07} />
+      <Circle cx={cx} cy={cy} r={r + 10} fill={Clr.white} opacity={0.08} />
       <Rect width={VIEW_W} height={VIEW_H} fill={t.sun} mask={`url(#${id}m)`} />
     </>
   );
@@ -125,7 +126,7 @@ function GlowEls({ id, t, cy }: { id: string; t: PrayerTheme2; cy: number }) {
       </Defs>
       <Circle cx={cx} cy={cy} r={170} fill={`url(#${id}g)`} />
       {rays.map((d, i) => (
-        <Path key={i} d={d} fill="#FFFFFF" opacity={0.08} />
+        <Path key={i} d={d} fill={Clr.white} opacity={0.08} />
       ))}
     </>
   );
@@ -146,13 +147,13 @@ function DiscEls({ id, t, cy }: { id: string; t: PrayerTheme2; cy: number }) {
               <Stop offset="1" stopColor={t.sun} />
             </RadialGradient>
           </Defs>
-          <Circle cx={cx} cy={cy} r={t.discR + 18} fill="#FFFFFF" opacity={0.12} />
+          <Circle cx={cx} cy={cy} r={t.discR + 18} fill={Clr.white} opacity={0.12} />
           <Circle cx={cx} cy={cy} r={t.discR} fill={`url(#${id}d)`} />
         </>
       )}
 
       {t.clouds ? (
-        <G fill="#FFFFFF" opacity={0.5}>
+        <G fill={Clr.white} opacity={0.5}>
           <Rect x={-14} y={150} width={118} height={6} rx={3} />
           <Rect x={30} y={162} width={86} height={5} rx={2.5} />
           <Rect x={262} y={140} width={112} height={6} rx={3} />

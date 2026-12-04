@@ -1,3 +1,6 @@
+import { Clr } from "@/design/ui";
+import { success, warn } from "@/lib/haptics";
+import { toast } from "@/store/useToast";
 import { Pressable } from "@/components/ui/Press";
 import { withAccess } from "@/hooks/useRole";
 import { useTheme } from "@/hooks/useTheme";
@@ -10,6 +13,8 @@ import { DateField, TimeField } from "@/components/pickers";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
+import { Section } from "@/components/ui/Section";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { DictateField } from "@/components/DictateField";
 import { MedicalAlertBar, WarningLines } from "@/components/clinic/MedicalAlertBar";
@@ -81,6 +86,9 @@ function AppointmentFormScreen() {
   const [notes, setNotes] = useState(existing?.notes ?? "");
   const [status, setStatus] = useState<AppointmentStatus>(existing?.status ?? "scheduled");
   const [pickOpen, setPickOpen] = useState(false);
+  // بعد أول محاولة حفظ ناقصة: نبرز الحقول الناقصة بإطار أحمر
+  const [tried, setTried] = useState(false);
+  const insets = useSafeAreaInsets();
   const [q, setQ] = useState("");
   const [teeth, setTeeth] = useState<string[]>(existing?.teeth ?? (params.teeth ? params.teeth.split(",").filter(Boolean) : []));
   const [linked, setLinked] = useState<string[]>(existing?.planItemIds ?? (params.planItemIds ? params.planItemIds.split(",").filter(Boolean) : []));
@@ -281,15 +289,19 @@ function AppointmentFormScreen() {
 
   const save = () => {
     if (!patientId) {
-      Alert.alert("اختر المريض", "حدّد المريض صاحب الموعد.");
+      setTried(true);
+      warn();
+      toast("اختر المريض صاحب الموعد أولًا", "warn");
       return;
     }
     if (!date || !startTime) {
-      Alert.alert("حدّد التاريخ والوقت", "لتثبيت الموعد يلزم اختيار اليوم والوقت. يمكنك بدلًا من ذلك حفظ المريض في قائمة الانتظار.");
+      setTried(true);
+      warn();
+      toast("حدّد اليوم والوقت، أو احفظ المريض في قائمة الانتظار", "warn");
       return;
     }
     if (!existing && advance.value > 0 && !advance.result()) {
-      Alert.alert("سعر الدولار", "اكتب سعر الدولار ليُحسب مبلغ الدفعة.");
+      toast("اكتب سعر الدولار ليُحسب مبلغ الدفعة.", "warn");
       return;
     }
     const list = warnings();
@@ -307,7 +319,9 @@ function AppointmentFormScreen() {
   /** يضع المريض في قائمة الانتظار: اليوم والوقت اختياريان هنا */
   const saveToWaitlist = () => {
     if (!patientId) {
-      Alert.alert("اختر المريض", "حدّد المريض لإضافته إلى قائمة الانتظار.");
+      setTried(true);
+      warn();
+      toast("اختر المريض لإضافته إلى قائمة الانتظار", "warn");
       return;
     }
     addWait({
@@ -318,7 +332,8 @@ function AppointmentFormScreen() {
       time: startTime,
       notes: notes.trim() || undefined,
     });
-    Alert.alert("أُضيف للانتظار", "يمكنك تثبيت موعده لاحقًا من قائمة الانتظار.");
+    success();
+    toast("أُضيف لقائمة الانتظار", "success");
     router.back();
   };
 
@@ -338,23 +353,64 @@ function AppointmentFormScreen() {
   };
 
   return (
-    <Screen title={existing ? "تعديل الموعد" : "موعد جديد"} subtitle="العيادة الخاصة" back>
+    <Screen
+      title={existing ? "تعديل الموعد" : "موعد جديد"}
+      subtitle="العيادة الخاصة"
+      back
+      overlay={
+        <View
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: Clr.white,
+            borderTopWidth: 1,
+            borderTopColor: Clr.line,
+            paddingHorizontal: 16,
+            paddingTop: 10,
+            paddingBottom: Math.max(insets.bottom, 10),
+          }}
+        >
+          {!existing && (!patientId || !date || !startTime) ? (
+            <Text className="text-xs text-muted mb-2" numberOfLines={1}>
+              {`ينقص: ${[!patientId ? "المريض" : null, !date || !startTime ? "اليوم والوقت" : null].filter(Boolean).join("، ")}`}
+            </Text>
+          ) : null}
+          <View className="flex-row gap-2">
+            <View className="flex-1">
+              <Button label="حفظ الموعد" icon="checkmark" type="private" onPress={save} />
+            </View>
+            {!existing ? <Button label="للانتظار" icon="hourglass-outline" variant="soft" onPress={saveToWaitlist} /> : null}
+            {existing ? <Button label="حذف" variant="danger" icon="trash-outline" onPress={confirmDelete} /> : null}
+          </View>
+        </View>
+      }
+    >
       <Card accent="private">
         <FieldRow label="المريض">
           <Pressable
             onPress={() => setPickOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={patient ? `المريض: ${patient.name}` : "اختيار المريض"}
             className="flex-row items-center gap-3 bg-slate-50 border border-line rounded-xl px-3.5 py-3"
+            style={tried && !patientId ? { borderColor: Clr.bad, borderWidth: 2 } : undefined}
           >
             <View className="w-8 h-8 rounded-full bg-private-soft items-center justify-center">
               <Text w="bold" className="text-private-ink">
                 {patient ? initial(patient.name) : "؟"}
               </Text>
             </View>
-            <Text className="flex-1" w={patient ? "semi" : "regular"} style={{ color: patient ? "#0F172A" : "#94A3B8" }}>
+            <Text className="flex-1" w={patient ? "semi" : "regular"} style={{ color: patient ? Clr.ink : Clr.faint }}>
               {patient?.name ?? "اختر مريضًا"}
             </Text>
-            <Ionicons name="chevron-down" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-down" size={18} color={Clr.faint} />
           </Pressable>
+          {tried && !patientId ? (
+            <Text accessibilityRole="alert" className="text-xs text-danger mt-1">
+              اختر المريض صاحب الموعد
+            </Text>
+          ) : null}
         </FieldRow>
         {patient ? <MedicalAlertBar patient={patient} /> : null}
         <WarningLines lines={patient ? procedureWarnings(patientFlags(patient), procedure) : []} />
@@ -388,10 +444,7 @@ function AppointmentFormScreen() {
         </Card>
       )}
 
-      <Card className="mt-3">
-        <Text w="bold" className="mb-2">
-          ٢. نوع الإجراء
-        </Text>
+      <Section title="٢. نوع الإجراء" badge={procedure.trim() || "لم يُحدَّد"} defaultOpen={!existing || !procedure.trim()}>
         <FieldRow label="الإجراء">
           <View className="flex-row flex-wrap gap-2">
             {procedures.map((p) => (
@@ -414,7 +467,7 @@ function AppointmentFormScreen() {
             تعديل الإجراءات ›
           </Text>
         </Pressable>
-      </Card>
+      </Section>
 
       {patient ? (
         <ApptPlanSection
@@ -434,7 +487,11 @@ function AppointmentFormScreen() {
         />
       ) : null}
 
-      <Card className="mt-3">
+      <Section
+        title="الموعد: اليوم والوقت والمدة"
+        badge={date && startTime ? `${date} • ${fmtTime(startTime)}` : "غير محدَّد"}
+        invalid={tried && (!date || !startTime)}
+      >
         <DateField label={existing ? "التاريخ" : "التاريخ (يلزم عند التثبيت)"} value={date} onChange={(v) => v && setDate(v)} placeholder="اختر التاريخ" />
         <TimeField label={endTime ? `الوقت (ينتهي ${fmtTime(endTime)})` : "الوقت (يلزم عند التثبيت)"} value={startTime} onChange={setStartTime} />
         <FieldRow label="المدة بالدقائق">
@@ -444,9 +501,9 @@ function AppointmentFormScreen() {
             ))}
           </View>
         </FieldRow>
-      </Card>
+      </Section>
 
-      <Card className="mt-3">
+      <Section title={existing ? "ملاحظات والحالة" : "ملاحظات"} badge={notes.trim().slice(0, 24) || "لا ملاحظات"} defaultOpen={!!existing || !!notes.trim()}>
         <DictateField label="ملاحظات" value={notes} onChangeText={setNotes} multiline />
         {existing ? (
           <FieldRow label="الحالة">
@@ -457,28 +514,13 @@ function AppointmentFormScreen() {
             </View>
           </FieldRow>
         ) : null}
-      </Card>
+      </Section>
 
       {!existing && patient ? (
-        <Card className="mt-3">
-          <Text w="bold" className="mb-1">
-            دفعة مقدّمة (اختياري)
-          </Text>
+        <Section title="دفعة مقدّمة (اختياري)" badge={advance.value > 0 ? "مُدخلة" : "بلا دفعة"} defaultOpen={advance.value > 0}>
           <Text className="text-xs text-muted mb-2">تُسجَّل في حساب المريض وتُربط بخطة العلاج أعلاه.</Text>
           <MoneyField label="المبلغ" m={advance} />
-        </Card>
-      ) : null}
-
-      <View className="flex-row gap-3 mt-5">
-        <View className="flex-1">
-          <Button label="حفظ الموعد" icon="checkmark" type="private" onPress={save} />
-        </View>
-        {existing ? <Button label="حذف" variant="danger" icon="trash-outline" onPress={confirmDelete} /> : null}
-      </View>
-      {!existing ? (
-        <View className="mt-3">
-          <Button label="حفظ في قائمة الانتظار" icon="hourglass-outline" variant="soft" onPress={saveToWaitlist} />
-        </View>
+        </Section>
       ) : null}
 
       <Sheet visible={pickOpen} onClose={() => setPickOpen(false)} title="اختر المريض">

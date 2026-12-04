@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { memo, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, Text as RNText, View } from "react-native";
 import { Text } from "@/components/ui/Text";
@@ -8,8 +9,8 @@ export const arNum = (n: number) => String(n).replace(/\d/g, (d) => AR_DIGITS[Nu
 const BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
 
 const TJ: Record<string, string> = {
-  h: "#9CA3AF", s: "#9CA3AF", l: "#9CA3AF", n: "#F59E0B", p: "#F97316", m: "#EF4444", o: "#DC2626",
-  q: "#3B82F6", c: "#16A34A", f: "#16A34A", w: "#14B8A6", i: "#8B5CF6", a: "#8B5CF6", u: "#16A34A", d: "#16A34A", b: "#16A34A", g: "#8B5CF6",
+  h: "#9CA3AF", s: "#9CA3AF", l: "#9CA3AF", n: "#F59E0B", p: "#F97316", m: "#EF4444", o: Clr.bad,
+  q: "#3B82F6", c: Clr.good, f: Clr.good, w: "#14B8A6", i: "#8B5CF6", a: "#8B5CF6", u: Clr.good, d: Clr.good, b: Clr.good, g: "#8B5CF6",
 };
 
 /** يحوّل نص التجويد ([h[ٱ] ...) إلى قطع ملوّنة */

@@ -1,3 +1,4 @@
+import { toast } from "@/store/useToast";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Share, View } from "react-native";
 import { Button } from "@/components/ui/Button";
@@ -122,7 +123,7 @@ export default function ClinicMembersScreen() {
 
   const join = async () => {
     if (joinCode.trim().length < 6) {
-      Alert.alert("رمز ناقص", "أدخل رمز الدعوة كاملًا.");
+      toast("أدخل رمز الدعوة كاملًا.", "warn");
       return;
     }
     setBusy(true);

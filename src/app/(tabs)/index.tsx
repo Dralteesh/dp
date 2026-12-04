@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
@@ -40,7 +41,7 @@ import { useShortcutMenu } from "@/store/useShortcutMenu";
 import { switchUi } from "@/lib/ui";
 import { useSettings } from "@/store/useSettings";
 
-const BLUE = "#0E6FA5";
+const BLUE = Clr.accent;
 const TIP_KEY = "dp.longpress.tip.v1";
 const PRAYER_NAMES: Record<FardKey, string> = { fajr: "الفجر", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
 
@@ -66,7 +67,7 @@ function DocsTile({ count, onPress, onLongPress }: { count: number; onPress: () 
           {sub}
         </Text>
       </View>
-      {compact ? null : <Ionicons name="chevron-back" size={20} color="#94A3B8" />}
+      {compact ? null : <Ionicons name="chevron-back" size={20} color={Clr.faint} />}
     </Pressable>
   );
 }
@@ -228,15 +229,16 @@ export default function HomeScreen() {
             </View>
             <Pressable
               onPress={() => showQuickAdd(selected)}
-              className="w-10 h-10 rounded-full items-center justify-center"
+              className="w-11 h-11 rounded-full items-center justify-center"
               style={{ backgroundColor: BLUE }}
+              accessibilityRole="button"
               accessibilityLabel="إضافة"
             >
-              <Ionicons name="add" size={24} color="#FFFFFF" />
+              <Ionicons name="add" size={24} color={Clr.white} />
             </Pressable>
           </View>
           {agenda.length === 0 ? (
-            <EmptyState icon="sunny-outline" title="يوم هادئ" hint="اضغط + لإضافة دوام أو موعد أو مهمة" />
+            <EmptyState icon="sunny-outline" title="يوم هادئ" hint="أضف دوامًا أو موعدًا أو مهمة" actionLabel="إضافة" onAction={() => showQuickAdd(selected)} />
           ) : focus ? (
             <TimelineCard
               item={focus}
@@ -263,8 +265,8 @@ export default function HomeScreen() {
     ),
     places: (
         <Pressable onPress={() => router.push("/places")} accessibilityLabel="أماكني" className="bg-surface border border-line rounded-[24px] p-3">
-          <View className="w-11 h-11 rounded-2xl items-center justify-center mb-2" style={{ backgroundColor: "#DCFCE7" }}>
-            <Ionicons name="map" size={22} color="#16A34A" />
+          <View className="w-11 h-11 rounded-2xl items-center justify-center mb-2" style={{ backgroundColor: Clr.goodBg }}>
+            <Ionicons name="map" size={22} color={Clr.good} />
           </View>
           <Text w="bold">أماكني</Text>
           <Text className="text-xs text-muted">{placesCount > 0 ? `${placesCount} مكان • مسارات GPS` : "مواقع ومسارات GPS"}</Text>
@@ -291,14 +293,14 @@ export default function HomeScreen() {
           onPress={() => setEditing((v) => !v)}
           hitSlop={8}
           accessibilityLabel={editing ? "إنهاء تخصيص الرئيسية" : "تخصيص الرئيسية"}
-          style={{ height: 40, minWidth: 40, borderRadius: 20, paddingHorizontal: editing ? 14 : 0, backgroundColor: editing ? "#6366F1" : "#FFFFFF", borderWidth: 1, borderColor: editing ? "#6366F1" : "#E3E6EB", alignItems: "center", justifyContent: "center" }}
+          style={{ height: 44, minWidth: 44, borderRadius: 22, paddingHorizontal: editing ? 14 : 0, backgroundColor: editing ? "#6366F1" : Clr.white, borderWidth: 1, borderColor: editing ? "#6366F1" : Clr.line, alignItems: "center", justifyContent: "center" }}
         >
           {editing ? (
-            <Text w="bold" style={{ color: "#FFFFFF", fontSize: 13 }}>
+            <Text w="bold" style={{ color: Clr.white, fontSize: 13 }}>
               تم
             </Text>
           ) : (
-            <Ionicons name="grid-outline" size={20} color="#0F1B3D" />
+            <Ionicons name="grid-outline" size={20} color={Clr.navy} />
           )}
         </Pressable>
       }
@@ -308,7 +310,7 @@ export default function HomeScreen() {
           {tip ? (
             <Pressable
               onPress={() => setTip(false)}
-              style={{ position: "absolute", left: 24, right: 24, bottom: 28, backgroundColor: "#0F1B3D", borderRadius: 18, paddingVertical: 12, paddingHorizontal: 16 }}
+              style={{ position: "absolute", left: 24, right: 24, bottom: 28, backgroundColor: Clr.navy, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 16 }}
             >
               <Text className="text-white text-center text-sm">اضغط مطوّلًا على أي بطاقة أو اللوغو لاختصارات سريعة</Text>
             </Pressable>

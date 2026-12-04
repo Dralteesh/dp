@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -17,19 +18,19 @@ type ChipProps = {
   textColor?: string;
 };
 
-export function Chip({ label, selected, onPress, icon, color = "#0F1B3D", textColor = "#FFFFFF" }: ChipProps) {
+export function Chip({ label, selected, onPress, icon, color = Clr.navy, textColor = Clr.white }: ChipProps) {
   return (
     <Pressable
       onPress={onPress}
       className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2 border"
       style={{
-        backgroundColor: selected ? color : "#FFFFFF",
-        borderColor: selected ? color : "#E3E6EB",
+        backgroundColor: selected ? color : Clr.white,
+        borderColor: selected ? color : Clr.line,
         minHeight: 40,
       }}
     >
-      {icon ? <Ionicons name={icon} size={14} color={selected ? textColor : "#475569"} /> : null}
-      <Text w="semi" className="text-sm" style={{ color: selected ? textColor : "#475569" }}>
+      {icon ? <Ionicons name={icon} size={14} color={selected ? textColor : Clr.soft} /> : null}
+      <Text w="semi" className="text-sm" style={{ color: selected ? textColor : Clr.soft }}>
         {label}
       </Text>
     </Pressable>
@@ -105,9 +106,9 @@ export function Segmented<T extends string>({
             key={o.value}
             onPress={() => onChange(o.value)}
             className="flex-1 items-center justify-center rounded-full py-2.5 border"
-            style={{ backgroundColor: active ? "#0F1B3D" : "#FFFFFF", borderColor: active ? "#0F1B3D" : "#E3E6EB", minHeight: 44 }}
+            style={{ backgroundColor: active ? Clr.navy : Clr.white, borderColor: active ? Clr.navy : Clr.line, minHeight: 44 }}
           >
-            <Text w={active ? "bold" : "semi"} style={{ color: active ? "#FFFFFF" : "#475569" }}>
+            <Text w={active ? "bold" : "semi"} style={{ color: active ? Clr.white : Clr.soft }}>
               {o.label}
             </Text>
           </Pressable>

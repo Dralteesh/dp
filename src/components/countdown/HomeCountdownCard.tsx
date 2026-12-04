@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -35,7 +36,7 @@ export function HomeCountdownCard() {
           {near && c ? `${near.cd.title || "لحظة"} • ${c.caption} ${c.value} ${c.unit}`.trim() : "عدّادات تنازلية وتصاعدية لأهم مواعيدك"}
         </Text>
       </View>
-      <Ionicons name="chevron-back" size={20} color="#94A3B8" />
+      <Ionicons name="chevron-back" size={20} color={Clr.faint} />
     </Pressable>
   );
 }

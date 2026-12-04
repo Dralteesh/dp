@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { View } from "react-native";
@@ -17,7 +18,7 @@ type Props = {
 const OVERLAP = 30;
 
 /** لون البطاقة: نوع المهمة إن وُجد وإلا لون الأولوية */
-const colorOf = (t: Task) => (t.type ? TYPE_META[t.type].hex : t.priority === "high" ? "#DC2626" : t.priority === "low" ? "#5B8FA8" : "#0E6FA5");
+const colorOf = (t: Task) => (t.type ? TYPE_META[t.type].hex : t.priority === "high" ? Clr.bad : t.priority === "low" ? "#5B8FA8" : Clr.accent);
 
 /**
  * مهام اليوم كبطاقات ملوّنة متراكبة. الضغط على بطاقة يفتحها عموديًا
@@ -59,18 +60,18 @@ export function TaskStack({ tasks, onToggle, onOpen }: Props) {
             >
               <View className="flex-row items-start justify-between">
                 <View className="flex-1" style={{ paddingEnd: 10 }}>
-                  <Text w="bold" className="text-lg" numberOfLines={isOpen ? 4 : 1} style={{ color: "#FFFFFF" }}>
+                  <Text w="bold" className="text-lg" numberOfLines={isOpen ? 4 : 1} style={{ color: Clr.white }}>
                     {t.title}
                   </Text>
                   <View className="flex-row flex-wrap items-center gap-2 mt-2">
                     <View className="flex-row items-center gap-1 rounded-full px-2.5 py-1" style={{ backgroundColor: "rgba(255,255,255,0.22)" }}>
-                      <Ionicons name={overdue ? "alert-circle" : "calendar-outline"} size={13} color="#FFFFFF" />
-                      <Text className="text-xs" style={{ color: "#FFFFFF" }}>
+                      <Ionicons name={overdue ? "alert-circle" : "calendar-outline"} size={13} color={Clr.white} />
+                      <Text className="text-xs" style={{ color: Clr.white }}>
                         {t.dueDate ? (overdue ? `متأخرة • ${relativeDay(t.dueDate)}` : relativeDay(t.dueDate)) : "بلا موعد"}
                       </Text>
                     </View>
                     <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: "rgba(0,0,0,0.22)" }}>
-                      <Text className="text-xs" style={{ color: "#FFFFFF" }}>
+                      <Text className="text-xs" style={{ color: Clr.white }}>
                         {PRIORITY_META[t.priority].label}
                       </Text>
                     </View>
@@ -82,7 +83,7 @@ export function TaskStack({ tasks, onToggle, onOpen }: Props) {
                   accessibilityLabel="إنجاز المهمة"
                   style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#171717", alignItems: "center", justifyContent: "center" }}
                 >
-                  <Ionicons name="checkmark" size={22} color="#FFFFFF" />
+                  <Ionicons name="checkmark" size={22} color={Clr.white} />
                 </Pressable>
               </View>
 
@@ -96,12 +97,12 @@ export function TaskStack({ tasks, onToggle, onOpen }: Props) {
                   </View>
                   <View className="flex-row gap-2 mt-3">
                     <Pressable onPress={() => onToggle(t.id)} className="flex-1 rounded-full py-3 items-center" style={{ backgroundColor: "#171717" }}>
-                      <Text w="semi" style={{ color: "#FFFFFF" }}>
+                      <Text w="semi" style={{ color: Clr.white }}>
                         تمّت
                       </Text>
                     </Pressable>
                     <Pressable onPress={onOpen} className="flex-1 rounded-full py-3 items-center" style={{ backgroundColor: "rgba(255,255,255,0.25)" }}>
-                      <Text w="semi" style={{ color: "#FFFFFF" }}>
+                      <Text w="semi" style={{ color: Clr.white }}>
                         تعديل
                       </Text>
                     </Pressable>

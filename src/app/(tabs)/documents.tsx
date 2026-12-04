@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { Alert, ScrollView, TextInput, View } from "react-native";
@@ -14,7 +16,7 @@ import { inputAlign } from "@/lib/rtl";
 import { useOnFabRequest } from "@/store/useFabRequest";
 import { KIND_ICON, KIND_META, kindOf, mimeOf, useDocs, type DocItem, type DocKind } from "@/store/useDocs";
 
-const BLUE = "#0E6FA5";
+const BLUE = Clr.accent;
 const fmtSize = (b: number) => (b > 1_000_000 ? `${(b / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1000))} KB`);
 const norm = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
 
@@ -53,7 +55,7 @@ export default function DocsTab() {
   useOnFabRequest("documents", add);
 
   const share = async (d: DocItem) => {
-    if (!(await Sharing.isAvailableAsync())) return Alert.alert("غير متاح", "المشاركة غير متاحة على هذا الجهاز.");
+    if (!(await Sharing.isAvailableAsync())) return toast("المشاركة غير متاحة على هذا الجهاز.", "warn");
     await Sharing.shareAsync(d.uri, { mimeType: mimeOf(d.ext), dialogTitle: d.name });
   };
 
@@ -96,17 +98,17 @@ export default function DocsTab() {
     <Screen back title="المستندات" subtitle={`${docs.length} ملف`} overlay={<Fab onPress={add} color={BLUE} icon="document-attach" />}>
       {docs.length > 0 && (
         <View className="flex-row items-center gap-2 bg-surface border border-line rounded-2xl px-3 mb-3">
-          <Ionicons name="search" size={18} color="#94A3B8" />
+          <Ionicons name="search" size={18} color={Clr.faint} />
           <TextInput
             value={q}
             onChangeText={setQ}
             placeholder="ابحث في المستندات"
-            placeholderTextColor="#94A3B8"
-            style={{ flex: 1, paddingVertical: 10, fontFamily: "Cairo_400Regular", fontSize: 15, textAlign: inputAlign(), color: "#0F172A" }}
+            placeholderTextColor={Clr.faint}
+            style={{ flex: 1, paddingVertical: 10, fontFamily: "Cairo_400Regular", fontSize: 15, textAlign: inputAlign(), color: Clr.ink }}
           />
           {q ? (
             <Pressable onPress={() => setQ("")} hitSlop={10}>
-              <Ionicons name="close-circle" size={18} color="#94A3B8" />
+              <Ionicons name="close-circle" size={18} color={Clr.faint} />
             </Pressable>
           ) : null}
         </View>
@@ -124,20 +126,20 @@ export default function DocsTab() {
         <Pressable onPress={() => open(resume)} className="rounded-3xl p-4 mb-4" style={{ backgroundColor: BLUE }}>
           <View className="flex-row items-center gap-3">
             <View className="w-12 h-12 rounded-2xl items-center justify-center" style={{ backgroundColor: "rgba(255,255,255,0.18)" }}>
-              <Ionicons name="book" size={24} color="#FFFFFF" />
+              <Ionicons name="book" size={24} color={Clr.white} />
             </View>
             <View className="flex-1">
               <Text className="text-xs" style={{ color: "#D6EBF7" }}>
                 تابع القراءة
               </Text>
-              <Text w="bold" numberOfLines={1} style={{ color: "#FFFFFF" }}>
+              <Text w="bold" numberOfLines={1} style={{ color: Clr.white }}>
                 {resume.name}
               </Text>
               <Text className="text-xs" style={{ color: "#D6EBF7" }}>
                 صفحة {resume.page ?? 1} من {resume.pages}
               </Text>
             </View>
-            <Ionicons name="chevron-back" size={20} color="#FFFFFF" />
+            <Ionicons name="chevron-back" size={20} color={Clr.white} />
           </View>
           <View className="h-1.5 rounded-full mt-3 overflow-hidden" style={{ backgroundColor: "rgba(255,255,255,0.25)" }}>
             <View style={{ width: `${Math.round(((resume.page ?? 1) / (resume.pages ?? 1)) * 100)}%`, height: "100%", backgroundColor: "#FFF9C9" }} />
@@ -174,7 +176,7 @@ export default function DocsTab() {
                 ) : null}
               </View>
               <Pressable onPress={() => toggleFav(d.id)} hitSlop={10} accessibilityLabel="مفضلة">
-                <Ionicons name={d.fav ? "star" : "star-outline"} size={20} color={d.fav ? "#F59E0B" : "#94A3B8"} />
+                <Ionicons name={d.fav ? "star" : "star-outline"} size={20} color={d.fav ? "#F59E0B" : Clr.faint} />
               </Pressable>
             </Pressable>
           );

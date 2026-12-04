@@ -1,3 +1,6 @@
+import { Clr } from "@/design/ui";
+import { warn } from "@/lib/haptics";
+import { toast } from "@/store/useToast";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, Linking, View } from "react-native";
@@ -39,6 +42,12 @@ import { useProcedures } from "@/hooks/useProcedures";
 import { useRole, withAccess } from "@/hooks/useRole";
 
 /** خطط علاج المريض: بنود مرتبة بتكلفة، وإنجاز البند يضيف جلسة لحساب المريض */
+/** تنبيه غير معطِّل لنقص حقل (بدل نافذة Alert) */
+const notify = (msg: string) => {
+  warn();
+  toast(msg, "warn");
+};
+
 function PlanScreen() {
   const { can } = useRole();
   const canPlan = can("clinic_treatment_plans", true);
@@ -121,7 +130,7 @@ function PlanScreen() {
   const finOf = new Map(fin.plans.map((f) => [f.plan.id, f]));
   const plansTotal = fin.plans.reduce((a, f) => a + f.net, 0);
   const remindWhatsapp = () => {
-    if (!patient.phone) return Alert.alert("لا رقم هاتف", "أضف رقم المريض من ملفه.");
+    if (!patient.phone) return notify("أضف رقم المريض من ملفه.");
     const txt = `السلام عليكم ${patient.name}، المتبقي لك من حساب العلاج ${fmtMoney(bal.balance, currency)}${clinicName ? ` لدى ${clinicName}` : ""}. شكرًا لك.`;
     Linking.openURL(whatsappLink(patient.phone, txt));
   };
@@ -149,7 +158,7 @@ function PlanScreen() {
   const saveExpense = () => {
     if (!expFor) return;
     const r = em.result();
-    if (!r) return Alert.alert("أدخل المبلغ", "المبلغ مطلوب (وسعر الدولار إن كان بالدولار).");
+    if (!r) return notify("المبلغ مطلوب (وسعر الدولار إن كان بالدولار).");
     addExpense({ date: toISO(new Date()), category: expCat, amount: r.amount, foreign: r.foreign, note: expNote.trim() || undefined, planId: expFor });
     setExpFor(null);
   };
@@ -157,9 +166,9 @@ function PlanScreen() {
   const applyPlanDiscount = () => {
     const plan = plans.find((x) => x.id === discFor);
     const v = parseAmount(discVal);
-    if (!plan || v <= 0) return Alert.alert("اكتب قيمة الخصم");
+    if (!plan || v <= 0) return notify("اكتب قيمة الخصم");
     const map = distributeDiscount(plan.items, discMode, v, discNote.trim());
-    if (!map.size) return Alert.alert("لا بنود مفتوحة", "الخصم يُطبَّق على البنود غير المنجزة فقط.");
+    if (!map.size) return notify("الخصم يُطبَّق على البنود غير المنجزة فقط.");
     for (const [id, d] of map) patchPlanItem(id, d);
     setDiscFor(null);
   };
@@ -167,7 +176,7 @@ function PlanScreen() {
   const savePayment = () => {
     if (!payFor) return;
     const r = pm.result();
-    if (!r) return Alert.alert("أدخل المبلغ", "المبلغ مطلوب (وسعر الدولار إن كان بالدولار).");
+    if (!r) return notify("المبلغ مطلوب (وسعر الدولار إن كان بالدولار).");
     addPayment({ patientId: patient.id, date: payDate, amount: r.amount, foreign: r.foreign, note: payNote.trim() || undefined, planId: payFor });
     setPayFor(null);
   };
@@ -184,7 +193,7 @@ function PlanScreen() {
 
   const saveItem = () => {
     if (!itemFor) return;
-    if (!proc.trim()) return Alert.alert("اكتب الإجراء");
+    if (!proc.trim()) return notify("اكتب الإجراء");
     // بند لكل سن؛ التكلفة المكتوبة تُطبَّق على كل سن، وإن تُركت فارغة تُؤخذ من قائمة الأسعار
     const typed = parseAmount(cost);
     for (const it of itemsForTeeth(proc.trim(), teethSel, priceList, usdRate)) addPlanItem(itemFor, { ...it, cost: typed > 0 ? typed : it.cost });
@@ -199,10 +208,10 @@ function PlanScreen() {
         </Text>
         <View className="flex-row flex-wrap gap-y-2">
           {[
-            { label: "تكلفة الخطط (بعد الخصم)", value: plansTotal, color: "#0F172A" },
-            { label: "المنجز (مستحق)", value: bal.charged, color: "#0F172A" },
-            { label: "المدفوع", value: bal.paid, color: "#16A34A" },
-            { label: "المتبقي عليه", value: bal.balance, color: bal.balance > 0 ? "#DC2626" : "#16A34A" },
+            { label: "تكلفة الخطط (بعد الخصم)", value: plansTotal, color: Clr.ink },
+            { label: "المنجز (مستحق)", value: bal.charged, color: Clr.ink },
+            { label: "المدفوع", value: bal.paid, color: Clr.good },
+            { label: "المتبقي عليه", value: bal.balance, color: bal.balance > 0 ? Clr.bad : Clr.good },
           ].map((x) => (
             <View key={x.label} style={{ width: "50%" }}>
               <Text className="text-xs text-muted">{x.label}</Text>
@@ -254,7 +263,7 @@ function PlanScreen() {
                       ])
                     }
                   >
-                    <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                    <Ionicons name="trash-outline" size={18} color={Clr.bad} />
                   </Pressable>
                   ) : null}
                 </View>
@@ -267,8 +276,8 @@ function PlanScreen() {
                 <View className="flex-row items-center gap-3 mb-2">
                   <View className="flex-1">
                     <Text className="text-xs text-muted">
-                      المدفوع لهذه الخطة <Text w="bold" className="text-xs" style={{ color: "#16A34A" }}>{fmtMoneyP(planPaid, currency)}</Text> • المتبقي من قيمتها{" "}
-                      <Text w="bold" className="text-xs" style={{ color: total - planPaid > 0 ? "#DC2626" : "#16A34A" }}>{fmtMoneyP(Math.max(0, total - planPaid), currency)}</Text>
+                      المدفوع لهذه الخطة <Text w="bold" className="text-xs" style={{ color: Clr.good }}>{fmtMoneyP(planPaid, currency)}</Text> • المتبقي من قيمتها{" "}
+                      <Text w="bold" className="text-xs" style={{ color: total - planPaid > 0 ? Clr.bad : Clr.good }}>{fmtMoneyP(Math.max(0, total - planPaid), currency)}</Text>
                     </Text>
                   </View>
                   <Button
@@ -363,7 +372,7 @@ function PlanScreen() {
                       {x.date}
                       {x.note ? ` • ${x.note}` : ""}
                     </Text>
-                    <Text w="semi" className="text-xs" style={{ color: "#16A34A" }}>
+                    <Text w="semi" className="text-xs" style={{ color: Clr.good }}>
                       {x.amount < 0 ? "−" : "+"}{fmtMoneyP(Math.abs(x.amount), currency)}
                     </Text>
                   </Pressable>
@@ -389,7 +398,7 @@ function PlanScreen() {
                       <Ionicons
                         name={it.done ? "checkmark-circle" : "ellipse-outline"}
                         size={26}
-                        color={it.done ? green : "#94A3B8"}
+                        color={it.done ? green : Clr.faint}
                       />
                     </Pressable>
                     <View className="flex-1">
@@ -433,7 +442,7 @@ function PlanScreen() {
                     ) : null}
                     {canPlan && !it.done ? (
                       <Pressable hitSlop={10} onPress={() => removePlanItem(plan.id, it.id)}>
-                        <Ionicons name="close" size={18} color="#94A3B8" />
+                        <Ionicons name="close" size={18} color={Clr.faint} />
                       </Pressable>
                     ) : null}
                   </View>

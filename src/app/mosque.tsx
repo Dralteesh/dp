@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { View } from "react-native";
@@ -41,13 +42,13 @@ export default function MosqueScreen() {
               <Text w="semi">{PRAYER_LABELS[k]}</Text>
               <View className="flex-row items-center gap-3">
                 <Pressable onPress={() => set(v - 1)} className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center">
-                  <Ionicons name="remove" size={18} color="#0F172A" />
+                  <Ionicons name="remove" size={18} color={Clr.ink} />
                 </Pressable>
                 <Text w="bold" className="w-14 text-center" style={{ fontVariant: ["tabular-nums"] }}>
                   {v ? `${v} د` : "—"}
                 </Text>
                 <Pressable onPress={() => set(v + 1)} className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center">
-                  <Ionicons name="add" size={18} color="#0F172A" />
+                  <Ionicons name="add" size={18} color={Clr.ink} />
                 </Pressable>
               </View>
             </View>

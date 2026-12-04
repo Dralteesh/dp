@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { DateTime } from "luxon";
@@ -32,7 +34,7 @@ const LOCALES = {
 };
 
 const THEME = {
-  colors: { primary: "#0E6FA5", onPrimary: "#FFFFFF", background: "#FFFFFF", onBackground: "#111827", border: "#E5E7EB", text: "#111827", surface: "#F3F4F6", onSurface: "#6B7280" },
+  colors: { primary: Clr.accent, onPrimary: Clr.white, background: Clr.white, onBackground: "#111827", border: "#E5E7EB", text: "#111827", surface: "#F3F4F6", onSurface: "#6B7280" },
   textStyle: { fontFamily: "Cairo_400Regular" },
   hourTextStyle: { fontSize: 11, color: "#6B7280" },
 };
@@ -47,8 +49,8 @@ function toEvent(it: AgendaItem): EventItem {
   return {
     id: it.key,
     title: it.subtitle ? `${it.title} · ${it.subtitle}` : it.title,
-    color: meta?.hex ?? "#0E6FA5",
-    titleColor: meta?.onSolid ?? "#FFFFFF",
+    color: meta?.hex ?? Clr.accent,
+    titleColor: meta?.onSolid ?? Clr.white,
     start: { dateTime: `${it.date}T${it.startTime}:00` },
     end: { dateTime: `${it.date}T${hhmm(endM)}:00` },
   };
@@ -148,7 +150,7 @@ export function TimeGrid({ date, input, days = 3, onOpen, onAdd, onDateChange, s
       if (it.source === "event") {
         const src = usePlanner.getState().events.find((x) => x.id === it.refId);
         if (!src || src.repeat === "weekly" || src.endsNextDay || (src.extraDays ?? 0) > 0 || it.continuation) {
-          Alert.alert("لا يمكن سحب هذا الحدث", "الأحداث المتكررة أو الأطول من يوم تُعدَّل من شاشة الحدث.");
+          toast("الأحداث المتكررة أو الأطول من يوم تُعدَّل من شاشة الحدث.", "warn");
           return;
         }
       }

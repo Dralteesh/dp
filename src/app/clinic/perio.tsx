@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
@@ -70,9 +72,9 @@ function PerioScreen() {
               key={k}
               onPress={() => setTooth(k)}
               className="rounded-lg items-center justify-center"
-              style={{ width: 38, height: 38, backgroundColor: tooth === k ? green : deep ? "#FEE2E2" : has ? "#DCFCE7" : "#F1F5F9" }}
+              style={{ width: 38, height: 38, backgroundColor: tooth === k ? green : deep ? Clr.badBg : has ? Clr.goodBg : Clr.bgSoft }}
             >
-              <Text w="semi" style={{ color: tooth === k ? "#fff" : "#0F172A" }}>
+              <Text w="semi" style={{ color: tooth === k ? "#fff" : Clr.ink }}>
                 {k}
               </Text>
             </Pressable>
@@ -112,7 +114,7 @@ function PerioScreen() {
                           keyboardType="number-pad"
                           maxLength={2}
                           className="border border-line rounded-xl text-center py-2.5 bg-slate-50"
-                          style={{ fontSize: 16, color: (cur.pd[idx] ?? 0) >= 4 ? "#DC2626" : "#0F172A" }}
+                          style={{ fontSize: 16, color: (cur.pd[idx] ?? 0) >= 4 ? Clr.bad : Clr.ink }}
                         />
                       </View>
                     );
@@ -121,7 +123,7 @@ function PerioScreen() {
               </View>
             ))}
             <View className="flex-row flex-wrap gap-2 mt-1">
-              <Chip label="نزف عند الجس" selected={cur.bop} color="#DC2626" onPress={() => patchTooth(tooth, (t) => ({ ...t, bop: !t.bop }))} />
+              <Chip label="نزف عند الجس" selected={cur.bop} color={Clr.bad} onPress={() => patchTooth(tooth, (t) => ({ ...t, bop: !t.bop }))} />
               {[0, 1, 2, 3].map((m) => (
                 <Chip key={m} label={`حركة ${m}`} selected={(cur.mob ?? 0) === m && cur.mob !== undefined} color={green} onPress={() => patchTooth(tooth, (t) => ({ ...t, mob: t.mob === m ? undefined : m }))} />
               ))}
@@ -143,7 +145,7 @@ function PerioScreen() {
             type="private"
             onPress={() => {
               const teeth = Object.fromEntries(Object.entries(editing.teeth).filter(([, t]) => t.bop || t.pd.some((v) => v != null) || t.rec != null || t.mob != null));
-              if (!Object.keys(teeth).length) return Alert.alert("لا قياسات", "أدخل قياسات سن واحد على الأقل.");
+              if (!Object.keys(teeth).length) return toast("أدخل قياسات سن واحد على الأقل.", "warn");
               if (editing.id) updatePerio(editing.id, { teeth, date: editing.date });
               else addPerio({ patientId: patient.id, date: editing.date, teeth });
               setEditing(null);
@@ -176,7 +178,7 @@ function PerioScreen() {
                       {st.teeth} أسنان • متوسط {st.avg.toFixed(1)} مم • ≥4 مم {Math.round(st.deepPct * 100)}% • نزف {Math.round(st.bopPct * 100)}%
                     </Text>
                     {diff != null ? (
-                      <Text className="text-xs mt-0.5" style={{ color: diff > 0.05 ? "#DC2626" : diff < -0.05 ? "#16A34A" : "#64748B" }}>
+                      <Text className="text-xs mt-0.5" style={{ color: diff > 0.05 ? Clr.bad : diff < -0.05 ? Clr.good : Clr.mute }}>
                         {diff > 0.05 ? "ساء" : diff < -0.05 ? "تحسّن" : "ثابت"} عن الفحص السابق ({diff > 0 ? "+" : ""}
                         {diff.toFixed(1)} مم)
                       </Text>
@@ -196,7 +198,7 @@ function PerioScreen() {
                       ])
                     }
                   >
-                    <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+                    <Ionicons name="trash-outline" size={18} color={Clr.faint} />
                   </Pressable>
                 </View>
               </Card>

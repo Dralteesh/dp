@@ -1,3 +1,5 @@
+import { toast } from "@/store/useToast";
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, View } from "react-native";
@@ -59,7 +61,7 @@ export default function DrugsScreen() {
 
   const save = () => {
     if (!draft.name) {
-      Alert.alert("اسم الدواء مطلوب");
+      toast("اسم الدواء مطلوب", "warn");
       return;
     }
     if (editing.drug) updateDrug(editing.drug.id, draft);
@@ -80,7 +82,7 @@ export default function DrugsScreen() {
                   <Text w="bold">{d.name}</Text>
                   <Text className="text-sm text-muted">{dosageText(d)}</Text>
                 </View>
-                <Ionicons name="chevron-back" size={18} color="#94A3B8" />
+                <Ionicons name="chevron-back" size={18} color={Clr.faint} />
               </View>
             </Card>
           </Pressable>

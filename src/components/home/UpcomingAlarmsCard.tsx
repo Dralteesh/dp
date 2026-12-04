@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useCompact } from "@/components/home/BlockBox";
 import { Pressable } from "@/components/ui/Press";
 import { useShortcutMenu } from "@/store/useShortcutMenu";
@@ -13,7 +14,7 @@ import { useAlarms } from "@/store/useAlarms";
 import type { AlarmItem } from "@/types";
 
 const RED = "#E5322D";
-const INK = "#0F1B3D";
+const INK = Clr.navy;
 
 /** المنبّهات القادمة (بدل مهام اليوم): الضغط على البطاقة يفتح المنبّه، والزر الأحمر يضيف منبّهًا سريعًا */
 export function UpcomingAlarmsCard({ now }: { now: Date }) {
@@ -59,7 +60,7 @@ export function UpcomingAlarmsCard({ now }: { now: Date }) {
           className="w-11 h-11 rounded-full items-center justify-center"
           style={{ backgroundColor: RED }}
         >
-          <Ionicons name="add" size={28} color="#FFFFFF" />
+          <Ionicons name="add" size={28} color={Clr.white} />
         </Pressable>
       </View>
 

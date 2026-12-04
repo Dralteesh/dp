@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useRef, useState } from "react";
 import { FlatList, View } from "react-native";
@@ -25,7 +26,7 @@ function PickerButton({
       onPress={onPress}
       className="flex-row items-center gap-2 bg-slate-50 border border-line rounded-xl px-3.5 py-3"
     >
-      <Ionicons name={icon} size={18} color="#64748B" />
+      <Ionicons name={icon} size={18} color={Clr.mute} />
       <Text className={text ? "text-ink" : "text-slate-400"}>{text ?? placeholder}</Text>
     </Pressable>
   );

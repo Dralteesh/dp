@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
 import { Image, Keyboard, View } from "react-native";
@@ -18,14 +19,14 @@ type BarProps = {
   };
 };
 
-const INK = "#0F1B3D";
-const BLUE = "#0E6FA5";
+const INK = Clr.navy;
+const BLUE = Clr.accent;
 
 /** شارة القسم الحالي على الزر: أيقونة ولون إجراء الضغط المطوّل */
 const SECTION: Record<string, { icon: string; color: string; hint: string }> = {
   index: { icon: "add", color: BLUE, hint: "إضافة سريعة" },
   clinic: { icon: "construct", color: BLUE, hint: "أدوات العيادة" },
-  prayer: { icon: "moon", color: "#16A34A", hint: "أدوات الصلاة" },
+  prayer: { icon: "moon", color: Clr.good, hint: "أدوات الصلاة" },
   alarms: { icon: "add", color: "#E5322D", hint: "منبّه جديد" },
   weather: { icon: "search", color: "#F59E0B", hint: "المدن" },
   calendar: { icon: "add", color: "#6366F1", hint: "إضافة" },
@@ -89,7 +90,7 @@ export function HomeFab({ state, navigation }: BarProps) {
           width: 68,
           height: 68,
           borderRadius: 34,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: Clr.white,
           alignItems: "center",
           justifyContent: "center",
           borderWidth: 4,
@@ -114,10 +115,10 @@ export function HomeFab({ state, navigation }: BarProps) {
             alignItems: "center",
             justifyContent: "center",
             borderWidth: 2.5,
-            borderColor: "#FFFFFF",
+            borderColor: Clr.white,
           }}
         >
-          <Ionicons name={sec.icon as never} size={15} color="#FFFFFF" />
+          <Ionicons name={sec.icon as never} size={15} color={Clr.white} />
         </View>
       </Pressable>
     </View>

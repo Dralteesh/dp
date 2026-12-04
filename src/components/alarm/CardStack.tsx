@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Animated, Easing, Modal, ScrollView, View } from "react-native";
@@ -7,10 +8,10 @@ import { Text } from "@/components/ui/Text";
 
 /** ألوان بطاقات المنبّه (متناسقة مع ألوان الشاشة: أحمر المنبّه، كريمي، أصفر، أزرق التطبيق) */
 export const STACK = {
-  red: { bg: "#E32D0B", ink: "#FFFFFF", sub: "#FFD9D0" },
+  red: { bg: "#E32D0B", ink: Clr.white, sub: "#FFD9D0" },
   cream: { bg: "#F3EBDD", ink: "#17140F", sub: "#7A7265" },
   yellow: { bg: "#FFB800", ink: "#17140F", sub: "#6B4F00" },
-  blue: { bg: "#0B4F73", ink: "#FFFFFF", sub: "#BFE3F5" },
+  blue: { bg: "#0B4F73", ink: Clr.white, sub: "#BFE3F5" },
 } as const;
 
 export type StackCard = {

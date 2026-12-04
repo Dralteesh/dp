@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { memo, useCallback, useRef, useState } from "react";
 import { Alert, View } from "react-native";
@@ -71,7 +72,7 @@ const Tile = memo(function Tile({ item, hovered, layouts, onMove, onDrop, onClea
       }}
       style={[{ width: SPAN_PCT[effectiveSpan(item.id, item.span)], height: TILE_H, marginBottom: GAP }, anim]}
     >
-      <View style={{ flex: 1, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: hovered ? 2 : 1, borderColor: hovered ? ACCENT : "#E3E6EB", padding: 8, gap: 6 }}>
+      <View style={{ flex: 1, borderRadius: 20, backgroundColor: Clr.white, borderWidth: hovered ? 2 : 1, borderColor: hovered ? ACCENT : Clr.line, padding: 8, gap: 6 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <GestureDetector gesture={pan}>
             <View accessibilityLabel="اسحب لتغيير الترتيب" style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: "#EEF2FF", alignItems: "center", justifyContent: "center" }}>
@@ -94,7 +95,7 @@ const Tile = memo(function Tile({ item, hovered, layouts, onMove, onDrop, onClea
             </Text>
           </Pressable>
           <Pressable onPress={() => toggleHidden(item.id)} accessibilityLabel="إخفاء" style={btn}>
-            <Ionicons name="eye-off-outline" size={20} color="#DC2626" />
+            <Ionicons name="eye-off-outline" size={20} color={Clr.bad} />
           </Pressable>
         </View>
       </View>
@@ -183,7 +184,7 @@ export function HomeEditor({ onDone, onLock }: { onDone: () => void; onLock: (lo
           </Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {hidden.map((it) => (
-              <Pressable key={it.id} onPress={() => toggleHidden(it.id)} style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E3E6EB", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}>
+              <Pressable key={it.id} onPress={() => toggleHidden(it.id)} style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: Clr.white, borderWidth: 1, borderColor: Clr.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}>
                 <Ionicons name="add-circle-outline" size={16} color={ACCENT} />
                 <Text w="semi" className="text-xs">
                   {DEF.get(it.id)?.title ?? it.id}
@@ -195,13 +196,13 @@ export function HomeEditor({ onDone, onLock }: { onDone: () => void; onLock: (lo
       ) : null}
 
       <View style={{ flexDirection: "row", gap: 10 }}>
-        <Pressable onPress={confirmReset} style={{ flex: 1, borderWidth: 1.5, borderColor: "#DC2626", borderRadius: 999, paddingVertical: 12, alignItems: "center" }}>
-          <Text w="bold" style={{ color: "#DC2626" }}>
+        <Pressable onPress={confirmReset} style={{ flex: 1, borderWidth: 1.5, borderColor: Clr.bad, borderRadius: 999, paddingVertical: 12, alignItems: "center" }}>
+          <Text w="bold" style={{ color: Clr.bad }}>
             استعادة الافتراضي
           </Text>
         </Pressable>
         <Pressable onPress={onDone} style={{ flex: 1, backgroundColor: ACCENT, borderRadius: 999, paddingVertical: 12, alignItems: "center" }}>
-          <Text w="bold" style={{ color: "#FFFFFF" }}>
+          <Text w="bold" style={{ color: Clr.white }}>
             تم
           </Text>
         </Pressable>
