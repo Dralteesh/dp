@@ -11,6 +11,7 @@ import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { fmtDateShort } from "@/lib/dates";
 import { fmtMoney } from "@/lib/format";
+import { useRole } from "@/hooks/useRole";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
 
@@ -26,6 +27,8 @@ const norm = (s: string) =>
 /** بحث شامل بشريط واحد: مرضى، دفعات، خطط علاج، مواعيد، وجلسات/ذمم */
 export default function SearchScreen() {
   const router = useRouter();
+  const { can } = useRole();
+  const seePay = can("clinic_payments");
   const currency = useSettings((s) => s.currency);
   const patients = useClinic((s) => s.patients);
   const payments = useClinic((s) => s.payments);
@@ -44,12 +47,12 @@ export default function SearchScreen() {
     return {
       patients: patients.filter((p) => has(p.name, p.phone)).slice(0, 8),
       plans: plans.filter((p) => has(p.title, nameOf(p.patientId), ...p.items.map((i) => i.procedure))).slice(0, 8),
-      payments: payments.filter((p) => has(p.note, nameOf(p.patientId), p.date, Math.abs(p.amount))).slice(0, 10),
+      payments: !seePay ? [] : payments.filter((p) => has(p.note, nameOf(p.patientId), p.date, Math.abs(p.amount))).slice(0, 10),
       sessions: sessions.filter((s) => has(s.procedure, s.notes, nameOf(s.patientId), s.date, s.cost)).slice(0, 10),
       appointments: appointments.filter((a) => has(a.procedure, nameOf(a.patientId), a.date, a.notes)).slice(0, 8),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, patients, plans, payments, sessions, appointments]);
+  }, [q, patients, plans, payments, sessions, appointments, seePay]);
 
   const total = res ? res.patients.length + res.plans.length + res.payments.length + res.sessions.length + res.appointments.length : 0;
 

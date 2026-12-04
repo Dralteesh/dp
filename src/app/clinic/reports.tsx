@@ -14,7 +14,7 @@ import { fmtMoney } from "@/lib/format";
 import { buildReport, periodRange, topDebtors, type Period } from "@/lib/reports";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
-import { withAccess } from "@/hooks/useRole";
+import { useRole, withAccess } from "@/hooks/useRole";
 
 const PERIODS: { value: Period; label: string }[] = [
   { value: "today", label: "اليوم" },
@@ -40,6 +40,7 @@ function Stat({ label, value, bg, fg }: { label: string; value: string; bg: stri
 function ReportsScreen() {
   useTheme();
   const router = useRouter();
+  const seesProfit = useRole().can("@analytics");
   const currency = useSettings((s) => s.currency);
   const patients = useClinic((s) => s.patients);
   const sessions = useClinic((s) => s.sessions);
@@ -73,6 +74,7 @@ function ReportsScreen() {
       {report.collectedUsd > 0 ? (
         <Text className="text-xs text-muted mt-1.5 mx-1">منه بالدولار: {fmtUsd(report.collectedUsd)}</Text>
       ) : null}
+      {seesProfit ? (
       <View className="flex-row gap-2.5 mt-2.5">
         <Stat label="المصاريف" value={fmtMoney(report.expenses, currency)} bg="#FEF3C7" fg="#92400E" />
         <Stat
@@ -82,6 +84,7 @@ function ReportsScreen() {
           fg={report.net >= 0 ? "#14532D" : "#991B1B"}
         />
       </View>
+      ) : null}
       <View className="flex-row gap-2.5 mt-2.5">
         <Stat label="الجلسات" value={String(report.sessionsCount)} bg="#F1F5F9" fg="#0F172A" />
         <Stat label="مرضى جدد" value={String(report.newPatients)} bg="#F1F5F9" fg="#0F172A" />

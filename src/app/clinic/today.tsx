@@ -15,7 +15,9 @@ import { STATUS_META } from "@/constants/clinic";
 import { useRole } from "@/hooks/useRole";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { itemTeeth } from "@/lib/clinicLink";
-import { fmtTime, toISO, toMinutes } from "@/lib/dates";
+import { addDays, fmtTime, toISO, toMinutes } from "@/lib/dates";
+import { whatsappLink } from "@/lib/phone";
+import { confirmMessage } from "@/lib/waitlist";
 import { fmtMoney } from "@/lib/format";
 import { itemNet } from "@/lib/planFinance";
 import { patientBalance, useClinic } from "@/store/useClinic";
@@ -36,7 +38,9 @@ export default function TodayScreen() {
   const payments = useClinic((s) => s.payments);
   const setStatus = useClinic((s) => s.setAppointmentStatus);
   const addPayment = useClinic((s) => s.addPayment);
+  const clinicName = useSettings((s) => s.clinicName);
   const today = toISO(new Date());
+  const tomorrow = addDays(today, 1);
   const green = TYPE_META.private.hex;
 
   const [visitFor, setVisitFor] = useState<string | null>(null);
@@ -49,6 +53,14 @@ export default function TodayScreen() {
         .filter((a) => a.date === today && a.status !== "cancelled" && a.status !== "postponed")
         .sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime)),
     [appointments, today],
+  );
+  // مواعيد الغد لتأكيدها بواتساب
+  const next = useMemo(
+    () =>
+      appointments
+        .filter((a) => a.date === tomorrow && a.status === "scheduled")
+        .sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime)),
+    [appointments, tomorrow],
   );
   const byId = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients]);
   const costOf = (ids: string[] | undefined) =>
@@ -131,6 +143,32 @@ export default function TodayScreen() {
           })
         )}
       </View>
+
+      {next.length > 0 ? (
+        <View className="mt-4">
+          <Text w="semi" className="mb-2">
+            تأكيد مواعيد الغد ({next.length})
+          </Text>
+          {next.map((a) => {
+            const p = byId.get(a.patientId);
+            return (
+              <Card key={a.id} className="mb-2">
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-1">
+                    <Text w="semi">{p?.name ?? "مريض"}</Text>
+                    <Text className="text-xs text-muted">{fmtTime(a.startTime)} • {a.procedure}</Text>
+                  </View>
+                  {p?.phone ? (
+                    <Chip label="واتساب" icon="logo-whatsapp" color="#16A34A" onPress={() => Linking.openURL(whatsappLink(p.phone!, confirmMessage(p.name, a.date, a.startTime, clinicName)))} />
+                  ) : (
+                    <Text className="text-xs text-muted">لا رقم</Text>
+                  )}
+                </View>
+              </Card>
+            );
+          })}
+        </View>
+      ) : null}
 
       <VisitSheet apptId={visitFor} onClose={() => setVisitFor(null)} />
       <Sheet visible={!!payFor} onClose={() => setPayFor(null)} title="دفعة">

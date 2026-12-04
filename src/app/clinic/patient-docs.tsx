@@ -18,13 +18,17 @@ import { patientPlanFinance } from "@/lib/planFinance";
 import { combineHtml, consentHtml, invoiceHtml, perioHtml, rxHtml, statementHtml, type DocCtx } from "@/lib/pdfHtml";
 import { patientBalance, useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
+import { useRole } from "@/hooks/useRole";
 import { useSettings } from "@/store/useSettings";
 
 type Key = "statement" | "rx" | "invoices" | "consents" | "perio";
+/** الجدول الذي يحميه كل مستند (يُخفى عمّن لا يقرؤه) */
+const DOC_TABLE: Record<Key, string> = { statement: "clinic_payments", rx: "clinic_prescriptions", invoices: "clinic_invoices", consents: "clinic_consents", perio: "clinic_perio_charts" };
 
 /** صفحة المستندات: حدّد ما تريد تصديره ويُجمَّع في ملف PDF واحد */
 export default function PatientDocsScreen() {
   const { patientId } = useLocalSearchParams<{ patientId: string }>();
+  const { can } = useRole();
   const patient = useClinic((s) => s.patients.find((p) => p.id === patientId));
   const sessions = useClinic((s) => s.sessions);
   const payments = useClinic((s) => s.payments);
@@ -61,7 +65,7 @@ export default function PatientDocsScreen() {
     { key: "invoices", label: "الفواتير", hint: "كل الفواتير", n: mine.invoices.length },
     { key: "consents", label: "نماذج الموافقة", hint: "كل النماذج المحفوظة", n: mine.consents.length },
     { key: "perio", label: "قياسات اللثة", hint: "آخر فحص", n: mine.perio ? 1 : 0 },
-  ];
+  ].filter((it) => can(DOC_TABLE[it.key]));
   const toggle = (k: Key) =>
     setSel((s) => {
       const n = new Set(s);

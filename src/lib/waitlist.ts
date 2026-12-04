@@ -77,3 +77,10 @@ export function waitersForDay(
   const byAge = (a: WaitCandidate, b: WaitCandidate) => a.entry.createdAt - b.entry.createdAt;
   return { forDay: forDay.sort(byAge), others: others.sort(byAge) };
 }
+
+/** رسالة تأكيد موعد (تُرسل قبل يوم) */
+export function confirmMessage(patientName: string, date: string, startTime: string, clinicName?: string): string {
+  return `السلام عليكم ${patientName}، نذكّرك بموعدك${clinicName ? ` في ${clinicName}` : ""} ${fmtDateFull(date)} الساعة ${fmtTime(
+    startTime,
+  )}. نرجو تأكيد حضورك بالرد على هذه الرسالة.`;
+}

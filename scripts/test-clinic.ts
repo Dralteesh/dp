@@ -7,6 +7,7 @@ import { findOpenFor, isPlanProcedure, itemTeeth, itemsForTeeth, openItems, sche
 import { computeNeeds } from "../src/lib/needs";
 import { flowPosOf, nextStepAfter } from "../src/lib/workflows";
 import { canAccess } from "../src/lib/permissions";
+import { confirmMessage } from "../src/lib/waitlist";
 import { doubleBookings } from "../src/lib/conflicts";
 import { CLINIC_SETTING_KEYS, isClinicSettingKey, omitClinic, pickClinic } from "../src/lib/clinicSettings";
 
@@ -178,6 +179,11 @@ for (const t of ["clinic_payments", "clinic_sessions", "clinic_packages", "clini
   eq(`المساعد لا يقرأ ${t} (يُخفى قسمها)`, canAccess("assistant", t, false), false);
 }
 eq("السكرتارية تكتب المواعيد والمرضى", canAccess("secretary", "clinic_appointments", true) && canAccess("secretary", "clinic_patients", true), true);
+
+const cm = confirmMessage("أحمد", "2026-12-05", "10:30", "عيادة النور");
+eq("رسالة التأكيد تحوي الاسم والعيادة والطلب", [cm.includes("أحمد"), cm.includes("عيادة النور"), cm.includes("تأكيد")], [true, true, true]);
+eq("السكرتارية لا ترى الصافي", canAccess("secretary", "@analytics"), false);
+eq("الطبيب يرى الصافي", canAccess("doctor", "@analytics"), true);
 
 if (failed) throw new Error(`${failed} اختبار فشل`);
 console.log("\nكل الاختبارات نجحت");

@@ -17,12 +17,14 @@ import { patientPlanFinance } from "@/lib/planFinance";
 import { medicalReportHtml, rxHtml, sickLeaveHtml, statementHtml, type DocCtx } from "@/lib/pdfHtml";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
+import { useRole } from "@/hooks/useRole";
 import type { Patient } from "@/types";
 
 type Sheet_ = null | "rx" | "report" | "leave";
 
 /** مستندات PDF للمريض: وصفة، كشف حساب، تقرير طبي، إجازة مرضية (بشعار واسم العيادة) */
 export function PatientDocs({ patient }: { patient: Patient }) {
+  const { can } = useRole();
   const [sheet, setSheet] = useState<Sheet_>(null);
   const [busy, setBusy] = useState(false);
   const [reportText, setReportText] = useState("");
@@ -57,8 +59,8 @@ export function PatientDocs({ patient }: { patient: Patient }) {
         مستندات PDF
       </Text>
       <View className="flex-row flex-wrap gap-2">
-        <Chip label="وصفة" icon="document-text" color={green} onPress={() => (rxList.length ? setSheet("rx") : Alert.alert("لا وصفات", "أضف وصفة للمريض أولًا."))} />
-        <Chip
+        {can("clinic_prescriptions") ? <Chip label="وصفة" icon="document-text" color={green} onPress={() => (rxList.length ? setSheet("rx") : Alert.alert("لا وصفات", "أضف وصفة للمريض أولًا."))} /> : null}
+        {can("clinic_payments") ? <Chip
           label="كشف حساب"
           icon="receipt"
           color={green}
@@ -74,9 +76,9 @@ export function PatientDocs({ patient }: { patient: Patient }) {
               "كشف-حساب",
             )
           }
-        />
-        <Chip label="تقرير طبي" icon="clipboard" color={green} onPress={() => setSheet("report")} />
-        <Chip label="إجازة مرضية" icon="bed" color={green} onPress={() => setSheet("leave")} />
+        /> : null}
+        {can("clinic_dental_exams") ? <Chip label="تقرير طبي" icon="clipboard" color={green} onPress={() => setSheet("report")} /> : null}
+        {can("clinic_dental_exams") ? <Chip label="إجازة مرضية" icon="bed" color={green} onPress={() => setSheet("leave")} /> : null}
       </View>
       {busy ? <Text className="text-xs text-muted mt-2">جارٍ تجهيز الملف...</Text> : null}
 
