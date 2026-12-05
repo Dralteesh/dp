@@ -53,7 +53,7 @@ export function ClinicHomeCard() {
 
   const stats = [
     { label: "مواعيد اليوم", value: String(todayCount), hex: COL.inkHex, soft: COL.soft, tab: "day" as const },
-    { label: "قيد المعالجة", value: String(activeCount), hex: "#2563EB", soft: "#DBEAFE", tab: "patients" as const },
+    { label: "قيد المعالجة", value: String(activeCount), hex: "#2563EB", soft: Clr.blueSoft, tab: "patients" as const },
     { label: "ذمم المرضى", value: fmtMoneyP(totalDebt, currency), hex: Clr.bad, soft: Clr.badBg, tab: "money" as const, small: true },
   ];
 

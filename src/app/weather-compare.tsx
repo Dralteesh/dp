@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
@@ -80,7 +81,7 @@ export default function WeatherCompareScreen() {
                 })}
               </View>
               {rows.map((r, i) => (
-                <View key={r.label} style={{ flexDirection: "row", alignItems: "center", backgroundColor: i % 2 ? "transparent" : "#E6F1F8", borderRadius: 12 }}>
+                <View key={r.label} style={{ flexDirection: "row", alignItems: "center", backgroundColor: i % 2 ? "transparent" : Clr.tint("#E6F1F8"), borderRadius: 12 }}>
                   <View style={{ width: 120, flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 12, paddingHorizontal: 8 }}>
                     <Ionicons name={r.icon as never} size={15} color="#4F7189" />
                     <Text w="semi" style={{ fontSize: 11.5, color: "#4F7189", flex: 1 }}>

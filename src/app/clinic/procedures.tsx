@@ -250,7 +250,7 @@ export default function ProceduresScreen() {
                         className="w-11 h-11 rounded-xl items-center justify-center"
                         style={{ backgroundColor: on ? hex : Clr.bgSoft }}
                       >
-                        <Ionicons name={n as never} size={22} color={on ? Clr.white : "#334155"} />
+                        <Ionicons name={n as never} size={22} color={on ? Clr.white : Clr.text2} />
                       </Pressable>
                     );
                   })}

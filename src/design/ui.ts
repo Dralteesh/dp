@@ -1,3 +1,6 @@
+import { mix } from "@/lib/color";
+import { isDark } from "@/lib/themeMode";
+
 /**
  * قيم التصميم الموحّدة للواجهة (مصدر واحد للزوايا والمسافات والظلال والحركة).
  * الألوان تبقى في tailwind/global.css (الأنواع) وDS/PL (المنبّه/الواجهة الجديدة)؛ استعمل هذا الملف لما عداها.
@@ -20,22 +23,41 @@ export const UI = {
   status: { good: "#16A34A", warn: "#D97706", bad: "#DC2626", info: "#2563EB" },
 } as const;
 
-/** ألوان مشتركة بأسماء دلالية (بدل تكرار الرموز السداسية في الشاشات). faint أغمق من الأصل لتباين أفضل. */
+/**
+ * ألوان مشتركة بأسماء دلالية (بدل تكرار الرموز السداسية في الشاشات).
+ * الأسماء القابلة للانقلاب تقرأ الوضع الليلي عند كل رسم (getters)؛ الباقي ثابت.
+ * ملاحظة: white ثابت دائمًا (نص/أيقونة فوق لون مُلوَّن)؛ للخلفيات استعمل surface.
+ */
+const pick = (l: string, d: string) => (isDark() ? d : l);
 export const Clr = {
+  // ثابتة
   white: "#FFFFFF",
-  faint: "#6B7A90",
-  ink: "#0F172A",
-  bad: "#DC2626",
-  good: "#16A34A",
-  accent: "#0E6FA5",
-  line: "#E3E6EB",
-  mute: "#64748B",
-  soft: "#475569",
-  line2: "#CBD5E1",
   navy: "#0F1B3D",
-  warnInk: "#92400E",
-  badBg: "#FEE2E2",
-  bgSoft: "#F1F5F9",
-  warnBg: "#FEF3C7",
-  goodBg: "#DCFCE7",
-} as const;
+  // قابلة للانقلاب في الوضع الليلي
+  /** خلفية فاتحة مكتوبة يدويًا: تبقى كما هي نهارًا، وتُعتَّم بصبغتها ليلًا */
+  tint: (hex: string) => (isDark() ? mix(hex, "#141B29", 0.82) : hex),
+  get page() { return pick("#F4F4F4", "#0E131C"); },
+  get surface() { return pick("#FFFFFF", "#1A2233"); },
+  get surface2() { return pick("#F8FAFC", "#1E2636"); },
+  get bgSoft() { return pick("#F1F5F9", "#222B3C"); },
+  get line() { return pick("#E3E6EB", "#2C3648"); },
+  get line2() { return pick("#CBD5E1", "#3A465C"); },
+  get line3() { return pick("#E2E8F0", "#2E384C"); },
+  get ink() { return pick("#0F172A", "#E6EBF5"); },
+  get ink2() { return pick("#1E293B", "#E2E8F0"); },
+  get text2() { return pick("#334155", "#CBD5E1"); },
+  get soft() { return pick("#475569", "#B4BFD1"); },
+  get mute() { return pick("#64748B", "#9AA7BC"); },
+  get mute2() { return pick("#6B7280", "#9AA7BC"); },
+  get faint() { return pick("#6B7A90", "#8996AC"); },
+  get accent() { return pick("#0E6FA5", "#38A5E0"); },
+  get accentBg() { return pick("#EEF2FF", "#232B4A"); },
+  get bad() { return pick("#DC2626", "#F87171"); },
+  get badBg() { return pick("#FEE2E2", "#3B1C1F"); },
+  get good() { return pick("#16A34A", "#4ADE80"); },
+  get goodBg() { return pick("#DCFCE7", "#14301F"); },
+  get warnInk() { return pick("#92400E", "#F5C26B"); },
+  get warnBg() { return pick("#FEF3C7", "#3A2E14"); },
+  get privSoft() { return pick("#D6EBF7", "#17303F"); },
+  get blueSoft() { return pick("#DBEAFE", "#1C2B4A"); },
+};

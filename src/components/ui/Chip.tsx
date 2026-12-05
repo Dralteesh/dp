@@ -18,13 +18,13 @@ type ChipProps = {
   textColor?: string;
 };
 
-export function Chip({ label, selected, onPress, icon, color = Clr.navy, textColor = Clr.white }: ChipProps) {
+export function Chip({ label, selected, onPress, icon, color = Clr.ink, textColor = Clr.white }: ChipProps) {
   return (
     <Pressable
       onPress={onPress}
       className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2 border"
       style={{
-        backgroundColor: selected ? color : Clr.white,
+        backgroundColor: selected ? color : Clr.surface,
         borderColor: selected ? color : Clr.line,
         minHeight: 40,
       }}
@@ -106,7 +106,7 @@ export function Segmented<T extends string>({
             key={o.value}
             onPress={() => onChange(o.value)}
             className="flex-1 items-center justify-center rounded-full py-2.5 border"
-            style={{ backgroundColor: active ? Clr.navy : Clr.white, borderColor: active ? Clr.navy : Clr.line, minHeight: 44 }}
+            style={{ backgroundColor: active ? Clr.navy : Clr.surface, borderColor: active ? Clr.ink : Clr.line, minHeight: 44 }}
           >
             <Text w={active ? "bold" : "semi"} style={{ color: active ? Clr.white : Clr.soft }}>
               {o.label}

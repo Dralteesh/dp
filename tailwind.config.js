@@ -7,7 +7,26 @@ module.exports = {
       // لغة المنبّه والنوم: حدود خفيفة وزوايا مدوّرة كبيرة
       borderWidth: { DEFAULT: "1px" },
       borderRadius: { xl: "18px", "2xl": "26px", "3xl": "32px" },
+      // خلفية bg-white تتبع لون السطح (تنقلب في الوضع الليلي)
+      backgroundColor: { white: "rgb(var(--c-surface) / <alpha-value>)" },
       colors: {
+        // سلّم slate وألوان التنبيه عبر متغيرات CSS (تنقلب في الوضع الليلي)
+        slate: Object.fromEntries(
+          [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((n) => [n, `rgb(var(--s${n}) / <alpha-value>)`]),
+        ),
+        red: {
+          50: "rgb(var(--red50) / <alpha-value>)",
+          200: "rgb(var(--red200) / <alpha-value>)",
+          600: "rgb(var(--red600) / <alpha-value>)",
+          900: "rgb(var(--red900) / <alpha-value>)",
+        },
+        amber: {
+          50: "rgb(var(--amb50) / <alpha-value>)",
+          100: "rgb(var(--amb100) / <alpha-value>)",
+          200: "rgb(var(--amb200) / <alpha-value>)",
+          300: "rgb(var(--amb300) / <alpha-value>)",
+          900: "rgb(var(--amb900) / <alpha-value>)",
+        },
         // الأنواع الأربعة: DEFAULT للّون الكامل، soft للخلفية الفاتحة، ink للنص الغامق
         hospital: {
           DEFAULT: "rgb(var(--c-hospital) / <alpha-value>)",

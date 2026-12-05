@@ -15,7 +15,6 @@ import { useAlarms } from "@/store/useAlarms";
 import { bedtimesFor, sleepHours, sleepScore, useSleep } from "@/store/useSleep";
 import { useWeather } from "@/store/useWeather";
 
-const NAVY = Clr.navy;
 const CARD = "rgba(255,255,255,0.08)";
 const hh = (h: number) => `${Math.floor(h)} س${Math.round((h % 1) * 60) ? ` ${Math.round((h % 1) * 60)} د` : ""}`;
 const scoreColor = (s: number) => (s >= 80 ? "#34D399" : s >= 60 ? "#FBBF24" : "#F87171");
@@ -69,7 +68,7 @@ export default function SleepScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: NAVY, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: Clr.ink, paddingTop: insets.top }}>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
         <Pressable onPress={() => router.back()} hitSlop={10} accessibilityLabel="رجوع" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: CARD, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="chevron-forward" size={22} color="#fff" />
@@ -119,7 +118,7 @@ export default function SleepScreen() {
             </Text>
             <View style={{ flexDirection: "row", gap: 8, marginBottom: 4 }}>
               {[1, 2, 3, 4, 5].map((n) => (
-                <Pressable key={n} onPress={() => setQuality(n)} style={{ flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: 14, backgroundColor: quality === n ? NAVY : "#EEF2F7" }}>
+                <Pressable key={n} onPress={() => setQuality(n)} style={{ flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: 14, backgroundColor: quality === n ? Clr.ink : "#EEF2F7" }}>
                   <Ionicons name={n <= quality ? "star" : "star-outline"} size={18} color={quality === n ? "#FBBF24" : Clr.mute} />
                 </Pressable>
               ))}

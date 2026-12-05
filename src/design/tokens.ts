@@ -1,23 +1,24 @@
+import { isDark } from "@/lib/themeMode";
 /** نظام التصميم الموحّد (مستخرج من المنبّه + النوم + إعدادات الإيقاف/التكرار) */
 export const DS = {
   // الخلفيات
   night: "#0F1B3D",
   nightDeep: "#0A1330",
-  day: "#F4F4F4",
+  get day() { return isDark() ? "#0E131C" : "#F4F4F4"; },
   paper: "#F6EBD3",
   // الأسطح
   glass: "rgba(255,255,255,0.08)",
   glassStrong: "rgba(255,255,255,0.14)",
   glassBorder: "rgba(255,255,255,0.12)",
-  card: "#FFFFFF",
+  get card() { return isDark() ? "#1A2233" : "#FFFFFF"; },
   // الألوان
   accent: "#6366F1",
   alarm: "#E32D0B",
   good: "#34D399",
   warn: "#FBBF24",
   bad: "#F87171",
-  ink: "#111111",
-  inkSoft: "#9A9A9A",
+  get ink() { return isDark() ? "#E6EBF5" : "#111111"; },
+  get inkSoft() { return isDark() ? "#8996AC" : "#9A9A9A"; },
   onNight: "#FFFFFF",
   onNightSoft: "rgba(255,255,255,0.62)",
   // الأشكال

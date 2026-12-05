@@ -41,7 +41,7 @@ export function AlarmStats({ nextAt, now, active, total, nextLabel, nextTimeText
         </Text>
         <View style={{ width: SIZE, height: SIZE, marginTop: 6 }}>
           <Svg width={SIZE} height={SIZE}>
-            <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="#E2E8F0" strokeWidth={7} />
+            <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke={Clr.line3} strokeWidth={7} />
             <Circle
               cx={SIZE / 2}
               cy={SIZE / 2}

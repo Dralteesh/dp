@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import "../../global.css";
 
 import { useEffect, useRef } from "react";
@@ -22,6 +23,7 @@ import { QuickAddSheet } from "@/components/QuickAddSheet";
 import { Text } from "@/components/ui/Text";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
+import { useIsDark } from "@/hooks/useIsDark";
 import { getAlarmModule } from "@/lib/alarm";
 import { handlePrayerResponse } from "@/lib/notifications";
 import { useHydrated } from "@/lib/hydration";
@@ -49,6 +51,7 @@ export default function RootLayout() {
   const pathname = usePathname();
   const uiMode = useSettings((s) => s.uiMode);
   const reduceMotion = useReduceMotion();
+  const dark = useIsDark();
   const planner = uiMode === "planner" || pathname.startsWith("/planner");
   const [fontsLoaded] = useFonts({ Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, AmiriQuran_400Regular });
   const hydrated = useHydrated([usePlanner, useClinic, useSettings, useAlarms, useDevice, usePrayerLog, useExtras, useCountdowns]);
@@ -157,13 +160,13 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeRoot>
-      <StatusBar style="dark" />
+      <StatusBar style={dark ? "light" : "dark"} />
       <AppSync />
       <CloudSync />
       {/* غلاف التجاوب: على الشاشات العريضة (آيباد/أفقي) يوسَّط المحتوى بعرض أقصى بدل التمدد */}
-      <View style={{ flex: 1, alignItems: "center", backgroundColor: planner ? "#EAF3FC" : "#F4F4F4" }}>
+      <View style={{ flex: 1, alignItems: "center", backgroundColor: planner ? "#EAF3FC" : Clr.page }}>
         <View style={{ flex: 1, width: "100%", maxWidth: planner ? 1280 : 880 }}>
-          <Stack screenOptions={{ headerShown: false, animation: reduceMotion ? "none" : "default", contentStyle: { backgroundColor: planner ? "#EAF3FC" : "#F4F4F4" } }}>
+          <Stack screenOptions={{ headerShown: false, animation: reduceMotion ? "none" : "default", contentStyle: { backgroundColor: planner ? "#EAF3FC" : Clr.page } }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
             <Stack.Screen name="ringing" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />

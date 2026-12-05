@@ -11,7 +11,7 @@ export function ShortcutMenuHost() {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={hide} statusBarTranslucent>
       <Pressable style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.45)", justifyContent: "center", paddingHorizontal: 36 }} onPress={hide}>
-        <View style={{ backgroundColor: Clr.white, borderRadius: 26, padding: 10, elevation: 12 }}>
+        <View style={{ backgroundColor: Clr.surface, borderRadius: 26, padding: 10, elevation: 12 }}>
           {title ? (
             <Text w="bold" className="text-center text-muted text-xs" style={{ paddingVertical: 8 }}>
               {title}
@@ -32,10 +32,10 @@ export function ShortcutMenuHost() {
                 paddingVertical: 13,
                 paddingHorizontal: 14,
                 borderRadius: 18,
-                backgroundColor: pressed ? "#EEF4F8" : "transparent",
+                backgroundColor: pressed ? Clr.tint("#EEF4F8") : "transparent",
               })}
             >
-              <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#D6EBF7", alignItems: "center", justifyContent: "center" }}>
+              <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: Clr.privSoft, alignItems: "center", justifyContent: "center" }}>
                 <Ionicons name={it.icon as never} size={19} color={Clr.accent} />
               </View>
               <View style={{ flex: 1 }}>

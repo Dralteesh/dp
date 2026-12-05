@@ -12,7 +12,6 @@ import { addDays, fmtDateFull, fmtTime, toISO, weekdayOf } from "@/lib/dates";
 import { sleepHours, sleepScore, useSleep } from "@/store/useSleep";
 
 const NAVY = Clr.navy;
-const BLUE = Clr.accent;
 const hm = (h: number) => `${Math.floor(h)}س ${String(Math.round((h % 1) * 60)).padStart(2, "0")}د`;
 const scoreColor = (s: number) => (s >= 80 ? Clr.good : s >= 60 ? "#D97706" : Clr.bad);
 
@@ -98,7 +97,7 @@ export default function SleepReportScreen() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24, gap: 12 }}>
         {!last ? (
           <View style={{ backgroundColor: "#fff", borderRadius: 24, padding: 24, alignItems: "center" }}>
-            <Ionicons name="moon-outline" size={36} color={BLUE} />
+            <Ionicons name="moon-outline" size={36} color={Clr.accent} />
             <Text w="bold" style={{ marginTop: 8 }}>
               لا بيانات بعد
             </Text>
@@ -158,8 +157,8 @@ export default function SleepReportScreen() {
               <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
                 <Defs>
                   <LinearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-                    <Stop offset="0" stopColor={BLUE} stopOpacity="0.25" />
-                    <Stop offset="1" stopColor={BLUE} stopOpacity="0" />
+                    <Stop offset="0" stopColor={Clr.accent} stopOpacity="0.25" />
+                    <Stop offset="1" stopColor={Clr.accent} stopOpacity="0" />
                   </LinearGradient>
                 </Defs>
                 {[7, 9].map((g) => {

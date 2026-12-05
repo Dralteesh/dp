@@ -41,7 +41,7 @@ export function Field({ label, hint, error, style, onFocus, onBlur, ...rest }: P
             fontFamily: "Cairo_400Regular",
             fontSize: 16,
             color: pl ? PL.navy : Clr.ink,
-            backgroundColor: pl ? PL.white : "#F8FAFC",
+            backgroundColor: pl ? PL.white : Clr.surface2,
             borderWidth: focused || error ? 2 : 1,
             borderColor: error ? Clr.bad : focused ? (pl ? PL.blue : "#6366F1") : pl ? PL.border : Clr.line,
             borderRadius: 12,

@@ -18,10 +18,10 @@ type Dest = { title: string; hint: string; icon: Icon; href: string; words: stri
 /** كل الشاشات القابلة للوصول بالبحث (words = كلمات مرادفة لتحسين المطابقة) */
 const DESTS: Dest[] = [
   { title: "المساعد الذكي", hint: "اقتراحات وإضافة بجملة واحدة", icon: "sparkles", href: "/smart", words: "مساعد ذكي ذكاء اقتراحات اضافه جمله صوت املاء تنبيهات", hex: "#6366F1", soft: "#E0E7FF" },
-  { title: "التقويم", hint: "الأسبوع والشهر", icon: "calendar", href: "/calendar", words: "تقويم جدول شهر اسبوع مواعيد", hex: Clr.accent, soft: "#D6EBF7" },
+  { title: "التقويم", hint: "الأسبوع والشهر", icon: "calendar", href: "/calendar", words: "تقويم جدول شهر اسبوع مواعيد", hex: Clr.accent, soft: Clr.privSoft },
   { title: "المهام", hint: "كل المهام", icon: "checkbox", href: "/tasks", words: "مهام مهمه تاسك قائمه", hex: Clr.good, soft: Clr.goodBg },
   { title: "الملاحظات", hint: "ملاحظات مثبّتة وملوّنة", icon: "create", href: "/notes", words: "ملاحظات ملاحظه نوت مذكره", hex: "#CA8A04", soft: Clr.warnBg },
-  { title: "المستندات", hint: "PDF وWord وExcel وصور", icon: "document-text", href: "/documents", words: "مستندات ملفات وثائق pdf word excel", hex: Clr.accent, soft: "#D6EBF7" },
+  { title: "المستندات", hint: "PDF وWord وExcel وصور", icon: "document-text", href: "/documents", words: "مستندات ملفات وثائق pdf word excel", hex: Clr.accent, soft: Clr.privSoft },
   { title: "أماكن العمل", hint: "أنواع الدوام والمناوبة", icon: "briefcase", href: "/workplaces", words: "اماكن عمل دوام مناوبه مشفى نوع", hex: "#EA580C", soft: "#FFEDD5" },
   { title: "دخلي الشهري", hint: "الراتب والدوامات وصافي العيادة", icon: "cash", href: "/income", words: "دخل راتب اجور شهري ارباح", hex: Clr.good, soft: Clr.goodBg },
   { title: "جدولة الدوامات", hint: "املأ الشهر بالدوامات", icon: "calendar-number", href: "/shifts-bulk", words: "جدوله دوامات مناوبات شهر تكرار نمط", hex: "#7C3AED", soft: "#EDE9FE" },

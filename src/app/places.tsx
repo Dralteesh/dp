@@ -24,7 +24,6 @@ import { PLACE_CATS, usePlaces, type Place, type PlaceCat, type Track } from "@/
 import { useKnowledge } from "@/store/useKnowledge";
 import { useShortcutMenu } from "@/store/useShortcutMenu";
 
-const BLUE = Clr.accent;
 
 function MiniMap({ pts, w = 84, h = 56 }: { pts: Pt[]; w?: number; h?: number }) {
   const s = useMemo(() => {
@@ -43,10 +42,10 @@ function MiniMap({ pts, w = 84, h = 56 }: { pts: Pt[]; w?: number; h?: number })
     return { line: pp.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" "), a: pp[0], b: pp[pp.length - 1] };
   }, [pts, w, h]);
   return (
-    <View style={{ width: w, height: h, borderRadius: 14, backgroundColor: "#EAF3F8", overflow: "hidden" }}>
+    <View style={{ width: w, height: h, borderRadius: 14, backgroundColor: Clr.tint("#EAF3F8"), overflow: "hidden" }}>
       {s ? (
         <Svg width={w} height={h}>
-          <Polyline points={s.line} fill="none" stroke={BLUE} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+          <Polyline points={s.line} fill="none" stroke={Clr.accent} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
           <Circle cx={s.a.x} cy={s.a.y} r={3.5} fill={Clr.good} />
           <Circle cx={s.b.x} cy={s.b.y} r={3.5} fill={Clr.bad} />
         </Svg>
@@ -235,7 +234,7 @@ export default function PlacesScreen() {
     if (rec) {
       const t = stopRec();
       if (!t) toast("كان قصيرًا جدًا (أقل من نقطتين).", "warn");
-      else Alert.alert("تم حفظ المسار", `${fmtDist(t.distance)} • ${fmtDur(t.durationSec)}`);
+      else toast(`تم حفظ المسار • ${fmtDist(t.distance)} • ${fmtDur(t.durationSec)}`, "success");
       return;
     }
     const r = await startRec();
@@ -253,7 +252,7 @@ export default function PlacesScreen() {
           <Ionicons name="download-outline" size={20} color={Clr.ink} />
         </Pressable>
       }
-      overlay={tab === "places" ? <Fab onPress={() => openForm()} color={BLUE} icon="add" /> : undefined}
+      overlay={tab === "places" ? <Fab onPress={() => openForm()} color={Clr.accent} icon="add" /> : undefined}
     >
       <Segmented
         value={tab}
@@ -269,15 +268,15 @@ export default function PlacesScreen() {
           {/* موقعي الآن */}
           <View className="bg-surface border border-line rounded-3xl p-4 mb-3">
             <View className="flex-row items-center gap-3">
-              <View className="w-11 h-11 rounded-2xl items-center justify-center" style={{ backgroundColor: "#D6EBF7" }}>
-                <Ionicons name="locate" size={22} color={BLUE} />
+              <View className="w-11 h-11 rounded-2xl items-center justify-center" style={{ backgroundColor: Clr.privSoft }}>
+                <Ionicons name="locate" size={22} color={Clr.accent} />
               </View>
               <View className="flex-1">
                 <Text w="bold">موقعي الآن</Text>
                 <Text className="text-xs text-muted">{me ? `${me.lat.toFixed(5)}, ${me.lng.toFixed(5)}` : locBusy ? "جارٍ التحديد…" : "غير محدد"}</Text>
               </View>
               <Pressable onPress={locate} hitSlop={8}>
-                <Ionicons name="refresh" size={20} color={BLUE} />
+                <Ionicons name="refresh" size={20} color={Clr.accent} />
               </Pressable>
             </View>
             <View className="flex-row gap-2 mt-3">
@@ -318,7 +317,7 @@ export default function PlacesScreen() {
         </View>
       ) : (
         <View className="mt-3">
-          <View className="rounded-3xl p-4 mb-3" style={{ backgroundColor: rec ? Clr.navy : Clr.white, borderWidth: rec ? 0 : 1, borderColor: Clr.line }}>
+          <View className="rounded-3xl p-4 mb-3" style={{ backgroundColor: rec ? Clr.navy : Clr.surface, borderWidth: rec ? 0 : 1, borderColor: Clr.line }}>
             {rec ? (
               <View className="flex-row items-center justify-between mb-3">
                 <View>

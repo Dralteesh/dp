@@ -231,7 +231,7 @@ export function WeekTimeline({ selected, onSelect, onOpenCalendar, onOpenItem, i
       </View>
 
       {shiftRange ? (
-        <View className="self-center flex-row items-center gap-1.5 rounded-full px-3 py-1 mb-2" style={{ backgroundColor: "#EEF2FF" }}>
+        <View className="self-center flex-row items-center gap-1.5 rounded-full px-3 py-1 mb-2" style={{ backgroundColor: Clr.accentBg }}>
           <Ionicons name="medkit-outline" size={13} color={BLUE} />
           <Text w="semi" className="text-[11px]" style={{ color: BLUE }}>يوم مناوبة: يُعرض نطاق المناوبة ومواعيد العيادة</Text>
         </View>
@@ -286,13 +286,13 @@ export function WeekTimeline({ selected, onSelect, onOpenCalendar, onOpenItem, i
         </View>
         <View style={{ flex: 1, flexDirection: "row" }}>
           {hourLabels.map((m) => (
-            <View key={m} pointerEvents="none" style={{ position: "absolute", start: 0, end: 0, top: y(m), height: 1, backgroundColor: "#E5E7EB", opacity: 0.8 }} />
+            <View key={m} pointerEvents="none" style={{ position: "absolute", start: 0, end: 0, top: y(m), height: 1, backgroundColor: Clr.line3, opacity: 0.8 }} />
           ))}
           {perDayLaid.map(({ iso, placed }) => {
             const isSel = iso === selected;
             return (
               <View key={iso} style={{ flex: 1, backgroundColor: isSel ? "rgba(99,102,241,0.06)" : undefined, borderRadius: 14 }}>
-                <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 2, marginLeft: -1, backgroundColor: "#E5E7EB", opacity: 0.8 }} />
+                <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 2, marginLeft: -1, backgroundColor: Clr.line3, opacity: 0.8 }} />
                 {placed.map((p) => {
                   const m = TYPE_META[p.it.type];
                   const top = y(p.s);
@@ -344,7 +344,7 @@ export function WeekTimeline({ selected, onSelect, onOpenCalendar, onOpenItem, i
               onPress={() => toggleGap(sg.from)}
               style={{ position: "absolute", start: HOUR_COL, end: 0, top: sg.off + (sg.collapsed ? 2 : 0), height: sg.collapsed ? GAP_H - 3 : 20, zIndex: 8, alignItems: "center", justifyContent: "center" }}
             >
-              <View className="flex-row items-center gap-1 rounded-full px-2.5" style={{ height: 19, backgroundColor: sg.collapsed ? "#EEF2FF" : "rgba(238,242,255,0.9)" }}>
+              <View className="flex-row items-center gap-1 rounded-full px-2.5" style={{ height: 19, backgroundColor: sg.collapsed ? Clr.accentBg : "rgba(238,242,255,0.9)" }}>
                 <Ionicons name={sg.collapsed ? "chevron-down" : "chevron-up"} size={11} color={BLUE} />
                 <Text w="semi" className="text-[10px]" style={{ color: BLUE }}>
                   {sg.collapsed ? `${emptyHours(sg)} ساعات فارغة` : "طيّ"}

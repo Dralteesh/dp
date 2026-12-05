@@ -35,7 +35,7 @@ export function DayCards({ start, days = 10, input, onOpen, onAdd }: Props) {
       {list.map(({ iso, items }) => {
         const d = fromISO(iso);
         const lead = items[0] ? TYPE_META[items[0].type] : null;
-        const bg = lead ? lead.soft : "#E9E7DF";
+        const bg = lead ? lead.soft : Clr.tint("#E9E7DF");
         const ink = lead ? lead.inkHex : Clr.soft;
         return (
           <View key={iso} className="rounded-[28px] p-4 flex-row" style={{ backgroundColor: bg }}>

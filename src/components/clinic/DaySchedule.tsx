@@ -154,8 +154,8 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
             const near = Math.abs(i - idxOf(date, today)) === 1;
             return (
               <Pressable key={iso} onPress={() => (sel ? undefined : (goto(i), onDate(iso)))} onLongPress={rw ? () => { goto(i); if (!sel) onDate(iso); setEditOpen(true); } : undefined} delayLongPress={350} accessibilityHint="ضغط مطوّل لتعديل مواعيد اليوم" style={{ width: ITEM_W, alignItems: "center" }}>
-                <View style={{ width: sel ? 66 : 56, height: sel ? 84 : 72, marginTop: sel ? 0 : 6, borderRadius: 22, backgroundColor: sel ? COL.hex : Clr.white, borderWidth: sel ? 0 : 1, borderColor: Clr.line, alignItems: "center", justifyContent: "center", opacity: sel || near ? 1 : 0.6 }}>
-                  <Text style={{ fontSize: 11, color: sel ? COL.onSolid : "#6B7280" }}>{DAYS_SHORT[weekdayOf(iso)]}</Text>
+                <View style={{ width: sel ? 66 : 56, height: sel ? 84 : 72, marginTop: sel ? 0 : 6, borderRadius: 22, backgroundColor: sel ? COL.hex : Clr.surface, borderWidth: sel ? 0 : 1, borderColor: Clr.line, alignItems: "center", justifyContent: "center", opacity: sel || near ? 1 : 0.6 }}>
+                  <Text style={{ fontSize: 11, color: sel ? COL.onSolid : Clr.mute2 }}>{DAYS_SHORT[weekdayOf(iso)]}</Text>
                   <Text w="bold" style={{ fontSize: sel ? 26 : 20, lineHeight: sel ? 34 : 28, color: sel ? COL.onSolid : "#111", fontVariant: ["tabular-nums"] }}>{fromISO(iso).getDate()}</Text>
                   <View style={{ flexDirection: "row", height: 6, gap: 2 }}>
                     {Array.from({ length: Math.min(3, n) }, (_, k) => (
@@ -177,12 +177,12 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
         <View style={{ flexDirection: "row", height }}>
           <View style={{ width: 40 }}>
             {hours.map((m) => (
-              <Text key={m} style={{ position: "absolute", top: yOf(m) - 7, fontSize: 10, color: "#6B7280", fontVariant: ["tabular-nums"] }}>{String((m / 60) % 24).padStart(2, "0")}:00</Text>
+              <Text key={m} style={{ position: "absolute", top: yOf(m) - 7, fontSize: 10, color: Clr.mute2, fontVariant: ["tabular-nums"] }}>{String((m / 60) % 24).padStart(2, "0")}:00</Text>
             ))}
           </View>
           <View style={{ flex: 1 }}>
             {hours.map((m) => (
-              <View key={m} pointerEvents="none" style={{ position: "absolute", start: 0, end: 0, top: yOf(m), height: 1, backgroundColor: "#EEF0F3" }} />
+              <View key={m} pointerEvents="none" style={{ position: "absolute", start: 0, end: 0, top: yOf(m), height: 1, backgroundColor: Clr.tint("#EEF0F3") }} />
             ))}
             {/* الدوام والمناوبات والأنشطة */}
             {otherIv.map(({ it, iv }) => {
@@ -201,7 +201,7 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
             ))}
           </View>
         </View>
-        {appts.length === 0 ? <Text style={{ textAlign: "center", color: "#6B7280", fontSize: 12, marginTop: 8 }}>لا مواعيد في هذا اليوم</Text> : <Text style={{ textAlign: "center", color: "#9A9A9A", fontSize: 11, marginTop: 8 }}>اسحب المقبض ⠿ لتغيير وقت الموعد</Text>}
+        {appts.length === 0 ? <Text style={{ textAlign: "center", color: Clr.mute2, fontSize: 12, marginTop: 8 }}>لا مواعيد في هذا اليوم</Text> : <Text style={{ textAlign: "center", color: "#9A9A9A", fontSize: 11, marginTop: 8 }}>اسحب المقبض ⠿ لتغيير وقت الموعد</Text>}
       </View>
       </Sheet>
     </View>

@@ -33,11 +33,12 @@ const LOCALES = {
   ar: { weekDayShort: DAYS_SHORT, meridiem: { ante: "ص", post: "م" }, more: "المزيد" },
 };
 
-const THEME = {
-  colors: { primary: Clr.accent, onPrimary: Clr.white, background: Clr.white, onBackground: "#111827", border: "#E5E7EB", text: "#111827", surface: "#F3F4F6", onSurface: "#6B7280" },
+/** دالة (لا ثابت) حتى تتبع ألوانها الوضع الليلي عند كل رسم */
+const getTheme = () => ({
+  colors: { primary: Clr.accent, onPrimary: Clr.white, background: Clr.surface, onBackground: Clr.ink, border: Clr.line3, text: Clr.ink, surface: Clr.bgSoft, onSurface: Clr.mute2 },
   textStyle: { fontFamily: "Cairo_400Regular" },
-  hourTextStyle: { fontSize: 11, color: "#6B7280" },
-};
+  hourTextStyle: { fontSize: 11, color: Clr.mute2 },
+});
 
 const diffDays = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
@@ -205,7 +206,7 @@ export function TimeGrid({ date, input, days = 3, onOpen, onAdd, onDateChange, s
         timeZone={ZONE}
         locale="ar"
         initialLocales={LOCALES}
-        theme={THEME}
+        theme={getTheme()}
         hourFormat="HH:mm"
         allowDragToEdit
         allowDragToCreate={!!onAdd}

@@ -22,12 +22,13 @@ import { LOAD_PRESETS, SPORE_EVERY_DAYS, activeSterileLoads, cycleExpiry, cycleS
 import { useExtras } from "@/store/useExtras";
 import { useRole, withAccess } from "@/hooks/useRole";
 
-const STATE_META = {
-  valid: { label: "صالحة", bg: Clr.goodBg, fg: "#14532D" },
-  expiring: { label: "تنتهي قريبًا", bg: Clr.warnBg, fg: Clr.warnInk },
-  expired: { label: "منتهية", bg: "#E5E7EB", fg: "#374151" },
-  failed: { label: "فاشلة", bg: Clr.badBg, fg: "#991B1B" },
-} as const;
+const stateMeta = () =>
+  ({
+    valid: { label: "صالحة", bg: Clr.goodBg, fg: Clr.good },
+    expiring: { label: "تنتهي قريبًا", bg: Clr.warnBg, fg: Clr.warnInk },
+    expired: { label: "منتهية", bg: Clr.line3, fg: Clr.mute2 },
+    failed: { label: "فاشلة", bg: Clr.badBg, fg: Clr.bad },
+  }) as const;
 
 /** سجل التعقيم: دورات الأوتوكلاف والاختبار البيولوجي مع صلاحية الأدوات المعقّمة */
 function SterilizationScreen() {
@@ -130,7 +131,7 @@ function SterilizationScreen() {
             {spore.overdue ? `متأخر (الموصى: كل ${SPORE_EVERY_DAYS} أيام)` : "ضمن المدة"}
           </Text>
         </View>
-        <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: "#DBEAFE" }}>
+        <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: Clr.blueSoft }}>
           <Text className="text-xs" style={{ color: "#1E3A8A" }}>
             حمولات صالحة
           </Text>
@@ -152,7 +153,7 @@ function SterilizationScreen() {
           <View key={d}>
             <SectionHeader title={d === today ? "اليوم" : fmtDateShort(d)} />
             {rows.map((c) => {
-              const st = STATE_META[cycleState(c, today)];
+              const st = stateMeta()[cycleState(c, today)];
               const exp = cycleExpiry(c);
               return (
                 <Card key={c.id} className="mb-2.5">

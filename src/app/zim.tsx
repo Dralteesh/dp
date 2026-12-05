@@ -10,7 +10,6 @@ import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useZim, type ZimItem } from "@/store/useZim";
 
-const BLUE = Clr.accent;
 const fmtSize = (b: number) => (b > 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b > 1e6 ? `${Math.round(b / 1e6)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
 
 /** ملفات ZIM: ويكيبيديا وغيرها (صيغة Kiwix) تُقرأ بلا إنترنت */
@@ -37,10 +36,10 @@ export default function ZimLibrary() {
     ]);
 
   return (
-    <Screen back title="ملفات ZIM" subtitle={`${zims.length} ملف • ويكيبيديا وغيرها بلا إنترنت`} overlay={busy ? undefined : <Fab onPress={add} color={BLUE} icon="add" />}>
+    <Screen back title="ملفات ZIM" subtitle={`${zims.length} ملف • ويكيبيديا وغيرها بلا إنترنت`} overlay={busy ? undefined : <Fab onPress={add} color={Clr.accent} icon="add" />}>
       {busy && (
         <View className="bg-surface border border-line rounded-2xl p-4 mb-3 flex-row items-center gap-3">
-          <ActivityIndicator color={BLUE} />
+          <ActivityIndicator color={Clr.accent} />
           <Text className="flex-1 text-sm">جارٍ نسخ الملف وفحصه… قد يستغرق دقائق للملفات الكبيرة.</Text>
         </View>
       )}
@@ -59,7 +58,7 @@ export default function ZimLibrary() {
             onLongPress={() => del(z)}
             className="flex-row items-center gap-3 bg-surface border border-line rounded-2xl p-3 mb-2"
           >
-            <View className="w-12 h-12 rounded-2xl items-center justify-center" style={{ backgroundColor: "#DBEAFE" }}>
+            <View className="w-12 h-12 rounded-2xl items-center justify-center" style={{ backgroundColor: Clr.blueSoft }}>
               <Ionicons name="globe-outline" size={24} color="#2563EB" />
             </View>
             <View className="flex-1">

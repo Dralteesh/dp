@@ -63,7 +63,7 @@ const Tile = memo(function Tile({ item, hovered, layouts, onMove, onDrop, onClea
   }));
 
   const heightLabel = item.height === 0 ? "تلقائي" : String(item.height);
-  const btn = { flex: 1, height: 42, borderRadius: 12, backgroundColor: "#F1F3F7", alignItems: "center", justifyContent: "center" } as const;
+  const btn = { flex: 1, height: 42, borderRadius: 12, backgroundColor: Clr.tint("#F1F3F7"), alignItems: "center", justifyContent: "center" } as const;
 
   return (
     <Animated.View
@@ -72,10 +72,10 @@ const Tile = memo(function Tile({ item, hovered, layouts, onMove, onDrop, onClea
       }}
       style={[{ width: SPAN_PCT[effectiveSpan(item.id, item.span)], height: TILE_H, marginBottom: GAP }, anim]}
     >
-      <View style={{ flex: 1, borderRadius: 20, backgroundColor: Clr.white, borderWidth: hovered ? 2 : 1, borderColor: hovered ? ACCENT : Clr.line, padding: 8, gap: 6 }}>
+      <View style={{ flex: 1, borderRadius: 20, backgroundColor: Clr.surface, borderWidth: hovered ? 2 : 1, borderColor: hovered ? ACCENT : Clr.line, padding: 8, gap: 6 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <GestureDetector gesture={pan}>
-            <View accessibilityLabel="اسحب لتغيير الترتيب" style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: "#EEF2FF", alignItems: "center", justifyContent: "center" }}>
+            <View accessibilityLabel="اسحب لتغيير الترتيب" style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: Clr.accentBg, alignItems: "center", justifyContent: "center" }}>
               <Ionicons name="reorder-three" size={24} color={ACCENT} />
             </View>
           </GestureDetector>
@@ -162,7 +162,7 @@ export function HomeEditor({ onDone, onLock }: { onDone: () => void; onLock: (lo
 
   return (
     <View>
-      <View style={{ backgroundColor: "#EEF2FF", borderRadius: 18, padding: 12, marginBottom: 12 }}>
+      <View style={{ backgroundColor: Clr.accentBg, borderRadius: 18, padding: 12, marginBottom: 12 }}>
         <Text w="bold" style={{ color: ACCENT }}>
           تخصيص الرئيسية
         </Text>
@@ -184,7 +184,7 @@ export function HomeEditor({ onDone, onLock }: { onDone: () => void; onLock: (lo
           </Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {hidden.map((it) => (
-              <Pressable key={it.id} onPress={() => toggleHidden(it.id)} style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: Clr.white, borderWidth: 1, borderColor: Clr.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}>
+              <Pressable key={it.id} onPress={() => toggleHidden(it.id)} style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: Clr.surface, borderWidth: 1, borderColor: Clr.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}>
                 <Ionicons name="add-circle-outline" size={16} color={ACCENT} />
                 <Text w="semi" className="text-xs">
                   {DEF.get(it.id)?.title ?? it.id}

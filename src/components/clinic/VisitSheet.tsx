@@ -1,7 +1,8 @@
+import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MoneyField, useMoneyInput } from "@/components/MoneyField";
 import { Button } from "@/components/ui/Button";
@@ -96,7 +97,7 @@ export function VisitSheet({ apptId, onClose }: { apptId: string | null; onClose
     let pay: { amount: number; foreign?: import("@/types").ForeignAmount } | undefined;
     if (money.text.trim()) {
       const r = money.result();
-      if (!r) return Alert.alert("المبلغ غير صالح", money.cur === "usd" ? "اكتب مبلغًا وسعر الدولار." : "اكتب مبلغًا أكبر من صفر.");
+      if (!r) return toast(money.cur === "usd" ? "اكتب مبلغًا وسعر الدولار." : "اكتب مبلغًا أكبر من صفر.", "warn");
       pay = r;
     }
     completeVisit(appt.id, { itemIds: [...checked], payment: pay, paymentPlanId: pay ? target?.plan.id : undefined, accept: proposals.filter((p) => accepted.has(pKey(p))) });

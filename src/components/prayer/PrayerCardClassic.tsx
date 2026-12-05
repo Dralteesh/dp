@@ -91,7 +91,7 @@ export function PrayerCardClassic({ next, onPress, onLongPress, compact }: Props
           overflow: "hidden",
         }}
       >
-        <View style={{ width: `${progress * 100}%`, height: 6, backgroundColor: Clr.white }} />
+        <View style={{ width: `${progress * 100}%`, height: 6, backgroundColor: Clr.surface }} />
       </View>
     </PressableScale>
   );

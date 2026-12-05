@@ -33,7 +33,7 @@ function Bars({ rows, color }: { rows: Array<{ label: string; n: number; extra?:
               {r.extra ? ` • ${r.extra}` : ""}
             </Text>
           </View>
-          <View className="h-2 rounded-full mt-1" style={{ backgroundColor: "#E2E8F0" }}>
+          <View className="h-2 rounded-full mt-1" style={{ backgroundColor: Clr.line3 }}>
             <View style={{ width: `${(r.n / max) * 100}%`, height: 8, borderRadius: 4, backgroundColor: color }} />
           </View>
         </View>

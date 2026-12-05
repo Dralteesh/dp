@@ -157,7 +157,7 @@ export function PlanWizard({
             placeholder="0"
             placeholderTextColor={Clr.faint}
             keyboardType="decimal-pad"
-            style={{ width: 92, borderWidth: 1, borderColor: Clr.line, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6, textAlign: "center", fontFamily: "Cairo_400Regular", backgroundColor: "#F8FAFC" }}
+            style={{ width: 92, borderWidth: 1, borderColor: Clr.line, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6, textAlign: "center", fontFamily: "Cairo_400Regular", backgroundColor: Clr.surface2 }}
           />
         </View>
       ))}

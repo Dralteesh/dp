@@ -28,7 +28,6 @@ const BEFORE_OPTIONS = [15, 20, 30, 45, 60];
 const REPEAT_OPTIONS = [5, 10, 15, 20];
 const DHIKR_EVERY = [30, 60, 90, 120, 180];
 const DHIKR_COUNT = [4, 6, 8, 12, 20];
-const GREEN = Clr.good;
 
 /** صف مفتاح بعنوان وشرح */
 function ToggleRow({
@@ -51,7 +50,7 @@ function ToggleRow({
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ true: GREEN, false: Clr.line2 }}
+        trackColor={{ true: Clr.good, false: Clr.line2 }}
         thumbColor={Clr.white}
       />
     </View>
@@ -78,7 +77,7 @@ export default function PrayerRemindersScreen() {
       return;
     }
     await fn();
-    Alert.alert("تم", msg);
+    toast(msg, "success");
   };
 
   const addText = () => {
@@ -116,7 +115,7 @@ export default function PrayerRemindersScreen() {
                 <Chip
                   key={m}
                   label={`${m} د`}
-                  color={GREEN}
+                  color={Clr.good}
                   selected={prayerReminders.before.minutes === m}
                   onPress={() => setReminders({ before: { ...prayerReminders.before, minutes: m } })}
                 />
@@ -177,7 +176,7 @@ export default function PrayerRemindersScreen() {
                 <Chip
                   key={m}
                   label={`${m} د`}
-                  color={GREEN}
+                  color={Clr.good}
                   selected={prayerReminders.quiet.minutes === m}
                   onPress={() => setReminders({ quiet: { ...prayerReminders.quiet, minutes: m } })}
                 />
@@ -204,7 +203,7 @@ export default function PrayerRemindersScreen() {
                   <Chip
                     key={m}
                     label={`${m} د`}
-                    color={GREEN}
+                    color={Clr.good}
                     selected={prayerReminders.repeat.everyMin === m}
                     onPress={() => setReminders({ repeat: { ...prayerReminders.repeat, everyMin: m } })}
                   />
@@ -256,8 +255,8 @@ export default function PrayerRemindersScreen() {
           <>
             <FieldRow label="النمط">
               <View className="flex-row gap-2">
-                <Chip label="كل فترة" color={GREEN} selected={dhikr.mode === "interval"} onPress={() => setDhikr({ mode: "interval" })} />
-                <Chip label="عدد في اليوم" color={GREEN} selected={dhikr.mode === "count"} onPress={() => setDhikr({ mode: "count" })} />
+                <Chip label="كل فترة" color={Clr.good} selected={dhikr.mode === "interval"} onPress={() => setDhikr({ mode: "interval" })} />
+                <Chip label="عدد في اليوم" color={Clr.good} selected={dhikr.mode === "count"} onPress={() => setDhikr({ mode: "count" })} />
               </View>
             </FieldRow>
 
@@ -265,7 +264,7 @@ export default function PrayerRemindersScreen() {
               <FieldRow label="كل كم دقيقة">
                 <View className="flex-row flex-wrap gap-2">
                   {DHIKR_EVERY.map((m) => (
-                    <Chip key={m} label={`${m} د`} color={GREEN} selected={dhikr.everyMin === m} onPress={() => setDhikr({ everyMin: m })} />
+                    <Chip key={m} label={`${m} د`} color={Clr.good} selected={dhikr.everyMin === m} onPress={() => setDhikr({ everyMin: m })} />
                   ))}
                 </View>
               </FieldRow>
@@ -273,7 +272,7 @@ export default function PrayerRemindersScreen() {
               <FieldRow label="عدد الأذكار في اليوم">
                 <View className="flex-row flex-wrap gap-2">
                   {DHIKR_COUNT.map((n) => (
-                    <Chip key={n} label={`${n}`} color={GREEN} selected={dhikr.countPerDay === n} onPress={() => setDhikr({ countPerDay: n })} />
+                    <Chip key={n} label={`${n}`} color={Clr.good} selected={dhikr.countPerDay === n} onPress={() => setDhikr({ countPerDay: n })} />
                   ))}
                 </View>
               </FieldRow>
@@ -294,7 +293,7 @@ export default function PrayerRemindersScreen() {
             <FieldRow label="ابتعد عن وقت الصلاة بمقدار">
               <View className="flex-row flex-wrap gap-2">
                 {[5, 10, 15, 20].map((m) => (
-                  <Chip key={m} label={`${m} د`} color={GREEN} selected={dhikr.avoidPrayerMin === m} onPress={() => setDhikr({ avoidPrayerMin: m })} />
+                  <Chip key={m} label={`${m} د`} color={Clr.good} selected={dhikr.avoidPrayerMin === m} onPress={() => setDhikr({ avoidPrayerMin: m })} />
                 ))}
               </View>
             </FieldRow>

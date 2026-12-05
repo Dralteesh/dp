@@ -17,7 +17,6 @@ import { buildReaderHtml, isArabicText, readRaw, READER_INIT_JS } from "@/lib/kn
 import { inputAlign } from "@/lib/rtl";
 import { useKnowledge } from "@/store/useKnowledge";
 
-const BLUE = Clr.accent;
 const MAX_BYTES = 6_000_000;
 
 /** قارئ المعرفة: ويب-فيو محلي، بحث داخل الصفحة، إشارات وملاحظات، حجم خط ووضع ليلي */
@@ -123,7 +122,7 @@ export default function KnowledgeReader() {
   const bg = night ? "#0b1220" : "#F4F4F4";
   const fg = night ? "#E2E8F0" : Clr.ink;
   const icon = (name: React.ComponentProps<typeof Ionicons>["name"], onPress: () => void, active?: boolean) => (
-    <Pressable onPress={onPress} hitSlop={6} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: active ? BLUE : night ? "#1e293b" : Clr.white }}>
+    <Pressable onPress={onPress} hitSlop={6} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: active ? Clr.accent : night ? "#1e293b" : Clr.white }}>
       <Ionicons name={name} size={19} color={active ? Clr.white : fg} />
     </Pressable>
   );
@@ -176,7 +175,7 @@ export default function KnowledgeReader() {
             />
           </View>
         ) : html == null ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={BLUE} />
+          <ActivityIndicator style={{ marginTop: 40 }} color={Clr.accent} />
         ) : (
           <WebView
             ref={web}
@@ -206,7 +205,7 @@ export default function KnowledgeReader() {
           </Text>
         </Pressable>
         <View className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: night ? "#1e293b" : "#E2E8F0" }}>
-          <View style={{ width: `${percent}%`, height: "100%", backgroundColor: BLUE }} />
+          <View style={{ width: `${percent}%`, height: "100%", backgroundColor: Clr.accent }} />
         </View>
         <Text className="text-xs w-9 text-center" style={{ color: fg }}>
           {percent}%
@@ -218,8 +217,8 @@ export default function KnowledgeReader() {
 
       <Sheet visible={sheet} onClose={() => setSheet(false)} title="الإشارات والملاحظات">
         <View className="flex-row gap-2 mb-3">
-          <Chip label={`الإشارات ${marks.length}`} selected={tab === "marks"} color={BLUE} onPress={() => setTab("marks")} />
-          <Chip label={`الملاحظات ${notes.length}`} selected={tab === "notes"} color={BLUE} onPress={() => setTab("notes")} />
+          <Chip label={`الإشارات ${marks.length}`} selected={tab === "marks"} color={Clr.accent} onPress={() => setTab("marks")} />
+          <Chip label={`الملاحظات ${notes.length}`} selected={tab === "notes"} color={Clr.accent} onPress={() => setTab("notes")} />
         </View>
 
         {tab === "marks" ? (

@@ -1,6 +1,7 @@
+import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { useMemo, useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
@@ -52,7 +53,7 @@ function LinkPaymentsScreen() {
         n++;
       }
     }
-    Alert.alert("تم", `رُبطت ${n} دفعة بخططها.`);
+    toast(`رُبطت ${n} دفعة بخططها.`, "success");
   };
 
   return (

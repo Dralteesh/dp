@@ -256,7 +256,7 @@ export default function PatientScreen() {
   const savePayment = () => {
     const m = pMoney.result();
     if (!m) {
-      Alert.alert("المبلغ مطلوب", pMoney.cur === "usd" ? "اكتب مبلغًا وسعر الدولار." : "اكتب مبلغًا أكبر من صفر.");
+      toast(pMoney.cur === "usd" ? "اكتب مبلغًا وسعر الدولار." : "اكتب مبلغًا أكبر من صفر.", "warn");
       return;
     }
     addPayment({ patientId: patient.id, date: pDate, amount: m.amount, foreign: m.foreign, note: pNote.trim() || undefined });
@@ -404,7 +404,7 @@ export default function PatientScreen() {
               <Text className="text-xs" style={{ color: money.balance > 0 ? Clr.bad : Clr.mute }}>
                 المتبقي
               </Text>
-              <Text w="bold" style={{ color: money.balance > 0 ? Clr.bad : "#334155" }}>
+              <Text w="bold" style={{ color: money.balance > 0 ? Clr.bad : Clr.text2 }}>
                 {fmtMoney(money.balance, currency)}
               </Text>
             </View>

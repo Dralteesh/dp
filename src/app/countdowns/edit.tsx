@@ -183,7 +183,7 @@ export default function EditCountdown() {
               key={e}
               onPress={() => set({ emoji: e })}
               className="w-12 h-12 rounded-2xl items-center justify-center border"
-              style={{ backgroundColor: draft.emoji === e ? "#E0E7FF" : Clr.white, borderColor: draft.emoji === e ? "#6366F1" : Clr.line }}
+              style={{ backgroundColor: draft.emoji === e ? Clr.tint("#E0E7FF") : Clr.surface, borderColor: draft.emoji === e ? "#6366F1" : Clr.line }}
             >
               <Text style={{ fontSize: 24, lineHeight: 34 }}>{e}</Text>
             </Pressable>

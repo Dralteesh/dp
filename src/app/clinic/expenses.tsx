@@ -1,7 +1,9 @@
+import { toast } from "@/store/useToast";
+import { deleteWithUndo } from "@/lib/undoDelete";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MoneyField, useMoneyInput } from "@/components/MoneyField";
 import { DateField } from "@/components/pickers";
@@ -59,7 +61,7 @@ function ExpensesScreen() {
 
   const save = () => {
     const m = money.result();
-    if (!m) return Alert.alert("اكتب مبلغًا صحيحًا", money.cur === "usd" ? "ولا تنسَ سعر الدولار." : undefined);
+    if (!m) return toast(money.cur === "usd" ? "اكتب مبلغًا صحيحًا وسعر الدولار" : "اكتب مبلغًا صحيحًا", "warn");
     addExpense({ date, category, amount: m.amount, foreign: m.foreign, note: note.trim() || undefined });
     setOpen(false);
   };
@@ -115,10 +117,7 @@ function ExpensesScreen() {
               <Pressable
                 hitSlop={10}
                 onPress={() =>
-                  Alert.alert("حذف المصروف", "سيُحذف هذا المصروف.", [
-                    { text: "إلغاء", style: "cancel" },
-                    { text: "حذف", style: "destructive", onPress: () => removeExpense(x.id) },
-                  ])
+                  deleteWithUndo(useClinic, "expenses", x.id, () => removeExpense(x.id), "حُذف المصروف")
                 }
               >
                 <Ionicons name="trash-outline" size={18} color={Clr.bad} />

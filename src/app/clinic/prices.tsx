@@ -1,3 +1,4 @@
+import { deleteWithUndo } from "@/lib/undoDelete";
 import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
@@ -134,10 +135,7 @@ export default function PricesScreen() {
                 <Pressable
                   hitSlop={10}
                   onPress={() =>
-                    Alert.alert("حذف البند", `حذف «${p.name}» من القائمة؟`, [
-                      { text: "إلغاء", style: "cancel" },
-                      { text: "حذف", style: "destructive", onPress: () => removePrice(p.id) },
-                    ])
+                    deleteWithUndo(useExtras, "priceList", p.id, () => removePrice(p.id), "حُذف البند")
                   }
                 >
                   <Ionicons name="trash-outline" size={20} color={Clr.bad} />

@@ -17,7 +17,6 @@ import { inputAlign } from "@/lib/rtl";
 import { useKnowledge } from "@/store/useKnowledge";
 import { useZim } from "@/store/useZim";
 
-const BLUE = Clr.accent;
 const MAX_IMG = 1_500_000;
 
 /** قارئ ZIM: بحث بالعناوين، تنقّل بين الروابط الداخلية، صور تُحمَّل عند الظهور، مفضلة */
@@ -205,7 +204,7 @@ export default function ZimReader() {
   const fg = night ? "#E2E8F0" : Clr.ink;
   const isFav = !!cur && favs.some((f) => f.zimId === item.id && f.path === cur.path);
   const icon = (name: React.ComponentProps<typeof Ionicons>["name"], onPress: () => void, active?: boolean) => (
-    <Pressable onPress={onPress} hitSlop={6} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: active ? BLUE : night ? "#1e293b" : Clr.white }}>
+    <Pressable onPress={onPress} hitSlop={6} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: active ? Clr.accent : night ? "#1e293b" : Clr.white }}>
       <Ionicons name={name} size={19} color={active ? Clr.white : fg} />
     </Pressable>
   );
@@ -240,7 +239,7 @@ export default function ZimReader() {
               placeholderTextColor={Clr.faint}
               style={{ flex: 1, paddingVertical: 10, fontFamily: "Cairo_400Regular", fontSize: 15, textAlign: inputAlign(), color: fg }}
             />
-            {searching ? <ActivityIndicator size="small" color={BLUE} /> : null}
+            {searching ? <ActivityIndicator size="small" color={Clr.accent} /> : null}
           </View>
           <ScrollView keyboardShouldPersistTaps="handled">
             {results.map((r) => (
@@ -266,7 +265,7 @@ export default function ZimReader() {
             <Button label="رجوع" variant="soft" onPress={() => router.back()} />
           </View>
         ) : html == null ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={BLUE} />
+          <ActivityIndicator style={{ marginTop: 40 }} color={Clr.accent} />
         ) : (
           <>
             <WebView
@@ -284,7 +283,7 @@ export default function ZimReader() {
             />
             {loading ? (
               <View pointerEvents="none" style={{ position: "absolute", top: 8, alignSelf: "center" }}>
-                <ActivityIndicator color={BLUE} />
+                <ActivityIndicator color={Clr.accent} />
               </View>
             ) : null}
           </>

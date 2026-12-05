@@ -9,9 +9,9 @@ import type { SmartLevel, Suggestion } from "@/lib/smart";
 import { useSmart } from "@/store/useSmart";
 
 export const LEVEL_LOOK: Record<SmartLevel, { hex: string; soft: string; label: string }> = {
-  urgent: { hex: Clr.bad, soft: Clr.badBg, label: "عاجل" },
-  important: { hex: "#D97706", soft: Clr.warnBg, label: "مهم" },
-  info: { hex: "#2563EB", soft: "#DBEAFE", label: "للعلم" },
+  urgent: { get hex() { return Clr.bad; }, get soft() { return Clr.badBg; }, label: "عاجل" },
+  important: { hex: "#D97706", get soft() { return Clr.warnBg; }, label: "مهم" },
+  info: { hex: "#2563EB", get soft() { return Clr.blueSoft; }, label: "للعلم" },
 };
 
 /** صف اقتراح: أيقونة بلون الأهمية + عنوان + زر إجراء + تجاهل لليوم */
@@ -33,7 +33,7 @@ export function SuggestionRow({ s, compact }: { s: Suggestion; compact?: boolean
         <Ionicons name={s.icon as never} size={18} color={Clr.white} />
       </View>
       <View className="flex-1">
-        <Text w="semi" className="text-sm" style={{ color: Clr.navy }} numberOfLines={compact ? 2 : undefined}>
+        <Text w="semi" className="text-sm" style={{ color: Clr.ink }} numberOfLines={compact ? 2 : undefined}>
           {s.title}
         </Text>
         {s.detail ? (

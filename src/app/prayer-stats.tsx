@@ -9,7 +9,6 @@ import { FARD, PRAYER_LABELS } from "@/lib/prayer";
 import { bestStreak, countDay, currentStreak, perPrayer, rangeStats } from "@/lib/prayerStats";
 import { usePrayerLog } from "@/store/usePrayerLog";
 
-const GREEN = Clr.good;
 const pct = (r: number) => `${Math.round(r * 100)}%`;
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -52,7 +51,7 @@ export default function PrayerStatsScreen() {
             const c = countDay(done, d);
             return (
               <View key={d} className="items-center" style={{ width: 18 }}>
-                <View style={{ width: 12, height: Math.max(4, c * 16), borderRadius: 6, backgroundColor: c === 5 ? GREEN : c > 0 ? "#66ABCF" : "#E2E8F0" }} />
+                <View style={{ width: 12, height: Math.max(4, c * 16), borderRadius: 6, backgroundColor: c === 5 ? Clr.good : c > 0 ? "#66ABCF" : Clr.line3 }} />
                 <Text className="text-[10px] text-muted mt-1">{Number(d.slice(8))}</Text>
               </View>
             );
@@ -65,8 +64,8 @@ export default function PrayerStatsScreen() {
         {FARD.map((k) => (
           <View key={k} className="flex-row items-center mb-2">
             <Text w="semi" style={{ width: 56 }}>{PRAYER_LABELS[k]}</Text>
-            <View className="flex-1 h-2 rounded-full" style={{ backgroundColor: "#E2E8F0" }}>
-              <View style={{ width: `${(per[k] / 30) * 100}%`, height: 8, borderRadius: 4, backgroundColor: GREEN }} />
+            <View className="flex-1 h-2 rounded-full" style={{ backgroundColor: Clr.line3 }}>
+              <View style={{ width: `${(per[k] / 30) * 100}%`, height: 8, borderRadius: 4, backgroundColor: Clr.good }} />
             </View>
             <Text className="text-xs text-muted" style={{ width: 44, textAlign: "left" }}>{per[k]}/30</Text>
           </View>

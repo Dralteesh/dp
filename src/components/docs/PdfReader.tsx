@@ -2,7 +2,7 @@ import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, TextInput, View } from "react-native";
+import { ActivityIndicator, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as FileSystem from "expo-file-system/legacy";
@@ -16,7 +16,6 @@ import { inputAlign } from "@/lib/rtl";
 import { useDocs, type DocItem } from "@/store/useDocs";
 import { PDFJS_MAIN, PDFJS_WORKER } from "@/lib/pdfjsInline";
 
-const BLUE = Clr.accent;
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174";
 const MAX_PDF = 60_000_000;
 const ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3];
@@ -209,7 +208,7 @@ export function PdfReader({ doc }: { doc: DocItem }) {
 
   const submitJump = () => {
     const n = parseInt(jumpText.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))), 10);
-    if (!n || n < 1 || n > pages) return Alert.alert("رقم غير صحيح", `اكتب رقمًا من 1 إلى ${pages}.`);
+    if (!n || n < 1 || n > pages) return toast(`اكتب رقمًا من 1 إلى ${pages}.`, "warn");
     setJump(false);
     go(n);
   };
@@ -222,7 +221,7 @@ export function PdfReader({ doc }: { doc: DocItem }) {
       hitSlop={6}
       accessibilityLabel={label}
       className="w-11 h-11 rounded-full items-center justify-center"
-      style={{ backgroundColor: on ? BLUE : "transparent", opacity: disabled ? 0.35 : 1 }}
+      style={{ backgroundColor: on ? Clr.accent : "transparent", opacity: disabled ? 0.35 : 1 }}
     >
       <Ionicons name={name} size={22} color={on ? Clr.white : Clr.ink} />
     </Pressable>
@@ -245,7 +244,7 @@ export function PdfReader({ doc }: { doc: DocItem }) {
         </Pressable>
       </View>
       <View style={{ height: 3, backgroundColor: "#D6EBF7" }}>
-        <View style={{ width: `${pct}%`, height: "100%", backgroundColor: BLUE }} />
+        <View style={{ width: `${pct}%`, height: "100%", backgroundColor: Clr.accent }} />
       </View>
 
       <View style={{ flex: 1, backgroundColor: night ? "#101215" : "#525659" }}>
@@ -291,7 +290,7 @@ export function PdfReader({ doc }: { doc: DocItem }) {
             className="px-4 h-10 rounded-full items-center justify-center"
             style={{ backgroundColor: "#D6EBF7" }}
           >
-            <Text w="bold" style={{ color: BLUE }}>
+            <Text w="bold" style={{ color: Clr.accent }}>
               {page} / {pages || "…"}
             </Text>
           </Pressable>

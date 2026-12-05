@@ -55,7 +55,7 @@ export function ImageTools({ icon, procedureId, onChange, presets }: { icon: Pro
                 key={k}
                 onPress={() => onChange({ kind: "asset", key: k })}
                 className="items-center justify-center rounded-2xl border"
-                style={{ width: 56, height: 56, borderColor: on ? Clr.accent : Clr.line, backgroundColor: on ? "#E0F2FE" : Clr.white }}
+                style={{ width: 56, height: 56, borderColor: on ? Clr.accent : Clr.line, backgroundColor: on ? Clr.tint("#E0F2FE") : Clr.surface }}
               >
                 <Image source={TREATMENT_ICONS[k]} style={{ width: 40, height: 40 }} resizeMode="contain" />
               </Pressable>

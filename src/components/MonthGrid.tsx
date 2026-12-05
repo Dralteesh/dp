@@ -104,7 +104,7 @@ export function MonthGrid({ year, month, selected, onSelect, onMonthChange, dots
                 <View
                   className="w-9 h-9 rounded-full items-center justify-center"
                   style={{
-                    backgroundColor: isSel ? Clr.ink : isToday ? "#E2E8F0" : "transparent",
+                    backgroundColor: isSel ? Clr.ink : isToday ? Clr.line3 : "transparent",
                   }}
                 >
                   <Text

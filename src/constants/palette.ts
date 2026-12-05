@@ -1,4 +1,5 @@
 import { luminance, mix, normalizeHex } from "@/lib/color";
+import { isDark } from "@/lib/themeMode";
 import type { ShiftType } from "@/types";
 
 /** الألوان الافتراضية للأنواع الأربعة: أزرق / أصفر / أخضر / بنفسجي */
@@ -41,13 +42,22 @@ const cache = new Map<string, TypeColors>();
 /** يشتق باقي ألوان النوع من لونه الأساسي */
 export function resolveTypeColors(type: ShiftType, input: string | undefined): TypeColors {
   const hex = normalizeHex(input) ?? DEFAULT_TYPE_COLORS[type];
-  const key = `${type}:${hex}`;
+  const dark = isDark();
+  const key = `${type}:${hex}:${dark ? "d" : "l"}`;
   const hit = cache.get(key);
   if (hit) return hit;
 
   let out: TypeColors;
   const tuned = TUNED[type];
-  if (hex === DEFAULT_TYPE_COLORS[type] && tuned) {
+  if (dark) {
+    // الوضع الليلي: خلفية معتمة بصبغة اللون ونص فاتح بصبغته
+    out = {
+      hex,
+      soft: mix(hex, "#141B29", 0.8),
+      inkHex: mix(hex, "#FFFFFF", 0.55),
+      onSolid: luminance(hex) > 0.45 ? mix(hex, "#000000", 0.78) : "#FFFFFF",
+    };
+  } else if (hex === DEFAULT_TYPE_COLORS[type] && tuned) {
     out = { hex, ...tuned };
   } else {
     const inkHex = mix(hex, "#000000", 0.62);

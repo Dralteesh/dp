@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
+import { SwipeRow, type SwipeAction } from "@/components/ui/SwipeRow";
 import { success, warn } from "@/lib/haptics";
 import { toast } from "@/store/useToast";
 import { Sheet } from "@/components/ui/Sheet";
@@ -114,8 +115,21 @@ export default function TodayScreen() {
             const bal = patientBalance(a.patientId, sessions, payments).balance;
             const items = plans.flatMap((pl) => pl.items).filter((i) => a.planItemIds?.includes(i.id));
             const teeth = a.teeth?.length ? a.teeth : items.flatMap(itemTeeth);
+            // سحب لليمين: الخطوة التالية (وصل ← إنهاء). سحب لليسار: اتصال بالمريض
+            const nextStep: SwipeAction | undefined = !canAppt
+              ? undefined
+              : a.status === "scheduled"
+                ? { label: "وصل", icon: "log-in-outline", color: STATUS_META.arrived.hex, onPress: () => setStatus(a.id, "arrived") }
+                : a.status === "arrived"
+                  ? { label: "إنهاء", icon: "checkmark-done", color: STATUS_META.done.hex, onPress: () => finish(a.id) }
+                  : undefined;
+            const callAct: SwipeAction | undefined = p?.phone
+              ? { label: "اتصال", icon: "call-outline", color: Clr.accent, onPress: () => Linking.openURL(`tel:${p.phone}`) }
+              : undefined;
             return (
-              <Card key={a.id} accent="private" className="mb-3">
+              <View key={a.id} className="mb-3">
+              <SwipeRow left={nextStep} right={callAct}>
+              <Card accent="private">
                 <View className="flex-row items-center justify-between">
                   <View className="flex-1">
                     <Text w="bold" className="text-base">
@@ -163,6 +177,8 @@ export default function TodayScreen() {
                   {p ? <Chip label="الملف" icon="person-outline" onPress={() => router.push({ pathname: "/clinic/patient/[id]", params: { id: p.id } })} /> : null}
                 </View>
               </Card>
+              </SwipeRow>
+              </View>
             );
           })
         )}

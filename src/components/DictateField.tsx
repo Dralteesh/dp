@@ -52,8 +52,8 @@ export function DictateField({ value, onChangeText, ...rest }: FieldProps & { va
           style={{ position: "absolute", top: -2, end: 0 }}
           accessibilityLabel="إملاء صوتي"
         >
-          <View style={{ backgroundColor: on ? Clr.bad : "#E2E8F0" }} className="flex-row items-center gap-1.5 rounded-full px-3 py-1">
-            <Ionicons name={on ? "stop-circle" : "mic"} size={16} color={on ? Clr.white : "#334155"} />
+          <View style={{ backgroundColor: on ? Clr.bad : Clr.line3 }} className="flex-row items-center gap-1.5 rounded-full px-3 py-1">
+            <Ionicons name={on ? "stop-circle" : "mic"} size={16} color={on ? Clr.white : Clr.text2} />
           </View>
         </Pressable>
       ) : null}

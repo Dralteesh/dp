@@ -16,7 +16,6 @@ import { inputAlign } from "@/lib/rtl";
 import { useOnFabRequest } from "@/store/useFabRequest";
 import { KIND_ICON, KIND_META, kindOf, mimeOf, useDocs, type DocItem, type DocKind } from "@/store/useDocs";
 
-const BLUE = Clr.accent;
 const fmtSize = (b: number) => (b > 1_000_000 ? `${(b / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1000))} KB`);
 const norm = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
 
@@ -95,7 +94,7 @@ export default function DocsTab() {
   }, [docs]);
 
   return (
-    <Screen back title="المستندات" subtitle={`${docs.length} ملف`} overlay={<Fab onPress={add} color={BLUE} icon="document-attach" />}>
+    <Screen back title="المستندات" subtitle={`${docs.length} ملف`} overlay={<Fab onPress={add} color={Clr.accent} icon="document-attach" />}>
       {docs.length > 0 && (
         <View className="flex-row items-center gap-2 bg-surface border border-line rounded-2xl px-3 mb-3">
           <Ionicons name="search" size={18} color={Clr.faint} />
@@ -117,32 +116,32 @@ export default function DocsTab() {
       {docs.length > 0 && (
         <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
           {FILTERS.filter((f) => f.v === "all" || (counts[f.v] ?? 0) > 0).map((f) => (
-            <Chip key={f.v} label={`${f.label} ${counts[f.v] ?? 0}`} selected={filter === f.v} color={BLUE} onPress={() => setFilter(f.v)} />
+            <Chip key={f.v} label={`${f.label} ${counts[f.v] ?? 0}`} selected={filter === f.v} color={Clr.accent} onPress={() => setFilter(f.v)} />
           ))}
         </ScrollView>
       )}
 
       {resume && !q && filter === "all" ? (
-        <Pressable onPress={() => open(resume)} className="rounded-3xl p-4 mb-4" style={{ backgroundColor: BLUE }}>
+        <Pressable onPress={() => open(resume)} className="rounded-3xl p-4 mb-4" style={{ backgroundColor: Clr.accent }}>
           <View className="flex-row items-center gap-3">
             <View className="w-12 h-12 rounded-2xl items-center justify-center" style={{ backgroundColor: "rgba(255,255,255,0.18)" }}>
               <Ionicons name="book" size={24} color={Clr.white} />
             </View>
             <View className="flex-1">
-              <Text className="text-xs" style={{ color: "#D6EBF7" }}>
+              <Text className="text-xs" style={{ color: Clr.privSoft }}>
                 تابع القراءة
               </Text>
               <Text w="bold" numberOfLines={1} style={{ color: Clr.white }}>
                 {resume.name}
               </Text>
-              <Text className="text-xs" style={{ color: "#D6EBF7" }}>
+              <Text className="text-xs" style={{ color: Clr.privSoft }}>
                 صفحة {resume.page ?? 1} من {resume.pages}
               </Text>
             </View>
             <Ionicons name="chevron-back" size={20} color={Clr.white} />
           </View>
           <View className="h-1.5 rounded-full mt-3 overflow-hidden" style={{ backgroundColor: "rgba(255,255,255,0.25)" }}>
-            <View style={{ width: `${Math.round(((resume.page ?? 1) / (resume.pages ?? 1)) * 100)}%`, height: "100%", backgroundColor: "#FFF9C9" }} />
+            <View style={{ width: `${Math.round(((resume.page ?? 1) / (resume.pages ?? 1)) * 100)}%`, height: "100%", backgroundColor: Clr.tint("#FFF9C9") }} />
           </View>
         </Pressable>
       ) : null}
@@ -170,8 +169,8 @@ export default function DocsTab() {
                   {kind === "pdf" && d.pages ? ` • ${d.pages} صفحة` : ""}
                 </Text>
                 {pct > 0 ? (
-                  <View className="h-1 rounded-full mt-1.5 overflow-hidden" style={{ backgroundColor: "#D6EBF7" }}>
-                    <View style={{ width: `${pct}%`, height: "100%", backgroundColor: BLUE }} />
+                  <View className="h-1 rounded-full mt-1.5 overflow-hidden" style={{ backgroundColor: Clr.privSoft }}>
+                    <View style={{ width: `${pct}%`, height: "100%", backgroundColor: Clr.accent }} />
                   </View>
                 ) : null}
               </View>

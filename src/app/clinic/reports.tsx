@@ -105,7 +105,7 @@ function ReportsScreen() {
                     width: report.series.length > 16 ? 5 : 14,
                     height: Math.max(s.value > 0 ? 4 : 1, (s.value / max) * 100),
                     borderRadius: 4,
-                    backgroundColor: s.value > 0 ? green : "#E2E8F0",
+                    backgroundColor: s.value > 0 ? green : Clr.line3,
                   }}
                 />
                 {report.series.length <= 16 ? (

@@ -51,3 +51,32 @@ export function deleteTrackWithUndo(id: string) {
     action: { label: "تراجع", onPress: () => usePlaces.setState((s) => (s.tracks.some((t) => t.id === id) ? s : { tracks: [item, ...s.tracks] })) },
   });
 }
+
+/**
+ * حذف عنصر من مصفوفة داخل متجر zustand مع إشعار «تراجع» يعيده بمعرّفه.
+ * `removeFn` هو دالة الحذف الأصلية للمتجر (لتبقى أي آثار جانبية لها).
+ */
+export function deleteWithUndo<S>(
+  store: { getState: () => S; setState: (fn: (s: S) => Partial<S>) => void },
+  key: keyof S,
+  id: string,
+  removeFn: () => void,
+  message: string,
+) {
+  const list = store.getState()[key] as unknown as { id: string }[];
+  const item = list.find((x) => x.id === id);
+  if (!item) return;
+  removeFn();
+  warn();
+  useToast.getState().show(message, {
+    tone: "warn",
+    action: {
+      label: "تراجع",
+      onPress: () =>
+        store.setState((s) => {
+          const cur = s[key] as unknown as { id: string }[];
+          return (cur.some((x) => x.id === id) ? {} : { [key]: [item, ...cur] }) as Partial<S>;
+        }),
+    },
+  });
+}

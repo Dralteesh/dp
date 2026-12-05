@@ -1,7 +1,7 @@
 import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Button } from "@/components/ui/Button";
@@ -25,7 +25,7 @@ function SettingsLink({ icon, title, hint, href, last }: LinkProps) {
       className="flex-row items-center gap-3 py-3"
       style={{ borderBottomWidth: last ? 0 : 1, borderBottomColor: "#EFEDE5" }}
     >
-      <View className="w-10 h-10 rounded-xl items-center justify-center" style={{ backgroundColor: "#E8F1F7" }}>
+      <View className="w-10 h-10 rounded-xl items-center justify-center" style={{ backgroundColor: Clr.tint("#E8F1F7") }}>
         <Ionicons name={icon} size={20} color={Clr.accent} />
       </View>
       <View className="flex-1">
@@ -60,7 +60,7 @@ export default function PrayerSettingsScreen() {
       } catch {}
       s.update({ location: { name, lat, lng } });
       setCity({ name, lat, lng });
-      Alert.alert("تم", `الموقع: ${name}`);
+      toast(`الموقع: ${name}`, "success");
     } catch {
       toast("شغّل GPS وجرّب مجددًا.", "warn");
     }

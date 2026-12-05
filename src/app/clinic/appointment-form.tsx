@@ -364,7 +364,7 @@ function AppointmentFormScreen() {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: Clr.white,
+            backgroundColor: Clr.surface,
             borderTopWidth: 1,
             borderTopColor: Clr.line,
             paddingHorizontal: 16,

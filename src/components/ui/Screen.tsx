@@ -50,7 +50,7 @@ export function Screen({ title, subtitle, back, right, children, scroll = true, 
   };
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: pl ? PL.bg : "#F4F4F4" }}>
+    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: pl ? PL.bg : Clr.page }}>
       {(title || back) && (
         <View className="flex-row items-center gap-3 px-4 pt-2 pb-3">
           {back && (
@@ -78,7 +78,7 @@ export function Screen({ title, subtitle, back, right, children, scroll = true, 
       )}
 
       {stickyHeader ? (
-        <View className="px-4 pb-2" style={{ backgroundColor: pl ? PL.bg : "#F4F4F4" }}>
+        <View className="px-4 pb-2" style={{ backgroundColor: pl ? PL.bg : Clr.page }}>
           {stickyHeader}
         </View>
       ) : null}

@@ -14,7 +14,6 @@ import { nextAlarmFire } from "@/lib/alarm";
 import { useAlarms } from "@/store/useAlarms";
 import { useSleep } from "@/store/useSleep";
 
-const NAVY = Clr.navy;
 const STARS = Array.from({ length: 26 }, (_, i) => ({
   x: (i * 37 + 11) % 100,
   y: (i * 53 + 7) % 70,
@@ -49,7 +48,7 @@ export default function SleepTrackScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: NAVY, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: Clr.ink, paddingTop: insets.top }}>
       {/* النجوم */}
       {STARS.map((st, i) => (
         <View key={i} pointerEvents="none" style={{ position: "absolute", left: `${st.x}%`, top: `${st.y}%`, width: st.s, height: st.s, borderRadius: st.s, backgroundColor: "#fff", opacity: st.o }} />
@@ -82,13 +81,13 @@ export default function SleepTrackScreen() {
       </View>
 
       {/* الأسفل */}
-      <View style={{ backgroundColor: Clr.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 18, paddingBottom: insets.bottom + 18, alignItems: "center", gap: 10 }}>
+      <View style={{ backgroundColor: Clr.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 18, paddingBottom: insets.bottom + 18, alignItems: "center", gap: 10 }}>
         <Pressable
           onPress={session ? stop : () => startSession(alarmLabel)}
           accessibilityLabel={session ? "إيقاف التعقب" : "بدء التعقب"}
           style={{ paddingVertical: 8, paddingHorizontal: 40 }}
         >
-          <Text w="bold" style={{ fontSize: 22, color: NAVY, textAlign: "center" }}>
+          <Text w="bold" style={{ fontSize: 22, color: Clr.ink, textAlign: "center" }}>
             {session ? "إيقاف التعقب" : "ابدأ التعقب"}
           </Text>
         </Pressable>

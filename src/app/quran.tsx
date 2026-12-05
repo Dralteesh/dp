@@ -115,7 +115,7 @@ function Reader({ startPage, onList }: { startPage: number; onList: () => void }
   const tr = useSettings((s) => s.quranTranslation);
   const update = useSettings((s) => s.update);
   const theme = prefs.paper ? PAPER : NIGHT;
-  const bg = prefs.paper ? "#F6EBD3" : Clr.navy;
+  const bg = prefs.paper ? "#F6EBD3" : Clr.ink;
   const barBg = prefs.paper ? "rgba(120,90,30,0.10)" : DS.glass;
   const barInk = prefs.paper ? "#4A3A1E" : "#fff";
 

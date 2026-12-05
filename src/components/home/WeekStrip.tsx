@@ -8,7 +8,6 @@ import { TYPE_META } from "@/constants/shiftTypes";
 import { addDays, fromISO, todayISO, weekdayOf } from "@/lib/dates";
 import type { ShiftType } from "@/types";
 
-const BLUE = Clr.accent;
 
 type Props = {
   selected: string;
@@ -40,7 +39,7 @@ export function WeekStrip({ selected, onSelect, onOpenCalendar, dotsFor }: Props
           <Text w="bold" className="text-base">
             {MONTHS[d.getMonth()]} {d.getFullYear()}
           </Text>
-          <Ionicons name="calendar-outline" size={17} color={BLUE} />
+          <Ionicons name="calendar-outline" size={17} color={Clr.accent} />
         </Pressable>
         <Pressable
           hitSlop={10}
@@ -58,8 +57,8 @@ export function WeekStrip({ selected, onSelect, onOpenCalendar, dotsFor }: Props
           const isToday = iso === today;
           const weekend = wd === 5 || wd === 6; // الجمعة والسبت
           const dots = dotsFor(iso).slice(0, 3);
-          const head = isSel ? BLUE : weekend ? "#F3C9C0" : "#DCEEF8";
-          const headText = isSel ? Clr.white : weekend ? "#B03A26" : BLUE;
+          const head = isSel ? Clr.accent : weekend ? "#F3C9C0" : "#DCEEF8";
+          const headText = isSel ? Clr.white : weekend ? "#B03A26" : Clr.accent;
           return (
             <Pressable
               key={iso}
@@ -70,9 +69,9 @@ export function WeekStrip({ selected, onSelect, onOpenCalendar, dotsFor }: Props
                 style={{
                   borderRadius: 16,
                   overflow: "hidden",
-                  backgroundColor: isSel ? "#E4F1F9" : Clr.white,
+                  backgroundColor: isSel ? Clr.tint("#E4F1F9") : Clr.surface,
                   borderWidth: isSel ? 1.5 : 1,
-                  borderColor: isSel ? BLUE : "#9CC3DA",
+                  borderColor: isSel ? Clr.accent : "#9CC3DA",
                   elevation: isSel ? 3 : 0,
                 }}
               >
@@ -84,7 +83,7 @@ export function WeekStrip({ selected, onSelect, onOpenCalendar, dotsFor }: Props
                 <View style={{ alignItems: "center", paddingTop: 4, paddingBottom: 5, minHeight: 50 }}>
                   <Text
                     w="bold"
-                    style={{ fontSize: 19, lineHeight: 26, color: isSel ? BLUE : Clr.ink, fontVariant: ["tabular-nums"] }}
+                    style={{ fontSize: 19, lineHeight: 26, color: isSel ? Clr.accent : Clr.ink, fontVariant: ["tabular-nums"] }}
                   >
                     {fromISO(iso).getDate()}
                   </Text>
@@ -93,7 +92,7 @@ export function WeekStrip({ selected, onSelect, onOpenCalendar, dotsFor }: Props
                       <View key={t} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: TYPE_META[t].hex }} />
                     ))}
                     {dots.length === 0 && isToday ? (
-                      <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: BLUE, opacity: 0.4 }} />
+                      <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: Clr.accent, opacity: 0.4 }} />
                     ) : null}
                   </View>
                 </View>

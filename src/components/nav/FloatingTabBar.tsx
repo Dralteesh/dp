@@ -45,9 +45,6 @@ const ICON_KEY: Record<Exclude<Name, "clinic">, keyof typeof NAV_ICONS> = {
 /** الشاشات المخفية من الشريط تُحسب تحت زرٍّ قريب منها ليبقى الزر مضاءً */
 const OWNER: Record<string, Name> = { calendar: "index", tasks: "index", documents: "index", docs: "index" };
 
-const BLUE = Clr.accent;
-const INK = Clr.navy;
-const MUTED = Clr.faint;
 
 /** شريط تنقل عائم: الرئيسية كبيرة في المنتصف، والعيادة بشعارها، والضغط المطوّل على الرئيسية = إضافة سريعة */
 export function FloatingTabBar({ state, navigation }: BarProps) {
@@ -88,7 +85,7 @@ export function FloatingTabBar({ state, navigation }: BarProps) {
         style={{
           height: 66,
           borderRadius: 33,
-          backgroundColor: Clr.white,
+          backgroundColor: Clr.surface,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -119,13 +116,13 @@ export function FloatingTabBar({ state, navigation }: BarProps) {
                     height: 64,
                     borderRadius: 32,
                     marginTop: -26,
-                    backgroundColor: Clr.white,
+                    backgroundColor: Clr.surface,
                     alignItems: "center",
                     justifyContent: "center",
                     borderWidth: 4,
-                    borderColor: "#F1F1EF",
+                    borderColor: Clr.tint("#F1F1EF"),
                     elevation: 8,
-                    shadowColor: INK,
+                    shadowColor: Clr.ink,
                     shadowOpacity: 0.35,
                     shadowRadius: 10,
                     shadowOffset: { width: 0, height: 4 },
@@ -133,7 +130,7 @@ export function FloatingTabBar({ state, navigation }: BarProps) {
                 >
                   <Image source={NAV_ICONS.home.on} style={{ width: 54, height: 54 }} resizeMode="contain" />
                 </Pressable>
-                <Text w="semi" style={{ fontSize: 10.5, color: on ? BLUE : MUTED, marginTop: 1 }}>
+                <Text w="semi" style={{ fontSize: 10.5, color: on ? Clr.accent : Clr.faint, marginTop: 1 }}>
                   {m.label}
                 </Text>
               </View>
@@ -185,7 +182,7 @@ export function FloatingTabBar({ state, navigation }: BarProps) {
                   />
                 )}
               </View>
-              <Text w={on ? "bold" : "semi"} style={{ fontSize: 10.5, color: on ? INK : MUTED }}>
+              <Text w={on ? "bold" : "semi"} style={{ fontSize: 10.5, color: on ? Clr.ink : Clr.faint }}>
                 {m.label}
               </Text>
             </Pressable>

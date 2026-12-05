@@ -101,12 +101,12 @@ function TempDial({ temp, cur, lo, hi, label, sub, size = 250 }: { temp: string;
         <Path d={arc(C, C, R - 10, START, END)} stroke={Clr.white} strokeOpacity={0.18} strokeWidth={12} strokeLinecap="round" fill="none" />
       </Svg>
       <DialArc size={size} C={C} R={R - 10} START={START} END={END} cur={cur} lo={lo} hi={hi} />
-      <View style={{ width: size * 0.56, height: size * 0.56, borderRadius: size * 0.28, backgroundColor: Clr.white, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}>
-        <Text style={{ fontSize: 12, color: "#6B7280" }}>{label}</Text>
+      <View style={{ width: size * 0.56, height: size * 0.56, borderRadius: size * 0.28, backgroundColor: Clr.surface, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}>
+        <Text style={{ fontSize: 12, color: Clr.mute2 }}>{label}</Text>
         <Text w="bold" style={{ fontSize: 44, lineHeight: 54, color: DS.night, fontVariant: ["tabular-nums"] }}>
           {temp}
         </Text>
-        <Text style={{ fontSize: 11, color: "#6B7280" }}>{sub}</Text>
+        <Text style={{ fontSize: 11, color: Clr.mute2 }}>{sub}</Text>
       </View>
     </View>
   );
@@ -746,8 +746,8 @@ export default function WeatherScreen() {
             </Text>
             <View className="flex-row flex-wrap gap-2">
               {g.opts.map(([k, label]) => (
-                <Pressable key={k} onPress={() => g.set(k)} style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: Clr.line, backgroundColor: g.cur === k ? Clr.navy : Clr.white }}>
-                  <Text w="semi" style={{ color: g.cur === k ? Clr.white : Clr.navy }}>
+                <Pressable key={k} onPress={() => g.set(k)} style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: Clr.line, backgroundColor: g.cur === k ? Clr.navy : Clr.surface }}>
+                  <Text w="semi" style={{ color: g.cur === k ? Clr.white : Clr.ink }}>
                     {label}
                   </Text>
                 </Pressable>

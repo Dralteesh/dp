@@ -215,7 +215,7 @@ export default function ClinicScreen() {
           className="rounded-[28px] p-5 mb-4"
           style={{ backgroundColor: TYPE_META.private.hex, overflow: "hidden" }}
         >
-          <View style={{ position: "absolute", end: -30, top: -30, width: 150, height: 150, borderRadius: 75, backgroundColor: Clr.white, opacity: 0.08 }} />
+          <View style={{ position: "absolute", end: -30, top: -30, width: 150, height: 150, borderRadius: 75, backgroundColor: Clr.surface, opacity: 0.08 }} />
           <Text className="text-xs" style={{ color: TYPE_META.private.onSolid, opacity: 0.8 }}>
             الموعد القادم • {relativeDay(nextAppt.date)}
           </Text>
@@ -231,7 +231,7 @@ export default function ClinicScreen() {
                 {fmtTime(nextAppt.startTime)}
               </Text>
             </View>
-            <View className="w-12 h-12 rounded-full items-center justify-center" style={{ backgroundColor: Clr.white }}>
+            <View className="w-12 h-12 rounded-full items-center justify-center" style={{ backgroundColor: Clr.surface }}>
               <Ionicons name="arrow-back" size={22} color={TYPE_META.private.hex} />
             </View>
           </View>
@@ -242,7 +242,7 @@ export default function ClinicScreen() {
       <View className="flex-row gap-2.5 mb-4">
         {[
           { label: "مواعيد اليوم", value: String(todayCount), hex: TYPE_META.private.inkHex, soft: TYPE_META.private.soft },
-          { label: "قيد المعالجة", value: String(activeCount), hex: "#2563EB", soft: "#DBEAFE" },
+          { label: "قيد المعالجة", value: String(activeCount), hex: "#2563EB", soft: Clr.blueSoft },
           { label: "ذمم المرضى", value: fmtMoneyP(totalDebt, currency), hex: Clr.bad, soft: Clr.badBg, small: true },
         ].map((c) => (
           <View key={c.label} className="flex-1 rounded-2xl p-3" style={{ backgroundColor: c.soft }}>
@@ -266,7 +266,7 @@ export default function ClinicScreen() {
       {tab === "day" && (
         <View className="mt-4">
           {clashes.length ? (
-            <View className="rounded-2xl p-3 mb-3" style={{ backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA" }}>
+            <View className="rounded-2xl p-3 mb-3" style={{ backgroundColor: Clr.tint("#FEF2F2"), borderWidth: 1, borderColor: Clr.tint("#FECACA") }}>
               <Text w="semi" style={{ color: "#B91C1C" }}>
                 تعارض حجز ({clashes.length})
               </Text>

@@ -1,6 +1,7 @@
+import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
@@ -59,7 +60,7 @@ export function ApptTypeSettings({ patient, types, detected, extra, onExtra, onP
       paid: false,
       notes: "أُنشئ من نموذج الموعد",
     });
-    Alert.alert("أُرسل للمخبر", `طُلب «${work}»${teeth[0] ? ` للسن ${teeth[0]}` : ""}. أكمل بياناته من شاشة المخبر.`);
+    toast(`طُلب «${work}»${teeth[0] ? ` للسن ${teeth[0]}` : ""}. أكمل بياناته من شاشة المخبر.`, "success");
   };
 
   const m = (k: PatientTypeKey) => PATIENT_TYPES[k];

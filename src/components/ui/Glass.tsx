@@ -48,7 +48,7 @@ export function Glass({ children, style, colors, radius = DS.rCard }: Props) {
       {colors ? (
         <View
           pointerEvents="none"
-          style={{ position: "absolute", top: -radius, start: -radius, width: radius * 5, height: radius * 3, borderRadius: radius * 3, backgroundColor: Clr.white, opacity: 0.07 }}
+          style={{ position: "absolute", top: -radius, start: -radius, width: radius * 5, height: radius * 3, borderRadius: radius * 3, backgroundColor: Clr.surface, opacity: 0.07 }}
         />
       ) : null}
       {children}

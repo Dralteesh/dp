@@ -2,11 +2,12 @@ import { Clr } from "@/design/ui";
 import { useTheme } from "@/hooks/useTheme";
 import { withAccess } from "@/hooks/useRole";
 import { TYPE_META } from "@/constants/shiftTypes";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Section } from "@/components/ui/Section";
 import { warn } from "@/lib/haptics";
-import { toast } from "@/store/useToast";
+import { toast, useToast } from "@/store/useToast";
+import { usePatientDraft } from "@/store/usePatientDraft";
 import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { AlertFlagPicker } from "@/components/clinic/AlertFlagPicker";
@@ -42,6 +43,32 @@ function PatientFormScreen() {
   const [notes, setNotes] = useState(existing?.notes ?? "");
   const [tags, setTags] = useState(existing?.tags?.join("، ") ?? "");
   const [tried, setTried] = useState(false);
+
+  // مسودة مشفّرة للمريض الجديد: تُستعاد عند الفتح وتُحفظ أثناء الكتابة وتُمسح بعد الحفظ
+  const draft = usePatientDraft((s) => s.draft);
+  const restored = useRef(!!existing);
+  useEffect(() => {
+    if (restored.current || !draft) return;
+    restored.current = true;
+    setName(draft.name);
+    setPhone(draft.phone);
+    setGender(draft.gender);
+    setBirthYear(draft.birthYear);
+    setAlerts(draft.alerts);
+    setFlags(draft.flags);
+    setNotes(draft.notes);
+    setTags(draft.tags);
+    useToast.getState().show("استعدنا مسودة المريض غير المحفوظة", {
+      action: { label: "تجاهل", onPress: () => { usePatientDraft.getState().clearDraft(); setName(""); setPhone(""); setGender(undefined); setBirthYear(""); setAlerts(""); setFlags([]); setNotes(""); setTags(""); } },
+    });
+  }, [draft]);
+  useEffect(() => {
+    if (existing) return;
+    if (![name, phone, birthYear, alerts, notes, tags].some((v) => v.trim()) && !flags.length) return;
+    restored.current = true;
+    usePatientDraft.getState().setDraft({ savedAt: Date.now(), name, phone, gender, birthYear, alerts, flags, notes, tags });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, phone, gender, birthYear, alerts, flags, notes, tags]);
   const insets = useSafeAreaInsets();
   const allPatients = useClinic((s) => s.patients);
   const known = [...new Set(allPatients.flatMap((p) => p.tags ?? []))].slice(0, 12);
@@ -71,6 +98,7 @@ function PatientFormScreen() {
       router.back();
     } else {
       const newId = addPatient(payload);
+      usePatientDraft.getState().clearDraft();
       router.replace({ pathname: "/clinic/patient/[id]", params: { id: newId } });
     }
   };
@@ -86,7 +114,7 @@ function PatientFormScreen() {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: Clr.white,
+            backgroundColor: Clr.surface,
             borderTopWidth: 1,
             borderTopColor: Clr.line,
             paddingHorizontal: 16,

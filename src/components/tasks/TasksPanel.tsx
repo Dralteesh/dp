@@ -84,9 +84,9 @@ export function TasksPanel({ mode, addSignal }: { mode: TasksMode; addSignal: nu
         key={n.id}
         className="rounded-2xl p-3 mb-3"
         style={{
-          backgroundColor: m ? m.soft : "#FFFBEB",
+          backgroundColor: m ? m.soft : Clr.tint("#FFFBEB"),
           borderWidth: 1,
-          borderColor: m ? m.hex : "#FDE68A",
+          borderColor: m ? m.hex : Clr.tint("#FDE68A"),
         }}
         onPress={() => setNoteSheet({ open: true, note: n })}
         onLongPress={() => togglePin(n.id)}

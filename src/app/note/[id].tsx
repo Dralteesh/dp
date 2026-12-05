@@ -10,6 +10,7 @@ import { Text } from "@/components/ui/Text";
 import { inputAlign } from "@/lib/rtl";
 import { NOTE_COLORS } from "@/constants/noteColors";
 import { usePlanner } from "@/store/usePlanner";
+import { deleteWithUndo } from "@/lib/undoDelete";
 import type { ShiftType } from "@/types";
 import { screenBg } from "@/lib/ui";
 
@@ -50,17 +51,9 @@ export default function NoteEditor() {
 
   const del = () => {
     if (!idRef.current) return router.back();
-    Alert.alert("حذف الملاحظة", "هل تريد حذفها نهائيًا؟", [
-      { text: "إلغاء", style: "cancel" },
-      {
-        text: "حذف",
-        style: "destructive",
-        onPress: () => {
-          removeNote(idRef.current!);
-          router.back();
-        },
-      },
-    ]);
+    const id = idRef.current;
+    router.back();
+    deleteWithUndo(usePlanner, "notes", id, () => removeNote(id), "حُذفت الملاحظة");
   };
 
   return (

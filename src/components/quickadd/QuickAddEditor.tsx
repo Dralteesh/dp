@@ -19,7 +19,6 @@ import { useSettings } from "@/store/useSettings";
 import type { QuickAddItem, ShiftType } from "@/types";
 
 const ROW_H = 64;
-const BLUE = Clr.accent;
 
 /** أيقونات Ionicons للاختيار (40 فأكثر) */
 const ICONS = [
@@ -119,7 +118,7 @@ function EditRow({ item, index, count, activeIdx, overIdx, dragY, onReorder, onM
         <Pressable onPress={onEdit} className="flex-1 flex-row items-center gap-2.5">
           <View
             className="w-9 h-9 rounded-xl items-center justify-center"
-            style={{ backgroundColor: item.kind === "event-type" ? look.hex : Clr.white, borderWidth: item.kind === "event-type" ? 0 : 1, borderColor: Clr.line }}
+            style={{ backgroundColor: item.kind === "event-type" ? look.hex : Clr.surface, borderWidth: item.kind === "event-type" ? 0 : 1, borderColor: Clr.line }}
           >
             <Ionicons
               name={look.icon as never}
@@ -140,7 +139,7 @@ function EditRow({ item, index, count, activeIdx, overIdx, dragY, onReorder, onM
             <Ionicons name="chevron-down" size={18} color={Clr.soft} />
           </Pressable>
         </View>
-        <Switch value={item.visible} onValueChange={onToggle} trackColor={{ true: BLUE, false: Clr.line2 }} thumbColor={Clr.white} />
+        <Switch value={item.visible} onValueChange={onToggle} trackColor={{ true: Clr.accent, false: Clr.line2 }} thumbColor={Clr.white} />
         {item.kind === "route" ? (
           <Pressable onPress={onDelete} hitSlop={8} className="w-8 h-10 items-center justify-center" accessibilityLabel="حذف">
             <Ionicons name="trash-outline" size={19} color={Clr.bad} />
@@ -287,7 +286,7 @@ export function QuickAddEditor({ items }: { items: QuickAddItem[] }) {
                   key={d.key}
                   onPress={() => pickDest(d)}
                   className="flex-row items-center gap-1.5 rounded-full px-3 py-2 border"
-                  style={{ backgroundColor: on ? BLUE : Clr.white, borderColor: on ? BLUE : Clr.line }}
+                  style={{ backgroundColor: on ? Clr.accent : Clr.surface, borderColor: on ? Clr.accent : Clr.line }}
                 >
                   <Ionicons name={d.icon as never} size={14} color={on ? Clr.white : Clr.soft} />
                   <Text w="semi" className="text-xs" style={{ color: on ? Clr.white : Clr.soft }}>
@@ -308,9 +307,9 @@ export function QuickAddEditor({ items }: { items: QuickAddItem[] }) {
                   key={n}
                   onPress={() => setForm({ ...form, icon: n })}
                   className="w-11 h-11 rounded-xl items-center justify-center border"
-                  style={{ backgroundColor: on ? BLUE : "#F8FAFC", borderColor: on ? BLUE : Clr.line }}
+                  style={{ backgroundColor: on ? Clr.accent : Clr.surface2, borderColor: on ? Clr.accent : Clr.line }}
                 >
-                  <Ionicons name={n as never} size={20} color={on ? Clr.white : "#334155"} />
+                  <Ionicons name={n as never} size={20} color={on ? Clr.white : Clr.text2} />
                 </Pressable>
               );
             })}
@@ -322,7 +321,7 @@ export function QuickAddEditor({ items }: { items: QuickAddItem[] }) {
             <Pressable
               onPress={() => setForm({ ...form, hex: "" })}
               className="rounded-full px-3 py-2 border"
-              style={{ backgroundColor: !form.hex ? Clr.ink : Clr.white, borderColor: !form.hex ? Clr.ink : Clr.line }}
+              style={{ backgroundColor: !form.hex ? Clr.ink : Clr.surface, borderColor: !form.hex ? Clr.ink : Clr.line }}
             >
               <Text w="semi" className="text-xs" style={{ color: !form.hex ? Clr.white : Clr.soft }}>
                 افتراضي

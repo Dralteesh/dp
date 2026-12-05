@@ -101,9 +101,9 @@ export function SmartInput({ onDone, autoFocus }: { onDone?: () => void; autoFoc
                   key={k}
                   onPress={() => setOverride(k)}
                   className="rounded-full px-3 py-1"
-                  style={{ backgroundColor: on ? Clr.accent : "#E2E8F0" }}
+                  style={{ backgroundColor: on ? Clr.accent : Clr.line3 }}
                 >
-                  <Text w="semi" className="text-xs" style={{ color: on ? Clr.white : "#334155" }}>
+                  <Text w="semi" className="text-xs" style={{ color: on ? Clr.white : Clr.text2 }}>
                     {smartKindLabel(k)}
                   </Text>
                 </Pressable>

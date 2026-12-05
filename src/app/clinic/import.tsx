@@ -17,7 +17,6 @@ import { buildLegacyPlan, isLegacyExport, type LegacyPlan } from "@/lib/legacyIm
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
 
-const BLUE = Clr.accent;
 
 /** استيراد ملف JSON من البرنامج السابق: معاينة أولًا ثم دمج دون حذف بياناتك الحالية */
 function ImportScreen() {
@@ -127,7 +126,7 @@ function ImportScreen() {
             {rows.map(([label, n]) => (
               <View key={label} className="flex-row items-center justify-between py-2" style={{ borderBottomWidth: 1, borderBottomColor: "#EFEDE5" }}>
                 <Text>{label}</Text>
-                <Text w="bold" style={{ color: BLUE }}>
+                <Text w="bold" style={{ color: Clr.accent }}>
                   {n ?? 0}
                 </Text>
               </View>
@@ -165,7 +164,7 @@ function ImportScreen() {
                 <View className="flex-1 pe-3">
                   <Text w="semi">استخدام اسم العيادة: {plan.clinic.name}</Text>
                 </View>
-                <Switch value={applyName} onValueChange={setApplyName} trackColor={{ true: BLUE, false: Clr.line2 }} thumbColor={Clr.white} />
+                <Switch value={applyName} onValueChange={setApplyName} trackColor={{ true: Clr.accent, false: Clr.line2 }} thumbColor={Clr.white} />
               </View>
             </Card>
           ) : null}

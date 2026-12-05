@@ -39,7 +39,7 @@ export function StarField({ count = 16 }: { count?: number }) {
             width: st.s,
             height: st.s,
             borderRadius: st.s,
-            backgroundColor: Clr.white,
+            backgroundColor: Clr.surface,
             opacity: st.o,
           }}
         />

@@ -43,9 +43,6 @@ const ICON_KEY: Record<Exclude<Name, "clinic">, keyof typeof NAV_ICONS> = {
 /** الشاشات المخفية تُحسب تحت زر قريب ليبقى مضاءً */
 const OWNER: Record<string, Name> = { calendar: "index", tasks: "index", documents: "index", docs: "index" };
 
-const BLUE = Clr.accent;
-const INK = Clr.navy;
-const MUTED = Clr.faint;
 
 /**
  * شريط تنقل سفلي ملتصق بالحافة (لا زر عائم): خمسة أقسام بأيقونات وأسماء.
@@ -97,7 +94,7 @@ export function BottomBar({ state, navigation }: BarProps) {
         right: 0,
         bottom: 0,
         flexDirection: "row",
-        backgroundColor: Clr.white,
+        backgroundColor: Clr.surface,
         borderTopWidth: 1,
         borderTopColor: Clr.line,
         paddingTop: 6,
@@ -130,7 +127,7 @@ export function BottomBar({ state, navigation }: BarProps) {
                 borderRadius: 15,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: on ? "#D6EBF7" : "transparent",
+                backgroundColor: on ? Clr.privSoft : "transparent",
               }}
             >
               {name === "clinic" ? (
@@ -147,7 +144,7 @@ export function BottomBar({ state, navigation }: BarProps) {
                 />
               )}
             </View>
-            <Text w={on ? "bold" : "semi"} style={{ fontSize: 10.5, color: on ? BLUE : MUTED, marginTop: 1 }}>
+            <Text w={on ? "bold" : "semi"} style={{ fontSize: 10.5, color: on ? Clr.accent : Clr.faint, marginTop: 1 }}>
               {LABEL[name]}
             </Text>
           </Pressable>

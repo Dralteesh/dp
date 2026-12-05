@@ -88,7 +88,7 @@ export function PrayerCardScenic({ next, onPress, onLongPress, compact }: Props)
             overflow: "hidden",
           }}
         >
-          <View style={{ width: `${progress * 100}%`, height: 5, borderRadius: 3, backgroundColor: t.night ? "#8FBBFF" : Clr.white }} />
+          <View style={{ width: `${progress * 100}%`, height: 5, borderRadius: 3, backgroundColor: t.night ? "#8FBBFF" : Clr.surface }} />
         </View>
       </View>
     </PressableScale>

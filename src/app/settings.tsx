@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
+import { Chip, Segmented } from "@/components/ui/Chip";
 import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { SectionHeader } from "@/components/ui/EmptyState";
@@ -33,7 +33,7 @@ function SettingsLink({ icon, title, hint, href, last }: LinkProps) {
       className="flex-row items-center gap-3 py-3"
       style={{ borderBottomWidth: last ? 0 : 1, borderBottomColor: "#EFEDE5" }}
     >
-      <View className="w-10 h-10 rounded-xl items-center justify-center" style={{ backgroundColor: "#E8F1F7" }}>
+      <View className="w-10 h-10 rounded-xl items-center justify-center" style={{ backgroundColor: Clr.tint("#E8F1F7") }}>
         <Ionicons name={icon} size={20} color={Clr.accent} />
       </View>
       <View className="flex-1">
@@ -87,6 +87,34 @@ export default function SettingsScreen() {
         <SettingsLink icon="cloud-outline" title="الحساب والمزامنة" hint="نسخ احتياطي سحابي ومزامنة بين الأجهزة" href="/account" />
         <SettingsLink icon="hourglass-outline" title="لحظاتي (العدّادات)" hint="عدّ تنازلي وتصاعدي، تذكيرات، ودجات، نسخ مشفّر" href="/countdowns" />
         <SettingsLink icon="shield-checkmark-outline" title="الأمان والنسخ الاحتياطي" hint="قفل التطبيق، تصدير واستعادة بياناتك" href="/security" last />
+      </Card>
+
+      <SectionHeader title="المظهر" />
+      <Card>
+        <Segmented
+          value={s.themeMode ?? "light"}
+          onChange={(v) => s.update({ themeMode: v })}
+          options={[
+            { value: "light", label: "فاتح" },
+            { value: "dark", label: "ليلي" },
+            { value: "system", label: "حسب الجهاز" },
+          ]}
+        />
+        <Text className="text-xs text-muted mt-2">الوضع الليلي تجريبي: يُعاد بناء الواجهة عند التبديل فتعود إلى الرئيسية. بعض الشاشات الخاصة (القرّاء، الواجهة الجديدة) تبقى بألوانها.</Text>
+      </Card>
+
+      <SectionHeader title="حجم الخط" />
+      <Card>
+        <Segmented
+          value={String(s.fontScale ?? 1)}
+          onChange={(v) => s.update({ fontScale: Number(v) })}
+          options={[
+            { value: "1", label: "عادي" },
+            { value: "1.15", label: "كبير" },
+            { value: "1.3", label: "كبير جدًا" },
+          ]}
+        />
+        <Text className="text-xs text-muted mt-2">يكبّر نصوص التطبيق (وقد تتغيّر بعض الأسطر إلى سطرين). الأرقام والعناوين الثابتة في بعض البطاقات لا تتأثر.</Text>
       </Card>
 
       <SectionHeader title="الشاشة الرئيسية" />

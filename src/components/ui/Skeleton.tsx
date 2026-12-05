@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useEffect } from "react";
 import { View, type DimensionValue } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
@@ -15,7 +16,7 @@ export function Skeleton({ w = "100%", h = 14, r = 8 }: { w?: DimensionValue; h?
     o.value = withRepeat(withTiming(0.45, { duration: 800 }), -1, true);
   }, [reduce, o]);
   const st = useAnimatedStyle(() => ({ opacity: o.value }));
-  return <Animated.View style={[{ width: w, height: h, borderRadius: r, backgroundColor: "#E2E8F0" }, st]} />;
+  return <Animated.View style={[{ width: w, height: h, borderRadius: r, backgroundColor: Clr.line3 }, st]} />;
 }
 
 /** هيكل بطاقة قائمة: أيقونة + سطران */

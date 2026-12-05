@@ -2,7 +2,7 @@
   "expo": {
     "name": "Dentist Planner",
     "icon": "./assets/icon.png",
-    "slug": "dp-project",
+    "slug": "doctor-planner",
     "version": "1.0.0",
     "orientation": "default",
     "scheme": "doctorplanner",

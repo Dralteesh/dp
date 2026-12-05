@@ -1,3 +1,4 @@
+import { deleteWithUndo } from "@/lib/undoDelete";
 import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
@@ -133,19 +134,11 @@ export default function DrugsScreen() {
                 label="حذف"
                 variant="danger"
                 icon="trash-outline"
-                onPress={() =>
-                  Alert.alert("حذف الدواء", "يُحذف من الدليل فقط، ولا تتأثر الوصفات السابقة.", [
-                    { text: "إلغاء", style: "cancel" },
-                    {
-                      text: "حذف",
-                      style: "destructive",
-                      onPress: () => {
-                        removeDrug(editing.drug!.id);
-                        setEditing({ open: false });
-                      },
-                    },
-                  ])
-                }
+                onPress={() => {
+                  const did = editing.drug!.id;
+                  setEditing({ open: false });
+                  deleteWithUndo(useClinic, "drugs", did, () => removeDrug(did), "حُذف الدواء من الدليل");
+                }}
               />
             </>
           ) : null}

@@ -14,7 +14,6 @@ import { useAlarms } from "@/store/useAlarms";
 import type { AlarmItem } from "@/types";
 
 const RED = "#E5322D";
-const INK = Clr.navy;
 
 /** المنبّهات القادمة (بدل مهام اليوم): الضغط على البطاقة يفتح المنبّه، والزر الأحمر يضيف منبّهًا سريعًا */
 export function UpcomingAlarmsCard({ now }: { now: Date }) {
@@ -47,7 +46,7 @@ export function UpcomingAlarmsCard({ now }: { now: Date }) {
       className="bg-surface rounded-[28px] border border-line p-4"
     >
       <View className="flex-row items-center gap-3 mb-2">
-        {compact ? null : <Ionicons name="alarm" size={26} color={INK} />}
+        {compact ? null : <Ionicons name="alarm" size={26} color={Clr.ink} />}
         <View className="flex-1">
           <Text w="bold" className={compact ? "text-base" : "text-lg"} numberOfLines={1}>
             المنبّهات القادمة
@@ -69,7 +68,7 @@ export function UpcomingAlarmsCard({ now }: { now: Date }) {
       ) : (
         upcoming.map(({ a, at }) => (
           <View key={a.id} className="flex-row items-center gap-3 py-2 border-t border-line">
-            <Text w="bold" style={{ fontSize: compact ? 18 : 24, lineHeight: compact ? 24 : 32, color: INK, fontVariant: ["tabular-nums"], minWidth: compact ? 64 : 92 }}>
+            <Text w="bold" style={{ fontSize: compact ? 18 : 24, lineHeight: compact ? 24 : 32, color: Clr.ink, fontVariant: ["tabular-nums"], minWidth: compact ? 64 : 92 }}>
               {fmtTime(a.time)}
             </Text>
             <View className="flex-1">

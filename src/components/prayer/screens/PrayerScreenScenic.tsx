@@ -66,7 +66,7 @@ function Toggle({ on, onPress }: { on: boolean; onPress: () => void }) {
             width: 24,
             height: 24,
             borderRadius: 12,
-            backgroundColor: Clr.white,
+            backgroundColor: Clr.surface,
           }}
         />
       </View>

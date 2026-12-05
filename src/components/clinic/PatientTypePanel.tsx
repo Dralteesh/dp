@@ -34,7 +34,7 @@ function Pill({ label, hex, on, onPress }: { label: string; hex: string; on: boo
     <Pressable
       onPress={onPress}
       className="rounded-full px-3 py-1 border"
-      style={{ backgroundColor: on ? hex + "22" : Clr.white, borderColor: on ? hex : Clr.line }}
+      style={{ backgroundColor: on ? hex + "22" : Clr.surface, borderColor: on ? hex : Clr.line }}
     >
       <Text w="semi" className="text-xs" style={{ color: on ? hex : Clr.mute }}>
         {label}
@@ -65,7 +65,7 @@ function Line({ children }: { children: ReactNode }) {
 function Action({ label, icon, onPress }: { label: string; icon: keyof typeof Ionicons.glyphMap; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} className="flex-row items-center gap-1.5 self-start rounded-full px-3 py-1.5 mt-1 bg-slate-100">
-      <Ionicons name={icon} size={15} color="#334155" />
+      <Ionicons name={icon} size={15} color={Clr.text2} />
       <Text w="semi" className="text-xs">
         {label}
       </Text>

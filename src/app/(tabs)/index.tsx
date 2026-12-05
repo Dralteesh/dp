@@ -41,7 +41,6 @@ import { useShortcutMenu } from "@/store/useShortcutMenu";
 import { switchUi } from "@/lib/ui";
 import { useSettings } from "@/store/useSettings";
 
-const BLUE = Clr.accent;
 const TIP_KEY = "dp.longpress.tip.v1";
 const PRAYER_NAMES: Record<FardKey, string> = { fajr: "الفجر", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
 
@@ -56,7 +55,7 @@ function DocsTile({ count, onPress, onLongPress }: { count: number; onPress: () 
       accessibilityLabel="المستندات"
       className={compact ? "bg-surface border border-line rounded-[24px] p-3" : "flex-row items-center gap-3 bg-surface border border-line rounded-[24px] p-3"}
     >
-      <View className={compact ? "w-11 h-11 rounded-2xl items-center justify-center mb-2" : "w-14 h-14 rounded-2xl items-center justify-center"} style={{ backgroundColor: "#D6EBF7" }}>
+      <View className={compact ? "w-11 h-11 rounded-2xl items-center justify-center mb-2" : "w-14 h-14 rounded-2xl items-center justify-center"} style={{ backgroundColor: Clr.privSoft }}>
         <Image source={NAV_ICONS.docs.on} style={{ width: compact ? 34 : 44, height: compact ? 34 : 44 }} resizeMode="contain" />
       </View>
       <View className={compact ? "" : "flex-1"}>
@@ -230,7 +229,7 @@ export default function HomeScreen() {
             <Pressable
               onPress={() => showQuickAdd(selected)}
               className="w-11 h-11 rounded-full items-center justify-center"
-              style={{ backgroundColor: BLUE }}
+              style={{ backgroundColor: Clr.accent }}
               accessibilityRole="button"
               accessibilityLabel="إضافة"
             >
@@ -256,7 +255,7 @@ export default function HomeScreen() {
     docs: <DocsTile count={docsCount} onPress={() => router.push("/documents")} onLongPress={docsMenu} />,
     knowledge: (
         <Pressable onPress={() => router.push("/knowledge")} accessibilityLabel="المعرفة" className="bg-surface border border-line rounded-[24px] p-3">
-          <View className="w-11 h-11 rounded-2xl items-center justify-center mb-2" style={{ backgroundColor: "#DBEAFE" }}>
+          <View className="w-11 h-11 rounded-2xl items-center justify-center mb-2" style={{ backgroundColor: Clr.blueSoft }}>
             <Ionicons name="library" size={22} color="#2563EB" />
           </View>
           <Text w="bold">المعرفة</Text>
@@ -293,14 +292,14 @@ export default function HomeScreen() {
           onPress={() => setEditing((v) => !v)}
           hitSlop={8}
           accessibilityLabel={editing ? "إنهاء تخصيص الرئيسية" : "تخصيص الرئيسية"}
-          style={{ height: 44, minWidth: 44, borderRadius: 22, paddingHorizontal: editing ? 14 : 0, backgroundColor: editing ? "#6366F1" : Clr.white, borderWidth: 1, borderColor: editing ? "#6366F1" : Clr.line, alignItems: "center", justifyContent: "center" }}
+          style={{ height: 44, minWidth: 44, borderRadius: 22, paddingHorizontal: editing ? 14 : 0, backgroundColor: editing ? "#6366F1" : Clr.surface, borderWidth: 1, borderColor: editing ? "#6366F1" : Clr.line, alignItems: "center", justifyContent: "center" }}
         >
           {editing ? (
             <Text w="bold" style={{ color: Clr.white, fontSize: 13 }}>
               تم
             </Text>
           ) : (
-            <Ionicons name="grid-outline" size={20} color={Clr.navy} />
+            <Ionicons name="grid-outline" size={20} color={Clr.ink} />
           )}
         </Pressable>
       }

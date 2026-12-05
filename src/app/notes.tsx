@@ -23,7 +23,7 @@ function NoteCard({ note, onPress }: { note: Note; onPress: () => void }) {
     <Pressable
       onPress={onPress}
       className="rounded-3xl p-4 mb-3 border border-line"
-      style={{ backgroundColor: note.color || Clr.white }}
+      style={{ backgroundColor: note.color || Clr.surface }}
     >
       <View className="flex-row items-start justify-between gap-2">
         <Text w="bold" className="flex-1 text-base" numberOfLines={2}>

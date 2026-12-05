@@ -1,3 +1,4 @@
+import { Clr } from "@/design/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, ScrollView, View } from "react-native";
 import { usePathname } from "expo-router";
@@ -91,7 +92,7 @@ export function LockGate() {
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: "#F4F4F4",
+        backgroundColor: Clr.page,
       }}
       accessibilityViewIsModal
     >

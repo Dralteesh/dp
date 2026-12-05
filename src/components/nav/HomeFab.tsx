@@ -19,18 +19,16 @@ type BarProps = {
   };
 };
 
-const INK = Clr.navy;
-const BLUE = Clr.accent;
 
 /** شارة القسم الحالي على الزر: أيقونة ولون إجراء الضغط المطوّل */
 const SECTION: Record<string, { icon: string; color: string; hint: string }> = {
-  index: { icon: "add", color: BLUE, hint: "إضافة سريعة" },
-  clinic: { icon: "construct", color: BLUE, hint: "أدوات العيادة" },
-  prayer: { icon: "moon", color: Clr.good, hint: "أدوات الصلاة" },
+  index: { icon: "add", get color() { return Clr.accent; }, hint: "إضافة سريعة" },
+  clinic: { icon: "construct", get color() { return Clr.accent; }, hint: "أدوات العيادة" },
+  prayer: { icon: "moon", get color() { return Clr.good; }, hint: "أدوات الصلاة" },
   alarms: { icon: "add", color: "#E5322D", hint: "منبّه جديد" },
   weather: { icon: "search", color: "#F59E0B", hint: "المدن" },
   calendar: { icon: "add", color: "#6366F1", hint: "إضافة" },
-  documents: { icon: "document-attach", color: BLUE, hint: "إضافة ملف" },
+  documents: { icon: "document-attach", get color() { return Clr.accent; }, hint: "إضافة ملف" },
 };
 
 /**
@@ -90,13 +88,13 @@ export function HomeFab({ state, navigation }: BarProps) {
           width: 68,
           height: 68,
           borderRadius: 34,
-          backgroundColor: Clr.white,
+          backgroundColor: Clr.surface,
           alignItems: "center",
           justifyContent: "center",
           borderWidth: 4,
-          borderColor: "#F1F1EF",
+          borderColor: Clr.tint("#F1F1EF"),
           elevation: 10,
-          shadowColor: INK,
+          shadowColor: Clr.ink,
           shadowOpacity: 0.3,
           shadowRadius: 12,
           shadowOffset: { width: 0, height: 5 },

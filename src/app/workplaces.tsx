@@ -302,7 +302,7 @@ export default function WorkplacesScreen() {
               flex: 1,
               fontFamily: "Cairo_400Regular",
               fontSize: 15,
-              backgroundColor: "#F8FAFC",
+              backgroundColor: Clr.surface2,
               borderWidth: 1,
               borderColor: Clr.line,
               borderRadius: 12,
