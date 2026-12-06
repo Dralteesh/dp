@@ -61,3 +61,10 @@ export const Clr = {
   get privSoft() { return pick("#D6EBF7", "#17303F"); },
   get blueSoft() { return pick("#DBEAFE", "#1C2B4A"); },
 };
+
+/**
+ * نسخة ثابتة بقيم النهار (لا تنقلب ليلًا) للشاشات التي لها ألوان خاصة بها:
+ * القرّاء، الطقس، المصحف، مخطط الأسنان، لوحة التوقيع، الواجهة الجديدة، تقرير النوم.
+ * تُقيَّم عند تحميل الوحدة قبل أي رسم، أي والوضع الليلي مطفأ.
+ */
+export const ClrLight: typeof Clr = { ...Clr, tint: (hex: string) => hex };

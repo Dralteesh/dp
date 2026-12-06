@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { View, useWindowDimensions } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { AddEventSheet } from "@/components/AddEventSheet";
 import { AgendaRow } from "@/components/AgendaRow";
 import { DayCards } from "@/components/calendar/DayCards";
@@ -11,6 +11,7 @@ import { MonthGrid } from "@/components/MonthGrid";
 import { Card } from "@/components/ui/Card";
 import { EmptyState, SectionHeader } from "@/components/ui/EmptyState";
 import { Fab } from "@/components/ui/Fab";
+import { IconButton } from "@/components/ui/Button";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
@@ -44,6 +45,7 @@ export default function CalendarScreen() {
 
   // أقسام: التقويم • المهام • الملاحظات (المهام والملاحظات انتقلت إلى هنا)
   type Section = "calendar" | "tasks" | "notes";
+  const router = useRouter();
   const params = useLocalSearchParams<{ section?: string; t?: string }>();
   const [section, setSection] = useState<Section>("calendar");
   const [addSignal, setAddSignal] = useState(0);
@@ -86,11 +88,14 @@ export default function CalendarScreen() {
       back
       subtitle={section === "tasks" ? `${openCount} مهمة مفتوحة` : section === "notes" ? `${notesCount} ملاحظة` : undefined}
       right={
-        section === "calendar" ? (
-          <Text w="semi" className="text-hospital" onPress={goToday}>
-            اليوم
-          </Text>
-        ) : undefined
+        <View className="flex-row items-center gap-2">
+          {section === "calendar" ? (
+            <Text w="semi" className="text-hospital" onPress={goToday}>
+              اليوم
+            </Text>
+          ) : null}
+          <IconButton icon="briefcase-outline" label="الدوامات وأماكن العمل" onPress={() => router.push("/work-setup" as never)} />
+        </View>
       }
       overlay={<Fab onPress={addHere} />}
     >

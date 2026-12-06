@@ -49,6 +49,7 @@ const notify = (msg: string) => {
 };
 
 function PlanScreen() {
+  const [moreFor, setMoreFor] = useState<string | null>(null);
   const { can } = useRole();
   const canPlan = can("clinic_treatment_plans", true);
   const canExp = can("clinic_expenses", true);
@@ -299,6 +300,19 @@ function PlanScreen() {
                     مصاريف الخطة {fmtMoneyP(f.expenses, currency)} • الربح {fmtMoneyP(f.profit, currency)}
                   </Text>
                 ) : null}
+                {/* الإجراءات الثانوية مطويّة حتى لا تتكدّس الأزرار؛ دفعة وبنود الخطة تبقى ظاهرة */}
+                <Pressable
+                  onPress={() => setMoreFor(moreFor === plan.id ? null : plan.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: moreFor === plan.id }}
+                  className="flex-row items-center gap-1 mb-2 self-start py-1"
+                >
+                  <Ionicons name={moreFor === plan.id ? "chevron-up" : "chevron-down"} size={16} color={Clr.accent} />
+                  <Text w="semi" className="text-sm" style={{ color: Clr.accent }}>
+                    {moreFor === plan.id ? "إخفاء الإجراءات" : "المزيد: خصم، مصروف، تقسيط، حزمة، فاتورة"}
+                  </Text>
+                </Pressable>
+                {moreFor === plan.id ? (
                 <View className="flex-row flex-wrap gap-2 mb-2">
                   {canPlan ? (
                   <Button
@@ -340,6 +354,7 @@ function PlanScreen() {
                   {canPlan ? <Button small label="حزمة" icon="gift-outline" variant="outline" onPress={() => setPkgFor(plan.id)} /> : null}
                   <Button small label="فاتورة" icon="receipt-outline" variant="outline" onPress={() => router.push({ pathname: "/clinic/invoices", params: { patientId: patient.id, planId: plan.id } } as never)} />
                 </View>
+                ) : null}
                 {f && f.remaining > 0 && !installPlans.some((x) => x.treatmentPlanId === plan.id) ? (
                   <View className="rounded-xl bg-slate-50 border border-line p-3 mb-2">
                     <Text className="text-xs text-muted mb-2">اقتراح: قسّط المتبقي {fmtMoneyP(f.remaining, currency)} على 3 أقساط شهرية، وتُسجَّل دفعاتها على هذه الخطة.</Text>

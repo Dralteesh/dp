@@ -1,5 +1,5 @@
 import { toast } from "@/store/useToast";
-import { Clr } from "@/design/ui";
+import { ClrLight as Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, ScrollView, TextInput, View } from "react-native";

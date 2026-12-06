@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
+import { StickyBar } from "@/components/ui/StickyBar";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useTheme } from "@/hooks/useTheme";
@@ -62,7 +63,18 @@ function PrescriptionForm() {
   const warnings: string[] = Array.from(new Set<string>(lines.flatMap((l) => drugWarnings(flags, l.drug))));
 
   return (
-    <Screen title="وصفة جديدة" subtitle={patient.name} back>
+    <Screen
+      title="وصفة جديدة"
+      subtitle={patient.name}
+      back
+      overlay={
+        <StickyBar note={lines.filter((l) => l.drug.trim()).length ? `${lines.filter((l) => l.drug.trim()).length} دواء في الوصفة` : "ينقص: دواء واحد على الأقل"}>
+          <View className="flex-1">
+            <Button label="حفظ الوصفة" icon="checkmark" type="private" onPress={save} />
+          </View>
+        </StickyBar>
+      }
+    >
       <DateField label="التاريخ" value={date} onChange={setDate} />
       <WarningLines lines={warnings} />
 
@@ -109,7 +121,6 @@ function PrescriptionForm() {
       <View className="mt-3">
         <Field label="تعليمات إضافية" value={notes} onChangeText={setNotes} multiline placeholder="مثال: غسول بعد الوجبات" />
       </View>
-      <Button label="حفظ الوصفة" icon="checkmark" type="private" onPress={save} />
     </Screen>
   );
 }

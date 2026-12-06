@@ -1,4 +1,4 @@
-import { Clr } from "@/design/ui";
+import { ClrLight as Clr } from "@/design/ui";
 import { memo, useEffect, useId, useMemo, type ReactNode } from "react";
 import { StyleSheet } from "react-native";
 import Animated, {

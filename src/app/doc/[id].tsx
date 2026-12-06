@@ -108,7 +108,7 @@ export default function DocViewer() {
           {doc?.name ?? "مستند"}
         </Text>
         {doc ? (
-          <Pressable onPress={openExternal} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center">
+          <Pressable onPress={openExternal} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center" accessibilityLabel="فتح">
             <Ionicons name="open-outline" size={20} color={Clr.ink} />
           </Pressable>
         ) : null}

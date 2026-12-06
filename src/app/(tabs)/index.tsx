@@ -1,10 +1,11 @@
+import { select } from "@/lib/haptics";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { Image, Vibration, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Logo } from "@/components/Logo";
 import { PrayerCard } from "@/components/PrayerCard";
@@ -187,6 +188,11 @@ export default function HomeScreen() {
     ]);
 
   const [editing, setEditing] = useState(false);
+  // ‎/?customize=1 (من البحث) يفتح تخصيص الرئيسية مباشرة
+  const { customize } = useLocalSearchParams<{ customize?: string }>();
+  useEffect(() => {
+    if (customize) setEditing(true);
+  }, [customize]);
   const [scrollOn, setScrollOn] = useState(true);
   const layoutItems = useHomeLayout((st) => st.items);
 
@@ -281,28 +287,12 @@ export default function HomeScreen() {
       subtitle={appName || "Dentist Planner"}
       onTitleLongPress={() => switchUi("planner")}
       logo={
-        <Pressable onPress={() => router.push("/settings")} onLongPress={quickAddNow} delayLongPress={350} hitSlop={8} accessibilityLabel="الإعدادات (اضغط مطوّلًا للإضافة السريعة)">
+        <Pressable onPress={() => router.push("/account" as never)} onLongPress={quickAddNow} delayLongPress={350} hitSlop={8} accessibilityLabel="الحساب والمزامنة (اضغط مطوّلًا للإضافة السريعة)">
           <Logo uri={logo} size={44} app />
         </Pressable>
       }
       onPull={editing ? undefined : () => router.push("/search")}
       scrollEnabled={scrollOn}
-      right={
-        <Pressable
-          onPress={() => setEditing((v) => !v)}
-          hitSlop={8}
-          accessibilityLabel={editing ? "إنهاء تخصيص الرئيسية" : "تخصيص الرئيسية"}
-          style={{ height: 44, minWidth: 44, borderRadius: 22, paddingHorizontal: editing ? 14 : 0, backgroundColor: editing ? "#6366F1" : Clr.surface, borderWidth: 1, borderColor: editing ? "#6366F1" : Clr.line, alignItems: "center", justifyContent: "center" }}
-        >
-          {editing ? (
-            <Text w="bold" style={{ color: Clr.white, fontSize: 13 }}>
-              تم
-            </Text>
-          ) : (
-            <Ionicons name="grid-outline" size={20} color={Clr.ink} />
-          )}
-        </Pressable>
-      }
       overlay={
         <>
           <ShortcutMenuHost />
@@ -311,7 +301,7 @@ export default function HomeScreen() {
               onPress={() => setTip(false)}
               style={{ position: "absolute", left: 24, right: 24, bottom: 28, backgroundColor: Clr.navy, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 16 }}
             >
-              <Text className="text-white text-center text-sm">اضغط مطوّلًا على أي بطاقة أو اللوغو لاختصارات سريعة</Text>
+              <Text className="text-white text-center text-sm">اضغط مطوّلًا على أي بطاقة أو اللوغو لاختصارات سريعة، وفي أي فراغ لتخصيص الرئيسية</Text>
             </Pressable>
           ) : null}
         </>
@@ -320,8 +310,15 @@ export default function HomeScreen() {
       {editing ? (
         <HomeEditor onDone={() => setEditing(false)} onLock={(l) => setScrollOn(!l)} />
       ) : (
-        /* ضغط مطوّل على أي مساحة غير تفاعلية = الإضافة السريعة */
-        <Pressable onLongPress={quickAddNow} delayLongPress={600}>
+        /* ضغط مطوّل على أي فراغ في الرئيسية = تخصيص الرئيسية (الإضافة السريعة بالضغط المطوّل على الشعار) */
+        <Pressable
+          onLongPress={() => {
+            select();
+            setEditing(true);
+          }}
+          delayLongPress={500}
+          accessibilityHint="اضغط مطوّلًا في أي فراغ لتخصيص الرئيسية"
+        >
           <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" }}>
             {layoutItems.map((it) => {
               const node = blocks[it.id];

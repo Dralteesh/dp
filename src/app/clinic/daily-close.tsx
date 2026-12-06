@@ -1,3 +1,4 @@
+import { IconButton } from "@/components/ui/Button";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useRole, withAccess } from "@/hooks/useRole";
@@ -63,7 +64,7 @@ function DailyCloseScreen() {
   const Stat = ({ label, value, color }: { label: string; value: string; color?: string }) => (
     <View style={{ width: "50%" }} className="mb-2">
       <Text className="text-xs text-muted">{label}</Text>
-      <Text w="bold" style={{ color: color ?? Clr.ink }}>{value}</Text>
+      <Text w="bold" className="text-xl" style={{ color: color ?? Clr.ink }}>{value}</Text>
     </View>
   );
 
@@ -101,15 +102,13 @@ function DailyCloseScreen() {
             <Card key={o.id} className="mb-2">
               <View className="flex-row items-center justify-between">
                 <Text w="semi" className="flex-1" numberOfLines={1}>{p?.name ?? "مريض"}</Text>
-                <Text w="bold" style={{ color: Clr.bad }}>{fmtMoney(o.bal, currency)}</Text>
+                <Text w="bold" className="text-lg" style={{ color: Clr.bad, minWidth: 96, textAlign: "right" }}>{fmtMoney(o.bal, currency)}</Text>
                 {p?.phone ? (
-                  <Pressable
-                    hitSlop={8}
-                    className="ms-3"
+                  <IconButton
+                    icon="logo-whatsapp"
+                    label="تذكير واتساب بالمتبقي"
                     onPress={() => Linking.openURL(whatsappLink(p.phone!, `السلام عليكم ${p.name}، المتبقي لك من حساب العلاج ${fmtMoney(o.bal, currency)}${clinicName ? ` لدى ${clinicName}` : ""}. شكرًا لك.`))}
-                  >
-                    <Text style={{ color: green }}>واتساب</Text>
-                  </Pressable>
+                  />
                 ) : null}
               </View>
             </Card>
@@ -120,7 +119,7 @@ function DailyCloseScreen() {
       <Card className="mt-3">
         {closedThrough && date <= closedThrough ? (
           <>
-            <Text w="semi" style={{ color: "#166534" }}>هذا اليوم مغلق ماليًا</Text>
+            <Text w="semi" style={{ color: Clr.good }}>هذا اليوم مغلق ماليًا</Text>
             <Text className="text-xs text-muted mt-1 mb-2">تعديل أو حذف دفعاته وذممه يطلب تأكيدًا. (الإغلاق شامل حتى {closedThrough})</Text>
             {canLock ? <Button small label="إلغاء الإغلاق من هذا اليوم" icon="lock-open-outline" variant="soft" onPress={() => updateSettings({ closedThrough: addDays(date, -1) })} /> : null}
           </>

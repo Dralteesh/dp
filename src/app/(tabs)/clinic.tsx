@@ -7,7 +7,7 @@ import { FreeSlotBanner } from "@/components/clinic/FreeSlotBanner";
 import { MedicalAlertBar } from "@/components/clinic/MedicalAlertBar";
 import { useTheme } from "@/hooks/useTheme";
 import { TYPE_META } from "@/constants/shiftTypes";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useDeferredValue } from "react";
 import { Linking, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -33,7 +33,9 @@ import { addDays, fmtDateFull, fmtDateShort, fmtTime, minutesToTime, relativeDay
 import { initial } from "@/lib/format";
 import { fmtMoneyP, useHideMoney } from "@/lib/privacy";
 import { inputAlign } from "@/lib/rtl";
-import { whatsappLink } from "@/lib/phone";
+import { telLink, whatsappLink } from "@/lib/phone";
+import { SwipeRow, type SwipeAction } from "@/components/ui/SwipeRow";
+import { IconButton } from "@/components/ui/Button";
 import { patientBalance, useClinic } from "@/store/useClinic";
 import { useClinicTools } from "@/store/useClinicTools";
 import { usePlanDebts } from "@/hooks/usePlanDebts";
@@ -85,6 +87,10 @@ export default function ClinicScreen() {
   const [query, setQuery] = useState("");
   const [pFilter, setPFilter] = useState<PFilter>("active");
   const [fabOpen, setFabOpen] = useState(false);
+  // تسجيل دفعة سريعة من صف الذمة (MoneyAddSheet بوضع «دفعة» ومريض محدّد)
+  const [payFor, setPayFor] = useState<string | null>(null);
+  // عرض المرضى تدريجيًا (40 في كل مرة) حتى لا تُرسم مئات الصفوف دفعة واحدة
+  const [shown, setShown] = useState(40);
   const [moneyOpen, setMoneyOpen] = useState(false);
   const [editMoney, setEditMoney] = useState<MoneyTarget>(null);
   const [visitFor, setVisitFor] = useState<string | null>(null);
@@ -147,14 +153,18 @@ export default function ClinicScreen() {
   );
   const totalDebt = balances.reduce((a, b) => a + Math.max(0, b.balance), 0);
 
+  const balanceById = useMemo(() => new Map(balances.map((b) => [b.patient.id, b.balance])), [balances]);
+  // البحث يتأخر قليلًا عن الكتابة فلا تُعاد تصفية القائمة مع كل حرف
+  const deferredQuery = useDeferredValue(query);
   const filteredPatients = useMemo(() => {
-    const q = query.trim();
+    const q = deferredQuery.trim();
     return patients.filter((p) => {
       if (pFilter !== "all" && p.status !== pFilter) return false;
       if (!q) return true;
       return p.name.includes(q) || (p.phone ?? "").includes(q) || (p.tags ?? []).some((t) => t.includes(q));
     });
-  }, [patients, query, pFilter]);
+  }, [patients, deferredQuery, pFilter]);
+  useEffect(() => setShown(40), [deferredQuery, pFilter]);
 
   const monthPrefix = today.slice(0, 7);
   const monthCollected = payments.filter((p) => p.date.startsWith(monthPrefix)).reduce((a, p) => a + p.amount, 0);
@@ -189,7 +199,11 @@ export default function ClinicScreen() {
     <Screen
       title={clinicName || "العيادة الخاصة"}
       subtitle="مرضى • مواعيد • حسابات"
-      logo={<Logo uri={clinicLogo} size={46} clinic />}
+      logo={
+        <Pressable onPress={() => router.push("/clinic/settings" as never)} hitSlop={8} accessibilityLabel="إعدادات العيادة">
+          <Logo uri={clinicLogo} size={46} clinic />
+        </Pressable>
+      }
       right={
         <Pressable
           onPress={() => router.push("/clinic/followups" as never)}
@@ -378,15 +392,35 @@ export default function ClinicScreen() {
             <Chip label="الكل" selected={pFilter === "all"} color={TYPE_META.private.hex} onPress={() => setPFilter("all")} />
           </View>
 
+          {filteredPatients.length > 0 ? (
+            <Text className="text-xs text-muted mb-2">{`${filteredPatients.length} مريض • اسحب الصف للاتصال أو واتساب`}</Text>
+          ) : null}
           {filteredPatients.length === 0 ? (
-            <EmptyState icon="people-outline" title="لا يوجد مرضى" hint="اضغط + لإضافة مريض جديد" />
+            query.trim() ? (
+              <EmptyState icon="search-outline" title="لا نتائج" hint={`لا مريض يطابق «${query.trim()}»`} actionLabel="مسح البحث" onAction={() => setQuery("")} />
+            ) : (
+              <EmptyState
+                icon="people-outline"
+                title="لا يوجد مرضى"
+                hint="أضف أول مريض لتبدأ"
+                actionLabel={rwPat ? "مريض جديد" : undefined}
+                onAction={rwPat ? () => router.push("/clinic/patient-form") : undefined}
+              />
+            )
           ) : (
-            filteredPatients.map((p) => {
-              const bal = balances.find((b) => b.patient.id === p.id)?.balance ?? 0;
+            filteredPatients.slice(0, shown).map((p) => {
+              const bal = balanceById.get(p.id) ?? 0;
+              const callAct: SwipeAction | undefined = p.phone
+                ? { label: "اتصال", icon: "call-outline", color: Clr.accent, onPress: () => Linking.openURL(telLink(p.phone!)) }
+                : undefined;
+              const waAct: SwipeAction | undefined = p.phone
+                ? { label: "واتساب", icon: "logo-whatsapp", color: "#25A244", onPress: () => Linking.openURL(whatsappLink(p.phone!, "")) }
+                : undefined;
               return (
+                <View key={p.id} className="mb-2">
+                <SwipeRow left={callAct} right={waAct}>
                 <PressableScale
-                  key={p.id}
-                  className="flex-row items-center gap-3 bg-surface border border-line rounded-2xl px-3 py-3 mb-2"
+                  className="flex-row items-center gap-3 bg-surface border border-line rounded-2xl px-3 py-3"
                   onPress={() => router.push({ pathname: "/clinic/patient/[id]", params: { id: p.id } })}
                 >
                   <View className="w-11 h-11 rounded-full bg-private-soft items-center justify-center">
@@ -412,9 +446,16 @@ export default function ClinicScreen() {
                     </View>
                   ) : null}
                 </PressableScale>
+                </SwipeRow>
+                </View>
               );
             })
           )}
+          {filteredPatients.length > shown ? (
+            <View className="mt-1">
+              <Button small variant="soft" label={`عرض المزيد (${filteredPatients.length - shown})`} icon="chevron-down" onPress={() => setShown((n) => n + 40)} />
+            </View>
+          ) : null}
         </View>
       )}
 
@@ -435,6 +476,12 @@ export default function ClinicScreen() {
               </Text>
             </View>
           </View>
+          <View className="rounded-2xl bg-red-50 border border-red-200 p-3 mt-2.5 flex-row items-center justify-between">
+            <Text className="text-xs text-danger">إجمالي الذمم المستحقة</Text>
+            <Text w="bold" className="text-danger text-xl">
+              {fmtMoneyP(totalDebt, currency)}
+            </Text>
+          </View>
 
           <SectionHeader title="أعلى الذمم" />
           {debtors.length === 0 ? (
@@ -443,16 +490,37 @@ export default function ClinicScreen() {
             </Card>
           ) : (
             debtors.map((d) => (
-              <PressableScale
+              <View
                 key={d.patient.id}
-                className="flex-row items-center justify-between bg-surface border border-line rounded-2xl px-4 py-3 mb-2"
-                onPress={() => router.push({ pathname: "/clinic/patient/[id]", params: { id: d.patient.id } })}
+                className="flex-row items-center bg-surface border border-line rounded-2xl ps-4 pe-2 py-2 mb-2"
               >
-                <Text w="semi">{d.patient.name}</Text>
-                <Text w="bold" className="text-danger">
-                  {fmtMoneyP(d.balance, currency)}
-                </Text>
-              </PressableScale>
+                <PressableScale
+                  className="flex-1 flex-row items-center justify-between pe-2"
+                  onPress={() => router.push({ pathname: "/clinic/patient/[id]", params: { id: d.patient.id } })}
+                >
+                  <Text w="semi" numberOfLines={1} className="flex-1 pe-2">
+                    {d.patient.name}
+                  </Text>
+                  <Text w="bold" className="text-danger text-lg" style={{ minWidth: 96, textAlign: "right" }}>
+                    {fmtMoneyP(d.balance, currency)}
+                  </Text>
+                </PressableScale>
+                {d.patient.phone ? (
+                  <IconButton
+                    icon="logo-whatsapp"
+                    label="تذكير واتساب بالمتبقي"
+                    onPress={() =>
+                      Linking.openURL(
+                        whatsappLink(
+                          d.patient.phone!,
+                          `السلام عليكم ${d.patient.name}، تذكير بالمبلغ المتبقي في حسابكم ${fmtMoneyP(d.balance, currency)}. شكرًا لكم.`,
+                        ),
+                      )
+                    }
+                  />
+                ) : null}
+                <IconButton icon="cash-outline" label="تسجيل دفعة" onPress={() => setPayFor(d.patient.id)} />
+              </View>
             ))
           )}
 
@@ -543,6 +611,7 @@ export default function ClinicScreen() {
 
       <EditMoneySheet target={editMoney} onClose={() => setEditMoney(null)} />
       <MoneyAddSheet visible={moneyOpen} onClose={() => setMoneyOpen(false)} />
+      <MoneyAddSheet visible={!!payFor} mode="payment" patientId={payFor ?? undefined} onClose={() => setPayFor(null)} />
       <VisitSheet apptId={visitFor} onClose={() => setVisitFor(null)} />
       <ClinicToolsSheet visible={toolsOpen} onClose={() => setToolsOpen(false)} />
     </Screen>

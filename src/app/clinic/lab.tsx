@@ -46,6 +46,7 @@ export default function LabScreen() {
 
   const [tab, setTab] = useState<"open" | "done">("open");
   const [open, setOpen] = useState(false);
+  const [lateOnly, setLateOnly] = useState(false);
   const [pid, setPid] = useState<string | undefined>(params.patientId);
   const [work, setWork] = useState("");
   const [tooth, setTooth] = useState("");
@@ -60,10 +61,17 @@ export default function LabScreen() {
   const list = useMemo(
     () =>
       orders
-        .filter((o) => (!params.patientId || o.patientId === params.patientId) && (tab === "open" ? o.status !== "fitted" : o.status === "fitted"))
+        .filter((o) => (!params.patientId || o.patientId === params.patientId) && (tab === "open" ? o.status !== "fitted" : o.status === "fitted") && (!lateOnly || (o.status === "sent" && !!o.dueOn && o.dueOn < today)))
         .sort((a, b) => (a.dueOn ?? "9999") .localeCompare(b.dueOn ?? "9999")),
-    [orders, tab, params.patientId],
+    [orders, tab, params.patientId, lateOnly, today],
   );
+  const openNew = () => {
+    if (!labName && lastLab) {
+      setLabName(lastLab.labName ?? "");
+      setLabPhone(lastLab.labPhone ?? "");
+    }
+    setOpen(true);
+  };
   const unpaid = orders.filter((o) => !o.paid && o.cost).reduce((s, o) => s + (o.cost ?? 0), 0);
 
   const create = () => {
@@ -95,16 +103,7 @@ export default function LabScreen() {
       subtitle={unpaid > 0 ? `أجور غير مسددة: ${fmtMoney(unpaid, currency)}` : "طلبات مخبر الأسنان"}
       back
       overlay={
-        !rw ? undefined : <Fab
-          color={green}
-          onPress={() => {
-            if (!labName && lastLab) {
-              setLabName(lastLab.labName ?? "");
-              setLabPhone(lastLab.labPhone ?? "");
-            }
-            setOpen(true);
-          }}
-        />
+        !rw ? undefined : <Fab color={green} onPress={openNew} />
       }
     >
       <Segmented
@@ -115,9 +114,20 @@ export default function LabScreen() {
           { value: "done", label: "مكتملة" },
         ]}
       />
+      {tab === "open" ? (
+        <View className="flex-row mt-3">
+          <Chip label="المتأخرة فقط" icon="time-outline" selected={lateOnly} color={Clr.bad} onPress={() => setLateOnly((v) => !v)} />
+        </View>
+      ) : null}
       <View className="mt-4">
         {list.length === 0 ? (
-          <EmptyState icon="flask-outline" title="لا طلبات" hint="اضغط + لتسجيل عمل أُرسل للمخبر" />
+          <EmptyState
+            icon="flask-outline"
+            title={lateOnly ? "لا طلبات متأخرة" : "لا طلبات"}
+            hint={lateOnly ? "كل الطلبات ضمن موعدها" : "سجّل عملًا أُرسل للمخبر"}
+            actionLabel={lateOnly ? "عرض الكل" : rw ? "طلب جديد" : undefined}
+            onAction={lateOnly ? () => setLateOnly(false) : rw ? openNew : undefined}
+          />
         ) : (
           list.map((o) => {
             const p = byId.get(o.patientId);

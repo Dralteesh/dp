@@ -4,6 +4,7 @@ import { Alert, View } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import { AccountExtras } from "@/components/settings/AccountExtras";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { getOwner, setOwner, wipeLocal } from "@/lib/cloudSync";
@@ -171,7 +172,7 @@ export default function AccountScreen() {
 
   if (!session) {
     return (
-      <Screen title="الحساب والمزامنة" back>
+      <Screen title="الحساب والأمان" subtitle="تسجيل الدخول، المزامنة، القفل، النسخ الاحتياطي" back>
         <Card>
           <Text className="text-muted mb-3">
             سجّل الدخول لحفظ بياناتك في السحابة ومزامنتها بين أجهزتك. التطبيق يعمل بدون حساب أيضًا.
@@ -199,12 +200,13 @@ export default function AccountScreen() {
           <View className="h-2" />
           <Button label="نسيت كلمة المرور؟" variant="ghost" onPress={() => setReset("email")} />
         </Card>
+        <AccountExtras />
       </Screen>
     );
   }
 
   return (
-    <Screen title="الحساب والمزامنة" back>
+    <Screen title="الحساب والأمان" subtitle="تسجيل الدخول، المزامنة، القفل، النسخ الاحتياطي" back>
       <Card>
         <Text w="semi">{session.user.email}</Text>
         <Text className="text-muted text-sm mt-1">
@@ -232,6 +234,7 @@ export default function AccountScreen() {
       <Text className="text-muted text-xs mt-3">
         بعد الخروج تبقى بيانات هذا الجهاز كما هي. إن دخل حساب آخر سيُطلب تأكيد استبدالها.
       </Text>
+      <AccountExtras />
     </Screen>
   );
 }

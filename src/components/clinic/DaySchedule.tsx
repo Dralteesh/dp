@@ -2,7 +2,10 @@ import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Animated, PanResponder, ScrollView, View } from "react-native";
+import { Alert, Animated, Linking, PanResponder, ScrollView, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Button } from "@/components/ui/Button";
+import { telLink } from "@/lib/phone";
 import { Ionicons } from "@expo/vector-icons";
 import { Sheet } from "@/components/ui/Sheet";
 import { useRole } from "@/hooks/useRole";
@@ -49,7 +52,11 @@ export function nearestFree(date: string, wantMin: number, dur: number, input: A
 
 /** جدول العيادة: شريط أيام يُسحب أفقيًا (اليوم بالمنتصف) + بطاقات مواعيد تُسحب لتغيير وقتها */
 export function DaySchedule({ date, onDate, today, appts, patients, input, dotDays, onOpenPatient }: Props) {
+  const router = useRouter();
   const update = useClinic((s) => s.updateAppointment);
+  const setStatus = useClinic((s) => s.setAppointmentStatus);
+  // قائمة إجراءات الموعد بالضغط المطوّل على بطاقته (وصل، تأجيل، اتصال، فتح الملف)
+  const [menu, setMenu] = useState<Appointment | null>(null);
   const rw = useRole().can("clinic_appointments", true);
   const [w, setW] = useState(0);
   const [editOpen, setEditOpen] = useState(false);
@@ -197,18 +204,62 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
               );
             })}
             {appts.map((a) => (
-              <ApptCard key={a.id} a={a} patient={patients.get(a.patientId)} yOf={yOf} clash={findClashes(date, a.startTime, a.durationMin, input, { appointmentId: a.id }).filter((c) => c.item.source === "event").length > 0} onDrop={(m) => move(a, m)} onOpen={() => { setEditOpen(false); onOpenPatient(a.patientId); }} onSuggest={() => suggest(a)} />
+              <ApptCard key={a.id} a={a} patient={patients.get(a.patientId)} yOf={yOf} clash={findClashes(date, a.startTime, a.durationMin, input, { appointmentId: a.id }).filter((c) => c.item.source === "event").length > 0} onDrop={(m) => move(a, m)} onOpen={() => { setEditOpen(false); onOpenPatient(a.patientId); }} onMenu={rw ? () => setMenu(a) : undefined} onSuggest={() => suggest(a)} />
             ))}
           </View>
         </View>
-        {appts.length === 0 ? <Text style={{ textAlign: "center", color: Clr.mute2, fontSize: 12, marginTop: 8 }}>لا مواعيد في هذا اليوم</Text> : <Text style={{ textAlign: "center", color: "#9A9A9A", fontSize: 11, marginTop: 8 }}>اسحب المقبض ⠿ لتغيير وقت الموعد</Text>}
+        {appts.length === 0 ? <Text style={{ textAlign: "center", color: Clr.mute2, fontSize: 12, marginTop: 8 }}>لا مواعيد في هذا اليوم</Text> : <Text style={{ textAlign: "center", color: "#9A9A9A", fontSize: 11, marginTop: 8 }}>اسحب المقبض ⠿ لتغيير الوقت • اضغط مطوّلًا على الموعد لإجراءاته</Text>}
       </View>
+      </Sheet>
+
+      <Sheet visible={!!menu} onClose={() => setMenu(null)} title={menu ? patients.get(menu.patientId)?.name ?? "الموعد" : ""}>
+        {menu ? (
+          <View style={{ gap: 8, paddingBottom: 8 }}>
+            {menu.status === "scheduled" ? (
+              <Button
+                label="وصل"
+                icon="log-in-outline"
+                onPress={() => {
+                  setStatus(menu.id, "arrived");
+                  setMenu(null);
+                  toast("سُجّل وصول المريض", "success");
+                }}
+              />
+            ) : null}
+            <Button
+              label="تأجيل (إلى اليوم التالي)"
+              icon="time-outline"
+              variant="soft"
+              onPress={() => {
+                const m = menu;
+                setMenu(null);
+                setEditOpen(false);
+                setStatus(m.id, "postponed");
+                router.push({ pathname: "/clinic/appointment-form", params: { patientId: m.patientId, procedure: m.procedure, date: addDays(m.date, 1) } });
+              }}
+            />
+            {patients.get(menu.patientId)?.phone ? (
+              <Button label="اتصال بالمريض" icon="call-outline" variant="soft" onPress={() => Linking.openURL(telLink(patients.get(menu.patientId)!.phone!))} />
+            ) : null}
+            <Button
+              label="فتح ملف المريض"
+              icon="person-outline"
+              variant="soft"
+              onPress={() => {
+                const m = menu;
+                setMenu(null);
+                setEditOpen(false);
+                onOpenPatient(m.patientId);
+              }}
+            />
+          </View>
+        ) : null}
       </Sheet>
     </View>
   );
 }
 
-function ApptCard({ a, patient, yOf, clash, onDrop, onOpen, onSuggest }: { a: Appointment; patient?: Patient; yOf: (m: number) => number; clash: boolean; onDrop: (min: number) => void; onOpen: () => void; onSuggest: () => void }) {
+function ApptCard({ a, patient, yOf, clash, onDrop, onOpen, onMenu, onSuggest }: { a: Appointment; patient?: Patient; yOf: (m: number) => number; clash: boolean; onDrop: (min: number) => void; onOpen: () => void; onMenu?: () => void; onSuggest: () => void }) {
   const dy = useRef(new Animated.Value(0)).current;
   const [dragMin, setDragMin] = useState<number | null>(null);
   const startMin = toMinutes(a.startTime);
@@ -247,7 +298,7 @@ function ApptCard({ a, patient, yOf, clash, onDrop, onOpen, onSuggest }: { a: Ap
         <View {...pan.panHandlers} style={{ width: 36, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.14)" }} accessibilityLabel="اسحب لتغيير الوقت">
           <Ionicons name="reorder-three" size={22} color={COL.onSolid} />
         </View>
-        <Pressable onPress={onOpen} style={{ flex: 1, paddingHorizontal: 10, paddingVertical: 6, justifyContent: "center" }}>
+        <Pressable onPress={onOpen} onLongPress={onMenu} delayLongPress={400} accessibilityHint={onMenu ? "اضغط مطوّلًا لإجراءات الموعد" : undefined} style={{ flex: 1, paddingHorizontal: 10, paddingVertical: 6, justifyContent: "center" }}>
           <Text w="bold" style={{ color: COL.onSolid, fontSize: 14 }} numberOfLines={1}>{patient?.name ?? "مريض"}</Text>
           <Text style={{ color: COL.onSolid, opacity: 0.85, fontSize: 11 }} numberOfLines={1}>
             {fmtTime(minutesToTime(shown))} – {fmtTime(minutesToTime(Math.min(1439, shown + a.durationMin)))} • {a.procedure}

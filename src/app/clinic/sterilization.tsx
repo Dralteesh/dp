@@ -147,7 +147,7 @@ function SterilizationScreen() {
       <Button label="مشاركة سجل آخر 30 يومًا" icon="share-social" variant="soft" small onPress={shareLog} />
 
       {grouped.length === 0 ? (
-        <EmptyState icon="flask-outline" title="لا سجلات" hint="اضغط + لتسجيل أول دورة تعقيم" />
+        <EmptyState icon="flask-outline" title="لا سجلات" hint="سجّل أول دورة تعقيم" actionLabel={rw ? "تسجيل دورة" : undefined} onAction={rw ? openNew : undefined} />
       ) : (
         grouped.map(([d, rows]) => (
           <View key={d}>

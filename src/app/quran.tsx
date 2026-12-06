@@ -1,5 +1,5 @@
 import { toast } from "@/store/useToast";
-import { Clr } from "@/design/ui";
+import { ClrLight as Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, Modal, Share, TextInput, View, useWindowDimensions } from "react-native";
@@ -250,9 +250,9 @@ function Reader({ startPage, onList }: { startPage: number; onList: () => void }
         {progress != null ? (
           <ActivityIndicator />
         ) : saved.has(surahNo) ? (
-          <Pressable onPress={removeAudio} hitSlop={8}><Ionicons name="trash-outline" size={20} color={DS.alarm} /></Pressable>
+          <Pressable onPress={removeAudio} hitSlop={8} accessibilityLabel="حذف"><Ionicons name="trash-outline" size={20} color={DS.alarm} /></Pressable>
         ) : (
-          <Pressable onPress={download} hitSlop={8}><Ionicons name="download-outline" size={22} color={prefs.paper ? "#4A3A1E" : "#fff"} /></Pressable>
+          <Pressable onPress={download} hitSlop={8} accessibilityLabel="تنزيل"><Ionicons name="download-outline" size={22} color={prefs.paper ? "#4A3A1E" : "#fff"} /></Pressable>
         )}
         <Pressable onPress={() => prefs.set({ tajweed: !prefs.tajweed })} hitSlop={6} style={{ paddingHorizontal: 12, height: 34, borderRadius: 17, backgroundColor: prefs.tajweed ? DS.good : "transparent", borderWidth: 1, borderColor: prefs.tajweed ? DS.good : theme.frame, alignItems: "center", justifyContent: "center" }}>
           <Text w="semi" style={{ color: prefs.tajweed ? "#052e1b" : prefs.paper ? "#4A3A1E" : "#fff", fontSize: 12 }}>تجويد</Text>

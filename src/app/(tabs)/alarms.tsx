@@ -7,6 +7,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
+import { AlarmDefaultsCard } from "@/components/alarm/AlarmDefaultsCard";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
@@ -127,6 +128,7 @@ export default function AlarmsScreen() {
         </Text>
         <Ionicons name="chevron-back" size={18} color="#fff" />
       </Pressable>
+      <AlarmDefaultsCard />
       {!supported ? (
         <Card className="bg-amber-50 border-amber-200">
           <View className="flex-row gap-3">

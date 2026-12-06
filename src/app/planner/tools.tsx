@@ -25,8 +25,8 @@ const APP: ToolItem[] = [
   { label: "القبلة", icon: "compass", path: "/qibla" },
   { label: "مسجدي", icon: "business", path: "/mosque" },
   { label: "ملفات ZIM", icon: "archive", path: "/zim" },
-  { label: "المناوبات", icon: "time", path: "/shifts-bulk" },
-  { label: "أماكن العمل", icon: "briefcase", path: "/workplaces" },
+  { label: "المناوبات", icon: "time", path: "/work-setup" },
+  { label: "أماكن العمل", icon: "briefcase", path: "/work-setup?tab=places" },
   { label: "بحث شامل", icon: "search", path: "/search" },
 ];
 

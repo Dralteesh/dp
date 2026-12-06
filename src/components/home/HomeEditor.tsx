@@ -1,3 +1,4 @@
+import { HomeLookPanel } from "@/components/home/HomeLookPanel";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { memo, useCallback, useRef, useState } from "react";
@@ -195,7 +196,9 @@ export function HomeEditor({ onDone, onLock }: { onDone: () => void; onLock: (lo
         </View>
       ) : null}
 
-      <View style={{ flexDirection: "row", gap: 10 }}>
+      <HomeLookPanel />
+
+      <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
         <Pressable onPress={confirmReset} style={{ flex: 1, borderWidth: 1.5, borderColor: Clr.bad, borderRadius: 999, paddingVertical: 12, alignItems: "center" }}>
           <Text w="bold" style={{ color: Clr.bad }}>
             استعادة الافتراضي

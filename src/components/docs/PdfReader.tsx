@@ -1,5 +1,5 @@
 import { toast } from "@/store/useToast";
-import { Clr } from "@/design/ui";
+import { ClrLight as Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, TextInput, View } from "react-native";
@@ -239,7 +239,7 @@ export function PdfReader({ doc }: { doc: DocItem }) {
           </Text>
           <Text className="text-xs text-muted">{pages ? `${pages} صفحة • ${pct}%` : "PDF"}</Text>
         </View>
-        <Pressable onPress={share} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center">
+        <Pressable onPress={share} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center" accessibilityLabel="مشاركة">
           <Ionicons name="share-outline" size={20} color={Clr.ink} />
         </Pressable>
       </View>

@@ -71,7 +71,7 @@ export default function NoteEditor() {
         >
           <Ionicons name={current?.pinned ? "pin" : "pin-outline"} size={20} color={Clr.accent} />
         </Pressable>
-        <Pressable hitSlop={10} onPress={del} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.07)" }}>
+        <Pressable hitSlop={10} onPress={del} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.07)" }} accessibilityLabel="حذف">
           <Ionicons name="trash-outline" size={20} color={Clr.bad} />
         </Pressable>
       </View>

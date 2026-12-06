@@ -143,8 +143,29 @@ function InvoicesScreen() {
         />
       }
     >
+      {list.length > 0 ? (
+        <View className="flex-row gap-2.5 mb-3">
+          <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: Clr.bgSoft }}>
+            <Text className="text-xs text-muted">عدد الفواتير</Text>
+            <Text w="bold" className="text-lg">{list.length}</Text>
+          </View>
+          <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: Clr.goodBg }}>
+            <Text className="text-xs" style={{ color: Clr.good }}>إجمالي قيمتها</Text>
+            <Text w="bold" className="text-lg" style={{ color: Clr.good }}>{fmtMoney(list.reduce((a, i) => a + sumOf(i.lines, i.discount), 0), currency)}</Text>
+          </View>
+        </View>
+      ) : null}
       {list.length === 0 ? (
-        <EmptyState icon="receipt-outline" title="لا فواتير" hint="اضغط + لإنشاء فاتورة من الجلسات أو ببنود يدوية" />
+        <EmptyState
+          icon="receipt-outline"
+          title="لا فواتير"
+          hint="أنشئ فاتورة من الجلسات أو ببنود يدوية"
+          actionLabel="فاتورة جديدة"
+          onAction={() => {
+            reset();
+            setOpen(true);
+          }}
+        />
       ) : (
         list.map((i) => {
           const p = byId.get(i.patientId);
@@ -159,7 +180,7 @@ function InvoicesScreen() {
                     {fmtDateShort(i.date)} • {i.lines.length} بند
                   </Text>
                 </View>
-                <Text w="bold">{fmtMoney(sumOf(i.lines, i.discount), currency)}</Text>
+                <Text w="bold" className="text-lg" style={{ minWidth: 96, textAlign: "right" }}>{fmtMoney(sumOf(i.lines, i.discount), currency)}</Text>
               </View>
               <View className="flex-row flex-wrap gap-2 mt-3">
                 <Chip label="PDF" icon="share-outline" color={green} onPress={() => !busy && pdf(i)} />

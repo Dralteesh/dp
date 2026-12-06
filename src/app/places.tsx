@@ -248,7 +248,7 @@ export default function PlacesScreen() {
       title="أماكني"
       subtitle={`${places.length} مكان • ${tracks.length} مسار`}
       right={
-        <Pressable onPress={importGpx} hitSlop={8} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center">
+        <Pressable onPress={importGpx} hitSlop={8} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center" accessibilityLabel="تنزيل">
           <Ionicons name="download-outline" size={20} color={Clr.ink} />
         </Pressable>
       }
@@ -275,7 +275,7 @@ export default function PlacesScreen() {
                 <Text w="bold">موقعي الآن</Text>
                 <Text className="text-xs text-muted">{me ? `${me.lat.toFixed(5)}, ${me.lng.toFixed(5)}` : locBusy ? "جارٍ التحديد…" : "غير محدد"}</Text>
               </View>
-              <Pressable onPress={locate} hitSlop={8}>
+              <Pressable onPress={locate} hitSlop={8} accessibilityLabel="تحديث">
                 <Ionicons name="refresh" size={20} color={Clr.accent} />
               </Pressable>
             </View>

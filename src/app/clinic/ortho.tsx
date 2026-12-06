@@ -12,6 +12,8 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
+import { Section } from "@/components/ui/Section";
+import { StickyBar } from "@/components/ui/StickyBar";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { fmtDateShort, todayISO } from "@/lib/dates";
@@ -88,7 +90,7 @@ function OrthoScreen() {
       startDate: f.startDate,
       endDate: f.endDate,
     });
-    toast("تم الحفظ", "warn");
+    toast("تم حفظ ملف التقويم", "success");
   };
 
   const addVisit = () => {
@@ -103,7 +105,18 @@ function OrthoScreen() {
   const last = visits.find((v) => v.next);
 
   return (
-    <Screen title="ملف التقويم" subtitle={patient.name} back>
+    <Screen
+      title="ملف التقويم"
+      subtitle={patient.name}
+      back
+      overlay={
+        <StickyBar>
+          <View className="flex-1">
+            <Button label="حفظ الملف" icon="checkmark" type="private" onPress={saveAll} />
+          </View>
+        </StickyBar>
+      }
+    >
       {last?.next ? (
         <Card accent="private" className="mb-3">
           <Text className="text-xs text-muted">للزيارة القادمة ({fmtDateShort(last.date)})</Text>
@@ -111,7 +124,11 @@ function OrthoScreen() {
         </Card>
       ) : null}
 
-      <Card accent="private">
+      <Section
+        title="التقييم"
+        badge={[f.angleClass ? `صنف ${f.angleClass}` : null, f.overjet ? `OJ ${f.overjet}` : null, f.overbite ? `OB ${f.overbite}` : null].filter(Boolean).join(" • ") || "فارغ"}
+        defaultOpen={!cur}
+      >
         <FieldRow label="تصنيف أنجل (الأرحاء)">
           <View className="flex-row flex-wrap gap-2">
             {CLASSES.map((c) => (
@@ -135,14 +152,17 @@ function OrthoScreen() {
             <Field label="مسافات سفلي" value={f.spaceLower} onChangeText={(v) => set("spaceLower", v)} hint="+ ازدحام / − فراغ" keyboardType="numbers-and-punctuation" />
           </View>
         </View>
+      </Section>
+      <Section title="الفحص والمشاكل والخطة" badge={clean(f.plan)?.slice(0, 26) ?? "فارغ"} defaultOpen={!cur}>
         <DictateField label="الفحص السريري" value={f.exam} onChangeText={(v) => set("exam", v)} multiline />
         <DictateField label="قائمة المشاكل" value={f.problems} onChangeText={(v) => set("problems", v)} multiline />
         <DictateField label="خطة المعالجة" value={f.plan} onChangeText={(v) => set("plan", v)} multiline />
+      </Section>
+      <Section title="الجهاز والتواريخ" badge={clean(f.appliance)?.slice(0, 26) ?? "غير محدد"} defaultOpen={!cur}>
         <Field label="الجهاز المستعمل" value={f.appliance} onChangeText={(v) => set("appliance", v)} placeholder="تقويم ثابت معدني، شفاف..." />
         <DateField label="بدء العلاج" value={f.startDate} onChange={(v) => set("startDate", v)} clearable placeholder="غير محدد" />
         <DateField label="انتهاء العلاج" value={f.endDate} onChange={(v) => set("endDate", v)} clearable placeholder="غير محدد" />
-        <Button label="حفظ الملف" icon="checkmark" type="private" onPress={saveAll} />
-      </Card>
+      </Section>
 
       <Text w="bold" className="mt-5 mb-2">
         سجل الزيارات

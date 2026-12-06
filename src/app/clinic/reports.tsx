@@ -82,14 +82,14 @@ function ReportsScreen() {
           label="الصافي (مقبوض - مصاريف)"
           value={fmtMoney(report.net, currency)}
           bg={report.net >= 0 ? Clr.goodBg : Clr.badBg}
-          fg={report.net >= 0 ? "#14532D" : "#991B1B"}
+          fg={report.net >= 0 ? Clr.good : Clr.bad}
         />
       </View>
       ) : null}
       <View className="flex-row gap-2.5 mt-2.5">
         <Stat label="الجلسات" value={String(report.sessionsCount)} bg={Clr.bgSoft} fg={Clr.ink} />
         <Stat label="مرضى جدد" value={String(report.newPatients)} bg={Clr.bgSoft} fg={Clr.ink} />
-        <Stat label="ذمم كل المرضى" value={fmtMoney(totalDebt, currency)} bg={Clr.badBg} fg="#991B1B" />
+        <Stat label="ذمم كل المرضى" value={fmtMoney(totalDebt, currency)} bg={Clr.badBg} fg={Clr.bad} />
       </View>
 
       <SectionHeader title={period === "year" ? "المقبوض لكل شهر" : "المقبوض لكل يوم"} />
@@ -186,7 +186,7 @@ function ReportsScreen() {
               className="flex-row justify-between py-2 border-b border-line"
             >
               <Text w="semi">{d.patient.name}</Text>
-              <Text w="bold" style={{ color: Clr.bad }}>
+              <Text w="bold" className="text-base" style={{ color: Clr.bad, minWidth: 96, textAlign: "right", fontVariant: ["tabular-nums"] }}>
                 {fmtMoney(d.balance, currency)}
               </Text>
             </Pressable>

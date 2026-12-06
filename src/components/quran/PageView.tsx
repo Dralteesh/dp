@@ -1,4 +1,4 @@
-import { Clr } from "@/design/ui";
+import { ClrLight as Clr } from "@/design/ui";
 import { memo, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, Text as RNText, View } from "react-native";
 import { Text } from "@/components/ui/Text";

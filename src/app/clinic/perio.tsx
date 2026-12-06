@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
+import { StickyBar } from "@/components/ui/StickyBar";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { LOWER_TEETH, UPPER_TEETH } from "@/constants/clinic";
@@ -83,7 +84,31 @@ function PerioScreen() {
       </View>
     );
     return (
-      <Screen title="قياسات اللثة" subtitle={patient.name} back>
+      <Screen
+        title="قياسات اللثة"
+        subtitle={patient.name}
+        back
+        overlay={
+          <StickyBar note={`${st.teeth} أسنان مقاسة`}>
+            <View className="flex-1">
+              <Button
+                label="حفظ"
+                icon="checkmark"
+                type="private"
+                onPress={() => {
+              const teeth = Object.fromEntries(Object.entries(editing.teeth).filter(([, t]) => t.bop || t.pd.some((v) => v != null) || t.rec != null || t.mob != null));
+              if (!Object.keys(teeth).length) return toast("أدخل قياسات سن واحد على الأقل.", "warn");
+              if (editing.id) updatePerio(editing.id, { teeth, date: editing.date });
+              else addPerio({ patientId: patient.id, date: editing.date, teeth });
+              setEditing(null);
+              setTooth(null);
+                }}
+              />
+            </View>
+            <Button label="رجوع بدون حفظ" variant="soft" type="private" onPress={() => { setEditing(null); setTooth(null); }} />
+          </StickyBar>
+        }
+      >
         <Card>
           {row(UPPER_TEETH)}
           {row(LOWER_TEETH)}
@@ -138,22 +163,6 @@ function PerioScreen() {
           <Text className="text-muted text-center mt-4">اضغط سنًا من المخطط لإدخال قياساته.</Text>
         )}
 
-        <View className="mt-4 gap-2">
-          <Button
-            label="حفظ"
-            icon="checkmark"
-            type="private"
-            onPress={() => {
-              const teeth = Object.fromEntries(Object.entries(editing.teeth).filter(([, t]) => t.bop || t.pd.some((v) => v != null) || t.rec != null || t.mob != null));
-              if (!Object.keys(teeth).length) return toast("أدخل قياسات سن واحد على الأقل.", "warn");
-              if (editing.id) updatePerio(editing.id, { teeth, date: editing.date });
-              else addPerio({ patientId: patient.id, date: editing.date, teeth });
-              setEditing(null);
-              setTooth(null);
-            }}
-          />
-          <Button label="رجوع بدون حفظ" variant="soft" type="private" onPress={() => { setEditing(null); setTooth(null); }} />
-        </View>
       </Screen>
     );
   }

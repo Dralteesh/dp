@@ -72,7 +72,7 @@ export default function WaitlistScreen() {
     () =>
       waitlist
         .filter((w) => w.status === "booked" || w.status === "dropped")
-        .sort((a, b) => a.createdAt - b.createdAt),
+        .sort((a, b) => b.createdAt - a.createdAt), // الأحدث أولًا
     [waitlist, tab],
   );
   const matches = useMemo(
@@ -133,7 +133,13 @@ export default function WaitlistScreen() {
             كل من له بند خطة بلا موعد، أو تقويم مستحق، أو عمل مخبر وصل، أو سُجّل يدويًا. اضغط + لإضافة مريض يدويًا.
           </Text>
           {needs.length === 0 ? (
-            <EmptyState icon="checkmark-circle-outline" title="لا أحد يحتاج موعدًا" hint={`لا بنود مستحقة خلال ${windowDays} يومًا`} />
+            <EmptyState
+              icon="checkmark-circle-outline"
+              title="لا أحد يحتاج موعدًا"
+              hint={`لا بنود مستحقة خلال ${windowDays} يومًا`}
+              actionLabel={rw ? "إضافة للانتظار" : undefined}
+              onAction={rw ? () => { reset(); setOpen(true); } : undefined}
+            />
           ) : (
             <NeedsList rows={needs} />
           )}

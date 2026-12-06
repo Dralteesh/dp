@@ -12,13 +12,13 @@ import { useSettings } from "@/store/useSettings";
 type Item = { icon: keyof typeof Ionicons.glyphMap; title: string; hint: string; href: string };
 
 const ITEMS: Item[] = [
-  { icon: "settings-outline", title: "كل الإعدادات", hint: "الصلاة، الإجراءات، الأسعار، النسخ الاحتياطي...", href: "/settings" },
-  { icon: "sunny-outline", title: "المظهر", hint: "الألوان والشعار", href: "/appearance" },
-  { icon: "images-outline", title: "شعارات العيادة في الخط الزمني", hint: "بدّل شعار كل إجراء: جاهز أو صورة من المعرض", href: "/appearance" },
+  { icon: "settings-outline", title: "كل الإعدادات", hint: "الصلاة، الإجراءات، الأسعار، النسخ الاحتياطي...", href: "/account" },
+  { icon: "sunny-outline", title: "المظهر", hint: "الألوان والشعار", href: "/?customize=1" },
+  { icon: "images-outline", title: "شعارات العيادة في الخط الزمني", hint: "بدّل شعار كل إجراء: جاهز أو صورة من المعرض", href: "/?customize=1" },
   { icon: "cloud-upload-outline", title: "الحساب والمزامنة", hint: "النسخ الاحتياطي والمزامنة السحابية", href: "/account" },
-  { icon: "lock-closed-outline", title: "الأمان والقفل", hint: "رمز القفل والبصمة", href: "/security" },
+  { icon: "lock-closed-outline", title: "الأمان والقفل", hint: "رمز القفل والبصمة", href: "/account" },
   { icon: "notifications-outline", title: "التذكيرات والأذكار", hint: "إشعارات الصلاة والأذكار", href: "/reminders-prayer" },
-  { icon: "business-outline", title: "أماكن العمل", hint: "المشفى والعيادة والأنواع", href: "/workplaces" },
+  { icon: "business-outline", title: "أماكن العمل", hint: "المشفى والعيادة والأنواع", href: "/work-setup?tab=places" },
   { icon: "help-buoy-outline", title: "المساعدة والدعم", hint: "اقتراحات وملاحظات", href: "/connect" },
 ];
 

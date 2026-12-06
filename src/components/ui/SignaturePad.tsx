@@ -1,4 +1,4 @@
-import { Clr } from "@/design/ui";
+import { ClrLight as Clr } from "@/design/ui";
 import { useRef, useState } from "react";
 import { type GestureResponderEvent, Modal, PanResponder, View } from "react-native";
 import Svg, { Path } from "react-native-svg";

@@ -92,7 +92,16 @@ export default function InventoryScreen() {
     setMove(null);
   };
 
+  const [onlyLow, setOnlyLow] = useState(false);
   const low = inventory.filter((i) => i.active && i.quantity <= i.minQuantity);
+  // الأولوية: ما يحتاج تزويدًا أولًا ثم الاسم؛ والمعطَّل في الآخر
+  const shownItems = [...inventory]
+    .filter((i) => !onlyLow || (i.active && i.quantity <= i.minQuantity))
+    .sort((a, b) => {
+      const la = a.active && a.quantity <= a.minQuantity ? 0 : 1;
+      const lb = b.active && b.quantity <= b.minQuantity ? 0 : 1;
+      return la - lb || Number(b.active) - Number(a.active) || a.name.localeCompare(b.name, "ar");
+    });
   const value = inventory.reduce((a, i) => a + i.quantity * i.unitCost, 0);
   const name_of = (id: string) => inventory.find((i) => i.id === id);
 
@@ -119,10 +128,24 @@ export default function InventoryScreen() {
         </View>
       </View>
 
+      {inventory.length > 0 ? (
+        <View className="flex-row gap-2 mb-3">
+          <Chip label="الكل" selected={!onlyLow} color={green} onPress={() => setOnlyLow(false)} />
+          <Chip label={`تحتاج تزويدًا (${low.length})`} icon="alert-circle-outline" selected={onlyLow} color={Clr.warnInk} onPress={() => setOnlyLow(true)} />
+        </View>
+      ) : null}
       {inventory.length === 0 ? (
-        <EmptyState icon="cube-outline" title="لا مواد" hint="اضغط + لإضافة مادة (قفازات، حقن تخدير، حشوات...)" />
+        <EmptyState
+          icon="cube-outline"
+          title="لا مواد"
+          hint="أضف مادة (قفازات، حقن تخدير، حشوات...)"
+          actionLabel={rw ? "إضافة مادة" : undefined}
+          onAction={rw ? () => openItem() : undefined}
+        />
+      ) : shownItems.length === 0 ? (
+        <EmptyState icon="checkmark-circle-outline" title="لا مواد تحتاج تزويدًا" actionLabel="عرض الكل" onAction={() => setOnlyLow(false)} />
       ) : (
-        inventory.map((i) => {
+        shownItems.map((i) => {
           const st = state(i);
           return (
             <Card key={i.id} className={`mb-2.5 ${i.active ? "" : "opacity-50"}`}>

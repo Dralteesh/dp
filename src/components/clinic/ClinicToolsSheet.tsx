@@ -23,6 +23,7 @@ export const CLINIC_TOOLS: Tool[] = [
   { id: "insights", label: "إحصاءات", icon: "pie-chart", path: "/clinic/insights" },
   { id: "lab", label: "المخبر", icon: "construct-outline", path: "/clinic/lab" },
   { id: "procedures", label: "تعديل الإجراءات", icon: "construct", path: "/clinic/procedures" },
+  { id: "clinicsettings", label: "إعدادات العيادة", icon: "settings", path: "/clinic/settings" },
 ];
 const DEFAULT_IDS = CLINIC_TOOLS.map((t) => t.id);
 

@@ -82,6 +82,10 @@ function InstallmentsScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const lateTotal = list.reduce((s, x) => s + x.late.reduce((a, i) => a + i.amount, 0), 0);
+  const restTotal = list.reduce((s, x) => s + x.rest.reduce((a, i) => a + i.amount, 0), 0);
+  const weekEnd = addDays(today, 7);
+  // أقساط غير مسدَّدة تستحق من اليوم حتى 7 أيام (لا تشمل المتأخر)
+  const soonTotal = list.reduce((s, x) => s + x.rest.filter((i) => i.due >= today && i.due <= weekEnd).reduce((a, i) => a + i.amount, 0), 0);
 
   const create = () => {
     const t = parseAmount(toWesternDigits(total));
@@ -114,8 +118,24 @@ function InstallmentsScreen() {
       back
       overlay={<Fab color={green} onPress={() => setOpen(true)} />}
     >
+      {list.length > 0 ? (
+        <View className="flex-row gap-2.5 mb-3">
+          <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: Clr.badBg }}>
+            <Text className="text-xs" style={{ color: Clr.bad }}>متأخر</Text>
+            <Text w="bold" className="text-lg" style={{ color: Clr.bad }}>{fmtMoney(lateTotal, currency)}</Text>
+          </View>
+          <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: Clr.warnBg }}>
+            <Text className="text-xs" style={{ color: Clr.warnInk }}>خلال 7 أيام</Text>
+            <Text w="bold" className="text-lg" style={{ color: Clr.warnInk }}>{fmtMoney(soonTotal, currency)}</Text>
+          </View>
+          <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: Clr.bgSoft }}>
+            <Text className="text-xs text-muted">إجمالي المتبقي</Text>
+            <Text w="bold" className="text-lg">{fmtMoney(restTotal, currency)}</Text>
+          </View>
+        </View>
+      ) : null}
       {list.length === 0 ? (
-        <EmptyState icon="calendar-outline" title="لا خطط تقسيط" hint="اضغط + لإنشاء خطة لمريض" />
+        <EmptyState icon="calendar-outline" title="لا خطط تقسيط" hint="أنشئ خطة تقسيط لمريض" actionLabel="خطة جديدة" onAction={() => setOpen(true)} />
       ) : (
         list.map(({ p, rest, late }) => {
           const pt = byId.get(p.patientId);
@@ -130,7 +150,7 @@ function InstallmentsScreen() {
                 </View>
                 {late.length ? (
                   <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: Clr.badBg }}>
-                    <Text w="semi" className="text-xs" style={{ color: "#991B1B" }}>
+                    <Text w="semi" className="text-xs" style={{ color: Clr.bad }}>
                       {late.length} متأخر
                     </Text>
                   </View>
@@ -141,8 +161,11 @@ function InstallmentsScreen() {
                   const isLate = !i.paidOn && i.due < today;
                   return (
                     <View key={i.id} className="flex-row items-center justify-between py-1.5 border-b border-line">
-                      <Text className="text-sm" style={{ color: isLate ? "#991B1B" : undefined }}>
-                        {k + 1}. {fmtDateShort(i.due)} • {fmtMoney(i.amount, currency)}
+                      <Text className="text-sm flex-1" style={{ color: isLate ? Clr.bad : undefined }}>
+                        {k + 1}. {fmtDateShort(i.due)}
+                      </Text>
+                      <Text w="semi" className="text-sm" style={{ color: isLate ? Clr.bad : undefined, minWidth: 90, textAlign: "right", marginEnd: 8 }}>
+                        {fmtMoney(i.amount, currency)}
                       </Text>
                       {i.paidOn ? (
                         <Chip label="مسدَّد ✓" onPress={() => Alert.alert("التراجع عن السداد", "سيُحذف الدفع المرتبط من حساب المريض.", [{ text: "إلغاء", style: "cancel" }, { text: "تراجع", style: "destructive", onPress: () => unpay(p, i) }])} />

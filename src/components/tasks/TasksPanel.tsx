@@ -134,7 +134,7 @@ export function TasksPanel({ mode, addSignal }: { mode: TasksMode; addSignal: nu
               }}
             />
             {quick.trim() ? (
-              <Pressable onPress={submitQuick} hitSlop={8}>
+              <Pressable onPress={submitQuick} hitSlop={8} accessibilityLabel="رفع">
                 <Ionicons name="arrow-up-circle" size={28} color={Clr.ink} />
               </Pressable>
             ) : null}

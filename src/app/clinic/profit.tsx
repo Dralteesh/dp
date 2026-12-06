@@ -105,7 +105,7 @@ function ProfitScreen() {
   const Stat = ({ label, value, color }: { label: string; value: number; color?: string }) => (
     <View style={{ width: "50%" }} className="mb-2">
       <Text className="text-xs text-muted">{label}</Text>
-      <Text w="bold" style={{ color: color ?? Clr.ink }}>{fmtMoney(value, currency)}</Text>
+      <Text w="bold" className="text-lg" style={{ color: color ?? Clr.ink }}>{fmtMoney(value, currency)}</Text>
     </View>
   );
 
@@ -124,10 +124,13 @@ function ProfitScreen() {
       {month === nowMonth ? <GoalBar showEmpty /> : null}
 
       <Card className="mb-3">
+        <Text className="text-xs text-muted">صافي الربح</Text>
+        <Text w="bold" className="text-3xl mb-3" style={{ color: r.net >= 0 ? Clr.good : Clr.bad }}>
+          {fmtMoney(r.net, currency)}
+        </Text>
         <View className="flex-row flex-wrap">
           <Stat label="المقبوض (صافي)" value={r.collected} color={Clr.good} />
           <Stat label="المصاريف" value={r.expenses} color={Clr.bad} />
-          <Stat label="صافي الربح" value={r.net} color={r.net >= 0 ? Clr.good : Clr.bad} />
           <Stat label="المستحق الجديد" value={r.charged} />
         </View>
         {r.refunds > 0 ? <Text className="text-xs text-muted">منها استرداد {fmtMoney(r.refunds, currency)}</Text> : null}
@@ -147,7 +150,7 @@ function ProfitScreen() {
         {r.expenseByCat.length === 0 ? <Text className="text-muted text-center">لا مصاريف</Text> : r.expenseByCat.map((x) => (
           <View key={x.cat} className="flex-row justify-between py-1">
             <Text>{x.cat}</Text>
-            <Text w="semi">{fmtMoney(x.total, currency)}</Text>
+            <Text w="semi" style={{ minWidth: 96, textAlign: "right" }}>{fmtMoney(x.total, currency)}</Text>
           </View>
         ))}
       </Card>
@@ -157,7 +160,7 @@ function ProfitScreen() {
         {r.byProcedure.length === 0 ? <Text className="text-muted text-center">لا جلسات</Text> : r.byProcedure.slice(0, 10).map((x) => (
           <View key={x.name} className="flex-row justify-between py-1">
             <Text className="flex-1" numberOfLines={1}>{x.name} <Text className="text-xs text-muted">({x.count})</Text></Text>
-            <Text w="semi">{fmtMoney(x.total, currency)}</Text>
+            <Text w="semi" style={{ minWidth: 96, textAlign: "right" }}>{fmtMoney(x.total, currency)}</Text>
           </View>
         ))}
       </Card>
