@@ -6,6 +6,7 @@ import { withAccess } from "@/hooks/useRole";
 import { useTheme } from "@/hooks/useTheme";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { addToPhoneCalendar } from "@/lib/nativeExtras";
 import { Alert, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -382,6 +383,14 @@ function AppointmentFormScreen() {
               <Button label="حفظ الموعد" icon="checkmark" type="private" onPress={save} />
             </View>
             {!existing ? <Button label="للانتظار" icon="hourglass-outline" variant="soft" onPress={saveToWaitlist} /> : null}
+            {patient && date && startTime ? (
+              <Button
+                label="للتقويم"
+                icon="calendar-outline"
+                variant="soft"
+                onPress={() => addToPhoneCalendar({ title: `${patient.name} — ${procedure}`, date, startTime, durationMin: duration, notes: notes.trim() || undefined })}
+              />
+            ) : null}
             {existing ? <Button label="حذف" variant="danger" icon="trash-outline" onPress={confirmDelete} /> : null}
           </View>
         </View>

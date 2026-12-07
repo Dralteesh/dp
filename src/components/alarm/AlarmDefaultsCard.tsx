@@ -9,6 +9,7 @@ import { Clr } from "@/design/ui";
 import { CHALLENGE_LABELS } from "@/lib/alarmChallenge";
 import { select } from "@/lib/haptics";
 import { useSettings } from "@/store/useSettings";
+import { openAndroidSetting } from "@/lib/nativeExtras";
 import type { AlarmChallenge } from "@/types";
 
 const CHALLENGES: AlarmChallenge[] = ["math", "memory", "phrase", "shake", "hold", "none"];
@@ -58,6 +59,11 @@ export function AlarmDefaultsCard() {
           </View>
           <View className="mt-3">
             <Button label="فتح إعدادات التطبيق" variant="soft" icon="settings-outline" onPress={() => Linking.openSettings()} />
+          </View>
+          <View className="mt-2 gap-2">
+            <Button label="استثناء من توفير البطارية" variant="soft" icon="battery-charging-outline" onPress={() => openAndroidSetting("battery")} />
+            <Button label="السماح بالمنبّهات الدقيقة" variant="soft" icon="alarm-outline" onPress={() => openAndroidSetting("exactAlarm")} />
+            <Button label="إعدادات إشعارات التطبيق" variant="soft" icon="notifications-outline" onPress={() => openAndroidSetting("notifications")} />
           </View>
         </View>
       ) : null}

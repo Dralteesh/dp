@@ -3,12 +3,15 @@ import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 import { AppState } from "react-native";
 import { isSealed, open, seal } from "@/lib/vault";
+import { kvGet, kvRemove, kvSet } from "@/lib/kvdb";
 
 /**
  * تخزين مشفّر لبيانات المرضى على الهاتف.
  * - المفتاح الرئيسي عشوائي (32 بايت) ويُحفظ في Android Keystore عبر expo-secure-store، لا في AsyncStorage.
  * - القيم تُكتب مشفّرة (enc1:...). القيم القديمة غير المشفّرة تُقرأ كما هي ثم يُعاد حفظها مشفّرة تلقائيًا.
  * - الكتابات تُجمَّع نحو 200ms لتخفيف كلفة التشفير، وتُفرَّغ فورًا عند خروج التطبيق للخلفية.
+ * - الحاوية الفعلية SQLite (kvdb.ts) بلا سقف AsyncStorage. القيم القديمة في AsyncStorage تُقرأ عند غياب القيمة في SQLite،
+ *   وتُحذف بعد التحقق من أن النسخة في SQLite قُرئت مطابقة. وعند تعذّر SQLite نعود إلى AsyncStorage كما كان.
  * - إن تعذّر فك التشفير لا نفقد شيئًا: نُبقي نسخة الملف الخام في المفتاح `.unreadable` قبل أن يُكتب شيء جديد.
  */
 const KEY_NAME = "dp.vault.master.v1";
@@ -32,6 +35,31 @@ const pending = new Map<string, string>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let chain: Promise<void> = Promise.resolve();
 
+/** يقرأ النص الخام: SQLite أولًا ثم AsyncStorage (بيانات ما قبل الترحيل أو وضع الاحتياط) */
+async function readRaw(key: string): Promise<string | null> {
+  try {
+    const v = await kvGet(key);
+    if (v != null) return v;
+  } catch (e) {
+    console.warn("secureStore: sqlite read failed, using AsyncStorage", (e as Error)?.message);
+  }
+  return AsyncStorage.getItem(key);
+}
+
+/** يكتب النص الخام في SQLite؛ بعد التحقق من القراءة الراجعة نحذف النسخة القديمة من AsyncStorage. عند الفشل نكتب في AsyncStorage */
+async function writeRaw(key: string, out: string): Promise<void> {
+  try {
+    await kvSet(key, out);
+    if ((await kvGet(key)) !== out) throw new Error("readback mismatch");
+    await AsyncStorage.removeItem(key).catch(() => undefined);
+  } catch (e) {
+    console.warn("secureStore: sqlite write failed, falling back to AsyncStorage", (e as Error)?.message);
+    await AsyncStorage.setItem(key, out);
+    // لا نترك نسخة SQLite أقدم تُقرأ قبل الأحدث
+    await kvRemove(key).catch(() => undefined);
+  }
+}
+
 async function writeOne(key: string, value: string) {
   let out = value;
   try {
@@ -41,7 +69,7 @@ async function writeOne(key: string, value: string) {
     // لا نخسر البيانات إن تعذّر Keystore على جهاز غريب: نكتب كما كان قبل التشفير ونعيد المحاولة لاحقًا في الكتابة التالية
     console.warn("secureStore: encryption unavailable, writing plain", (e as Error)?.message);
   }
-  await AsyncStorage.setItem(key, out);
+  await writeRaw(key, out);
 }
 
 function flush(): Promise<void> {
@@ -80,7 +108,7 @@ function hook() {
 
 /** يقرأ قيمة (مشفّرة أو قديمة) دون أي كتابة جانبية ودون إنشاء مفتاح. للودجات التي تعمل والتطبيق مغلق. */
 export async function peekSecure(key: string): Promise<string | null> {
-  const raw = await AsyncStorage.getItem(key);
+  const raw = await readRaw(key);
   if (raw == null || !isSealed(raw)) return raw;
   const m = await getMaster(false);
   if (!m) return null;
@@ -96,7 +124,7 @@ export const secureStateStorage = {
     hook();
     const queued = pending.get(key);
     if (queued !== undefined) return queued;
-    const raw = await AsyncStorage.getItem(key);
+    const raw = await readRaw(key);
     if (raw == null) return null;
     if (!isSealed(raw)) {
       // بيانات قديمة غير مشفّرة: نقرؤها ونعيد حفظها مشفّرة
@@ -123,6 +151,7 @@ export const secureStateStorage = {
   },
   removeItem: async (key: string): Promise<void> => {
     pending.delete(key);
+    await kvRemove(key).catch(() => undefined);
     await AsyncStorage.removeItem(key);
   },
 };

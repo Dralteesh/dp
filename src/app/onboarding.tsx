@@ -20,6 +20,7 @@ import { PRAYER_METHODS, setCity } from "@/lib/prayer";
 import { supabase } from "@/lib/supabase";
 import { runSync, switchClinic } from "@/lib/syncRunner";
 import { DEFAULT_CITY } from "@/lib/weather";
+import { AuthForm } from "@/components/auth/AuthForm";
 import { useAuth } from "@/store/useAuth";
 import { useClinic } from "@/store/useClinic";
 import { useDevice } from "@/store/useDevice";
@@ -225,18 +226,6 @@ export default function OnboardingScreen() {
     }
     setPassword("");
     return res.data.session.user.id;
-  };
-
-  const submit = async (mode: "in" | "up") => {
-    setBusy(true);
-    try {
-      const uid = await authenticate(mode);
-      if (uid) await afterAuth(uid);
-    } catch (e: any) {
-      Alert.alert("تعذّر الدخول", e?.message ?? "حدث خطأ غير متوقع");
-    } finally {
-      setBusy(false);
-    }
   };
 
   // ── الانضمام بدعوة ──
@@ -446,9 +435,11 @@ export default function OnboardingScreen() {
     return (
       <Screen title="أهلًا بك" subtitle="لنجهّز التطبيق لعيادتك">
         <Dots step={step} />
-        <View className="items-center mb-4">
-          <Logo size={88} app />
-        </View>
+        {session ? (
+          <View className="items-center mb-4">
+            <Logo size={88} app />
+          </View>
+        ) : null}
         {session ? (
           <Card>
             <View className="flex-row items-center gap-2 mb-1">
@@ -464,34 +455,11 @@ export default function OnboardingScreen() {
           </Card>
         ) : (
           <>
-            <Card>
-              <Text className="text-muted mb-3 leading-6">
-                سجّل الدخول لحفظ بيانات عيادتك في السحابة ومزامنتها بين أجهزتك، أو أنشئ حسابًا جديدًا إن كانت أول مرة.
-              </Text>
-              <Field
-                label="البريد الإلكتروني"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                textContentType="emailAddress"
-              />
-              <Field
-                label="كلمة المرور"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                autoCapitalize="none"
-                textContentType="password"
-                hint="8 أحرف على الأقل"
-              />
-              <Button label="تسجيل الدخول" icon="log-in" disabled={busy} onPress={() => submit("in")} />
-              <View className="h-2" />
-              <Button label="إنشاء حساب جديد" variant="outline" disabled={busy} onPress={() => submit("up")} />
-              <View className="h-2" />
-              <Button label="نسيت كلمة المرور؟" variant="ghost" onPress={() => router.push("/account" as never)} />
-            </Card>
+            <AuthForm
+              subtitle="سجّل الدخول لحفظ بيانات عيادتك في السحابة ومزامنتها بين أجهزتك، أو أنشئ حسابًا جديدًا إن كانت أول مرة."
+              onAuthenticated={afterAuth}
+              onForgot={() => router.push("/account" as never)}
+            />
             <View className="h-3" />
             <Button label="لدي رمز دعوة (سكرتارية / طبيب مدعو)" variant="soft" icon="person-add" disabled={busy} onPress={() => setStep("join")} />
             <View className="h-2" />

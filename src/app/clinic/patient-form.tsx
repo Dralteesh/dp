@@ -21,6 +21,7 @@ import { toWesternDigits } from "@/lib/format";
 import { parseTags, tagColor } from "@/lib/tags";
 import type { AlertFlag } from "@/types";
 import { useClinic } from "@/store/useClinic";
+import { pickContact } from "@/lib/nativeExtras";
 
 
 function PatientFormScreen() {
@@ -144,6 +145,20 @@ function PatientFormScreen() {
           keyboardType="phone-pad"
           hint="يُستعمل للاتصال وتذكير واتساب"
         />
+        <View className="mb-3">
+          <Button
+            small
+            variant="soft"
+            icon="person-add-outline"
+            label="استيراد من جهات الاتصال"
+            onPress={async () => {
+              const c = await pickContact();
+              if (!c) return;
+              if (c.name && !name.trim()) setName(c.name);
+              if (c.phone) setPhone(c.phone.replace(/[^\d+]/g, ""));
+            }}
+          />
+        </View>
         <FieldRow label="الجنس">
           <View className="flex-row gap-2">
             <Chip label="ذكر" selected={gender === "male"} color={TYPE_META.private.hex} onPress={() => setGender(gender === "male" ? undefined : "male")} />

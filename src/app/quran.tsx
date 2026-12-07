@@ -1,8 +1,10 @@
 import { toast } from "@/store/useToast";
+import { setMaxBrightness } from "@/lib/nativeExtras";
 import { ClrLight as Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, Modal, Share, TextInput, View, useWindowDimensions } from "react-native";
+import { useKeepAwake } from "expo-keep-awake";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -109,6 +111,9 @@ function IndexView({ onOpen }: { onOpen: (p: number) => void }) {
 }
 
 function Reader({ startPage, onList }: { startPage: number; onList: () => void }) {
+  useKeepAwake();
+  const [bright, setBright] = useState(false);
+  useEffect(() => () => { setMaxBrightness(false); }, []);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const prefs = useQuranPrefs();
@@ -254,6 +259,9 @@ function Reader({ startPage, onList }: { startPage: number; onList: () => void }
         ) : (
           <Pressable onPress={download} hitSlop={8} accessibilityLabel="تنزيل"><Ionicons name="download-outline" size={22} color={prefs.paper ? "#4A3A1E" : "#fff"} /></Pressable>
         )}
+        <Pressable onPress={() => { setBright(!bright); setMaxBrightness(!bright); }} hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: bright ? "#FBBF24" : theme.frame, backgroundColor: bright ? "#FBBF24" : "transparent" }} accessibilityLabel="سطوع أعلى">
+          <Ionicons name="sunny-outline" size={17} color={bright ? "#3B2A00" : prefs.paper ? "#4A3A1E" : "#fff"} />
+        </Pressable>
         <Pressable onPress={() => prefs.set({ tajweed: !prefs.tajweed })} hitSlop={6} style={{ paddingHorizontal: 12, height: 34, borderRadius: 17, backgroundColor: prefs.tajweed ? DS.good : "transparent", borderWidth: 1, borderColor: prefs.tajweed ? DS.good : theme.frame, alignItems: "center", justifyContent: "center" }}>
           <Text w="semi" style={{ color: prefs.tajweed ? "#052e1b" : prefs.paper ? "#4A3A1E" : "#fff", fontSize: 12 }}>تجويد</Text>
         </Pressable>

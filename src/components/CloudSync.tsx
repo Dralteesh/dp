@@ -3,6 +3,7 @@ import { AppState } from "react-native";
 import { getOwner } from "@/lib/cloudSync";
 import { useOrg } from "@/lib/clinicOrg";
 import { runSync } from "@/lib/syncRunner";
+import { isOnline, onNetworkBack } from "@/lib/nativeExtras";
 import { useAlarms } from "@/store/useAlarms";
 import { useAuth } from "@/store/useAuth";
 import { useClinic } from "@/store/useClinic";
@@ -35,6 +36,10 @@ export function CloudSync() {
     const run = async () => {
       // لا نزامن حتى يؤكَّد أن بيانات الجهاز تخص هذا الحساب (يتم من شاشة الحساب)
       if ((await getOwner()) !== userId) return;
+      if (!(await isOnline())) {
+        if (!cancelled) setSync({ syncStatus: "error", syncError: "لا يوجد اتصال بالإنترنت، ستتم المزامنة تلقائيًا عند عودته." });
+        return;
+      }
       setSync({ syncStatus: "syncing", syncError: null });
       try {
         await runSync(userId);
@@ -73,12 +78,14 @@ export function CloudSync() {
     const sub = AppState.addEventListener("change", (s) => {
       if (s === "active") run();
     });
+    const offNet = onNetworkBack(run);
 
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
       unsubs.forEach((u) => u());
       sub.remove();
+      offNet();
     };
   }, [userId, setSync]);
 

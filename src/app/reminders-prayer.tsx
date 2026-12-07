@@ -23,6 +23,7 @@ import {
   setupNotifications,
 } from "@/lib/notifications";
 import { DEFAULT_DHIKR_TEXTS, useSettings } from "@/store/useSettings";
+import { openAndroidSetting } from "@/lib/nativeExtras";
 
 const BEFORE_OPTIONS = [15, 20, 30, 45, 60];
 const REPEAT_OPTIONS = [5, 10, 15, 20];
@@ -359,6 +360,7 @@ export default function PrayerRemindersScreen() {
         </View>
         <View className="mt-3 gap-2">
           <Button label="فتح إعدادات التطبيق" icon="settings-outline" variant="soft" onPress={() => Linking.openSettings()} />
+          <Button label="استثناء من توفير البطارية" icon="battery-charging-outline" variant="soft" onPress={() => openAndroidSetting("battery")} />
           <Button
             label="تحديث جدول الإشعارات الآن"
             icon="sync-outline"

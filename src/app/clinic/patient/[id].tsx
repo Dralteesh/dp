@@ -32,6 +32,7 @@ import { foreignLabel, priceInBase } from "@/lib/currency";
 import { fmtDateShort, fmtTime, toISO } from "@/lib/dates";
 import { fmtMoney, initial, parseAmount } from "@/lib/format";
 import { telLink, whatsappLink } from "@/lib/phone";
+import { copyText } from "@/lib/nativeExtras";
 import { EditMoneySheet, type MoneyTarget } from "@/components/clinic/EditMoneySheet";
 import { patientBalance, useClinic } from "@/store/useClinic";
 import { useRole } from "@/hooks/useRole";
@@ -420,6 +421,16 @@ export default function PatientScreen() {
                 الجنس: <Text w="semi">{patient.gender === "male" ? "ذكر" : patient.gender === "female" ? "أنثى" : "—"}</Text>
               </Text>
               <Text className="text-sm text-muted">أسنان مسجّلة: <Text w="semi">{toothCount}</Text></Text>
+            </View>
+            <View className="flex-row flex-wrap gap-2 mt-3">
+              {patient.phone ? <Button small variant="ghost" icon="copy-outline" label="نسخ الرقم" onPress={() => copyText(patient.phone!, "الرقم")} /> : null}
+              <Button
+                small
+                variant="ghost"
+                icon="copy-outline"
+                label="نسخ ملخص الرصيد"
+                onPress={() => copyText(`${patient.name}\nالمتبقي: ${fmtMoney(money.balance, currency)}`, "الملخص")}
+              />
             </View>
             {patient.notes ? <Text className="mt-3">{patient.notes}</Text> : null}
             <View className="mt-3">

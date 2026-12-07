@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import { AccountExtras } from "@/components/settings/AccountExtras";
+import { AuthForm } from "@/components/auth/AuthForm";
 import { Screen } from "@/components/ui/Screen";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { getOwner, setOwner, wipeLocal } from "@/lib/cloudSync";
 import { clearLocalClinic, useOrg } from "@/lib/clinicOrg";
@@ -69,32 +71,6 @@ export default function AccountScreen() {
       setSync({ syncStatus: "ok", lastSyncAt: Date.now() });
     } catch (e: any) {
       setSync({ syncStatus: "error", syncError: e?.message ?? "تعذّرت المزامنة" });
-    }
-  };
-
-  const submit = async (mode: "in" | "up") => {
-    if (!email.trim() || password.length < 8) {
-      toast("أدخل بريدًا صحيحًا وكلمة مرور من 8 أحرف على الأقل (بيانات المرضى حساسة).", "warn");
-      return;
-    }
-    setBusy(true);
-    try {
-      const creds = { email: email.trim(), password };
-      const res =
-        mode === "in"
-          ? await supabase.auth.signInWithPassword(creds)
-          : await supabase.auth.signUp(creds);
-      if (res.error) throw res.error;
-      if (!res.data.session) {
-        toast("أرسلنا رابط تأكيد. افتحه ثم سجّل الدخول.", "warn");
-        return;
-      }
-      setPassword("");
-      await claimDevice(res.data.session.user.id);
-    } catch (e: any) {
-      Alert.alert("تعذّر الدخول", e?.message ?? "حدث خطأ غير متوقع");
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -172,35 +148,18 @@ export default function AccountScreen() {
 
   if (!session) {
     return (
-      <Screen title="الحساب والأمان" subtitle="تسجيل الدخول، المزامنة، القفل، النسخ الاحتياطي" back>
-        <Card>
-          <Text className="text-muted mb-3">
-            سجّل الدخول لحفظ بياناتك في السحابة ومزامنتها بين أجهزتك. التطبيق يعمل بدون حساب أيضًا.
-          </Text>
-          <Field
-            label="البريد الإلكتروني"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            textContentType="emailAddress"
-          />
-          <Field
-            label="كلمة المرور"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoCapitalize="none"
-            textContentType="password"
-          />
-          <Button label="تسجيل الدخول" icon="log-in" disabled={busy} onPress={() => submit("in")} />
-          <View className="h-2" />
-          <Button label="إنشاء حساب جديد" variant="outline" disabled={busy} onPress={() => submit("up")} />
-          <View className="h-2" />
-          <Button label="نسيت كلمة المرور؟" variant="ghost" onPress={() => setReset("email")} />
-        </Card>
-        <AccountExtras />
+      <Screen title="الحساب" subtitle="تسجيل الدخول والمزامنة" back>
+        <AuthForm
+          onAuthenticated={claimDevice}
+          onForgot={(em) => {
+            if (em) setEmail(em);
+            setReset("email");
+          }}
+        />
+        <View className="h-4" />
+        <Section title="الأمان والنسخ الاحتياطي" badge="قفل التطبيق، تصدير، استعادة" defaultOpen={false}>
+          <AccountExtras />
+        </Section>
       </Screen>
     );
   }

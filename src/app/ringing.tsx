@@ -1,5 +1,6 @@
 import { Clr } from "@/design/ui";
 import { useEffect, useState } from "react";
+import { useKeepAwake } from "expo-keep-awake";
 import { BackHandler, ScrollView, View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, {
@@ -27,6 +28,7 @@ import type { AlarmChallenge } from "@/types";
 
 /** شاشة الرنين: لا يظهر زر «إيقاف» قبل إتمام التحدّي، والغفوة محدودة، وزر الرجوع معطّل */
 export default function RingingScreen() {
+  useKeepAwake();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const now = useNow(1000);

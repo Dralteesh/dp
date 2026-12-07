@@ -19,6 +19,8 @@ import { AppSync } from "@/components/AppSync";
 import { ThemeRoot } from "@/components/ThemeRoot";
 import { LockGate } from "@/components/LockGate";
 import { CloudSync } from "@/components/CloudSync";
+import { BatteryGuard } from "@/components/BatteryGuard";
+import { applySystemChrome } from "@/lib/nativeExtras";
 import { QuickAddSheet } from "@/components/QuickAddSheet";
 import { Text } from "@/components/ui/Text";
 import { ToastHost } from "@/components/ui/ToastHost";
@@ -52,6 +54,9 @@ export default function RootLayout() {
   const uiMode = useSettings((s) => s.uiMode);
   const reduceMotion = useReduceMotion();
   const dark = useIsDark();
+  useEffect(() => {
+    applySystemChrome(dark);
+  }, [dark]);
   const planner = uiMode === "planner" || pathname.startsWith("/planner");
   const [fontsLoaded] = useFonts({ Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, AmiriQuran_400Regular });
   const hydrated = useHydrated([usePlanner, useClinic, useSettings, useAlarms, useDevice, usePrayerLog, useExtras, useCountdowns]);
@@ -163,6 +168,7 @@ export default function RootLayout() {
       <StatusBar style={dark ? "light" : "dark"} />
       <AppSync />
       <CloudSync />
+      <BatteryGuard />
       {/* غلاف التجاوب: على الشاشات العريضة (آيباد/أفقي) يوسَّط المحتوى بعرض أقصى بدل التمدد */}
       <View style={{ flex: 1, alignItems: "center", backgroundColor: planner ? "#EAF3FC" : Clr.page }}>
         <View style={{ flex: 1, width: "100%", maxWidth: planner ? 1280 : 880 }}>

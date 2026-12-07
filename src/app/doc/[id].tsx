@@ -2,7 +2,9 @@ import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, ScrollView, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
+import { Image } from "expo-image";
+import { saveImageToGallery } from "@/lib/nativeExtras";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as FileSystem from "expo-file-system/legacy";
@@ -107,6 +109,11 @@ export default function DocViewer() {
         <Text w="bold" className="flex-1 text-base" numberOfLines={1}>
           {doc?.name ?? "مستند"}
         </Text>
+        {doc && kind === "image" ? (
+          <Pressable onPress={() => saveImageToGallery(doc.uri)} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center" accessibilityLabel="حفظ في المعرض">
+            <Ionicons name="download-outline" size={20} color={Clr.ink} />
+          </Pressable>
+        ) : null}
         {doc ? (
           <Pressable onPress={openExternal} hitSlop={10} className="w-10 h-10 rounded-full bg-surface border border-line items-center justify-center" accessibilityLabel="فتح">
             <Ionicons name="open-outline" size={20} color={Clr.ink} />
@@ -128,7 +135,7 @@ export default function DocViewer() {
         <ActivityIndicator style={{ marginTop: 60 }} color={Clr.accent} />
       ) : kind === "image" ? (
         <ScrollView keyboardShouldPersistTaps="handled" maximumZoomScale={5} minimumZoomScale={1} contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}>
-          <Image source={{ uri: doc.uri }} style={{ width: "100%", height: 600 }} resizeMode="contain" />
+          <Image source={{ uri: doc.uri }} style={{ width: "100%", height: 600 }} contentFit="contain" />
         </ScrollView>
       ) : kind === "text" ? (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16 }}>

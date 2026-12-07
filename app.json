@@ -209,7 +209,29 @@
             }
           ]
         }
-      ]
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "لإضافة المواعيد والمناوبات إلى تقويم الهاتف."
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "لاستيراد اسم المريض ورقمه من جهات الاتصال."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "لحفظ الصور والتقارير في المعرض.",
+          "savePhotosPermission": "لحفظ الصور والتقارير في المعرض.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      "expo-sqlite",
+      "expo-background-task"
     ],
     "experiments": {
       "typedRoutes": false
