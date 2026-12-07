@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
+import { CharacterWave } from "@/components/brand/CharacterWave";
 import { ChallengeView } from "@/components/alarm/ChallengeView";
 import { StarField } from "@/components/prayer/StarField";
 import { PressableScale } from "@/components/ui/PressableScale";
@@ -98,6 +99,7 @@ export default function RingingScreen() {
 
   const header = (
     <View className="items-center">
+      <CharacterWave width={land ? 80 : 104} />
       <Text w="bold" className={land ? "text-white text-5xl leading-[56px]" : "text-white text-6xl leading-[72px]"} style={{ fontVariant: ["tabular-nums"] }}>
         {fmtTimeDate(now)}
       </Text>

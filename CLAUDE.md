@@ -26,3 +26,10 @@
 
 ## قسم العيادة
 - اقرأ `ARCHITECTURE.md` (نظرة شاملة على المشروع) أولًا، ثم `ARCHITECTURE-CLINIC.md` قبل أي تعديل في العيادة (نموذج البيانات، الشاشات، قواعد الربط). حدّثه عند أي تغيير.
+
+## الشخصية الرئيسية (Skull)
+- ملفات الـSVG الأصلية محفوظة في `assets/character-svg/` (هيد، عيون، أيدي، جسم كامل، مفاصل...). **لا تطلب رفعها ثانية.**
+- الكود المولَّد: `src/components/brand/CharacterArt.ts` (لا يُعدَّل يدويًا) ويُولَّد بـ `npm run gen:character`.
+- الاستخدام: `Character` (الجسم كاملًا) و`CharacterPart` (جزء بالاسم) و`partBox` في `src/components/brand/Character.tsx`.
+- الجمجمة المتحركة الحالية: `Skull.tsx` + `SkullArt.ts`. أجزاء الفم (jaw/madibular/maxilary/openMouth) على لوحة مختلفة 39687×79375.
+- التفاصيل والمفاصل وأفكار التطوير المقبلة (أسنان العيادة، الأرجل، الصلاة...): `CHARACTER-AR.md`.

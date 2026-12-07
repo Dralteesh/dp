@@ -6,6 +6,7 @@ import { fmtMoney } from "@/lib/format";
 import { fmtUsd } from "@/lib/currency";
 import { PAY_LABEL, itemNet, type PlanFin } from "@/lib/planFinance";
 import { monthLabel, type ProfitReport } from "@/lib/profit";
+import { CHARACTER_PARTS } from "@/components/brand/CharacterArt";
 
 export type DocCtx = {
   clinicName: string;
@@ -165,6 +166,54 @@ function teethChart(ctx: DocCtx, patient: Patient, plans: PlanFin[]): string {
   return `<h3 class="sec">${bi(ctx, "مخطط الأسنان", "Dental chart")}</h3>
 <table class="tc">${row(UPPER)}${row(LOWER)}</table>
 <div class="legend"><i style="background:#398FB4"></i>${bl(ctx, "مخطّط", "Planned")}<i style="background:#188A78"></i>${bl(ctx, "منجز", "Done")}<i style="background:#E5E7EB"></i>${bl(ctx, "مفقود", "Missing")}</div>`;
+}
+
+/** رأس الشخصية كـSVG مضمَّن (للمستندات الموجّهة للمريض) */
+function mascotHead(size = 74): string {
+  const p = CHARACTER_PARTS.head;
+  const [x0, y0, x1, y1] = p.box;
+  const w = x1 - x0;
+  const h = y1 - y0;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${Math.round((size * h) / w)}" viewBox="${x0} ${y0} ${w} ${h}">${p.shapes
+    .map(([fill, d]) => `<path d="${d}" fill="${fill}" fill-rule="evenodd"/>`)
+    .join("")}</svg>`;
+}
+
+/**
+ * ورقة «شرح الخطة للمريض»: لغة مبسّطة بلا أسعار. الجمجمة في الترويسة، ثم مخطط الأسنان، ثم خطوات العلاج
+ * (القادمة أولًا ثم المنجزة) لكل خطة. للأسعار والدفعات استعمل كشف الحساب.
+ */
+export function explainHtml(ctx: DocCtx, patient: Patient, plans: PlanFin[]): string {
+  const withItems = plans.filter((x) => x.plan.items.length);
+  const toothLabel = (it: Parameters<typeof itemTeeth>[0]) => {
+    const t = itemTeeth(it);
+    return t.length ? ` <small>${bl(ctx, "سن", "Tooth")} ${esc(t.join("،"))}</small>` : "";
+  };
+  const block = withItems
+    .map((x) => {
+      const todo = x.plan.items.filter((i) => !i.done);
+      const done = x.plan.items.filter((i) => i.done);
+      const li = (it: (typeof todo)[number], i: number, ok: boolean) =>
+        `<tr><td class="num" style="width:34px"><b>${ok ? "✓" : i + 1}</b></td><td>${esc(it.procedure)}${toothLabel(it)}</td></tr>`;
+      const rows = [...todo.map((it, i) => li(it, i, false)), ...done.map((it, i) => li(it, i, true))].join("");
+      const prog = `${done.length} / ${x.plan.items.length}`;
+      return `<h3 class="sec">${esc(x.plan.title)} <small>${bl(ctx, "المنجز", "Done")}: ${prog}</small></h3>
+<table><thead><tr><th style="width:34px">#</th><th>${bi(ctx, "الخطوة", "Step")}</th></tr></thead><tbody>${rows}</tbody></table>`;
+    })
+    .join("");
+  const hello = `<div class="meta" style="align-items:center;gap:14px;flex-wrap:nowrap"><div style="flex:none">${mascotHead()}</div><div class="c" style="flex:1"><b>${bl(
+    ctx,
+    "خطة علاجك باختصار",
+    "Your treatment plan at a glance",
+  )}</b><br/><span class="k">${
+    withItems.length ? "هذه الأسنان والخطوات التي اتفقنا عليها، وسنخبرك بموعد كل خطوة." : "لا توجد خطة علاج مسجّلة بعد."
+  }</span></div></div>`;
+  const body = `${patientBlock(ctx, patient)}
+${hello}
+${teethChart(ctx, patient, withItems)}
+${block}
+<div class="note">${bl(ctx, "إن شعرت بألم أو تورّم أو لاحظت أي شيء غير معتاد بين المواعيد، تواصل معنا فورًا.", "If you feel pain, swelling, or anything unusual between visits, contact us right away.")}</div>`;
+  return page(ctx, "", { ar: "شرح خطة العلاج", en: "Your treatment plan" }, body, { signature: false });
 }
 
 /** وصفة طبية */

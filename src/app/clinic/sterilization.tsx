@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Alert, Share, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { DateField, TimeField } from "@/components/pickers";
+import { SterilMascot } from "@/components/clinic/SterilMascot";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip, Segmented } from "@/components/ui/Chip";
@@ -108,6 +109,7 @@ function SterilizationScreen() {
 
   return (
     <Screen title="سجل التعقيم" subtitle="دورات الأوتوكلاف والاختبار البيولوجي" back overlay={rw ? <Fab color={green} onPress={openNew} /> : undefined}>
+      <SterilMascot status={{ hasCycles: cycles.length > 0, failedRecent: failedRecent.length, sporeOverdue: spore.overdue, expiring: expiring.length }} />
       {failedRecent.length > 0 ? (
         <View className="rounded-2xl p-3 mb-3" style={{ backgroundColor: Clr.badBg }}>
           <Text w="bold" style={{ color: "#991B1B" }}>

@@ -148,3 +148,7 @@ src/
 | مخبر | `LabOrder` |
 | قائمة انتظار | `WaitEntry` |
 | الواجهة الجديدة/الكلاسيكية | `uiMode: "planner"` / `"classic"` |
+
+
+## الشعار (الجمجمة)
+`components/brand/` — `SkullArt.ts` (مسارات SVG مولّدة)، `Skull.tsx` (مكوّن بحالات mood)، `SkullSplash.tsx` (سبلاش متحرك). `auth/AuthMascot.tsx` يستعملها. أيقونة التطبيق (`assets/icon.png`) لم تُغيَّر.

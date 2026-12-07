@@ -1,3 +1,4 @@
+import { CharacterWeather } from "@/components/brand/CharacterWeather";
 import { ClrLight as Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -22,6 +23,7 @@ import {
   aqiBreakdown,
   aqiInfo,
   buildAdvice,
+  weatherGear,
   compass,
   dayBrief,
   fmtClock,
@@ -221,6 +223,7 @@ export default function WeatherScreen() {
   const alerts = w ? severeAlerts(w) : [];
   const rain = w ? rainSoon(w) : null;
   const advice = w ? buildAdvice(w, T, city.name) : [];
+  const gear = w ? weatherGear(w) : "none";
   const moon = moonPhase(new Date());
   const hasBanner = alerts.length > 0 || (rain != null && rain.state !== "none");
 
@@ -647,7 +650,13 @@ export default function WeatherScreen() {
                       طقس اليوم في دقيقة
                     </Text>
                     <Text style={{ fontSize: 13.5, lineHeight: 23, color: W, opacity: 0.88 }}>{dayBrief(w, city.name, T)}</Text>
-                    <View style={{ gap: 6, marginTop: 2 }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 2 }}>
+                    {gear !== "none" ? (
+                      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                        <CharacterWeather width={76} gear={gear} />
+                      </View>
+                    ) : null}
+                    <View style={{ gap: 6, flex: 1 }}>
                       {advice.map((a, i) => (
                         <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                           <Ionicons name={a.icon as never} size={17} color={a.tone === "warn" ? DS.bad : W} style={{ opacity: a.tone === "ok" ? 0.6 : 1 }} />
@@ -656,6 +665,7 @@ export default function WeatherScreen() {
                           </Text>
                         </View>
                       ))}
+                    </View>
                     </View>
                   </Glass>
 

@@ -1,5 +1,5 @@
 import { toast } from "@/store/useToast";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -7,6 +7,7 @@ import { Field } from "@/components/ui/Field";
 import { AccountExtras } from "@/components/settings/AccountExtras";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { Screen } from "@/components/ui/Screen";
+import { Skull, type SkullMood } from "@/components/brand/Skull";
 import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { getOwner, setOwner, wipeLocal } from "@/lib/cloudSync";
@@ -23,6 +24,9 @@ const STATUS_LABEL = {
   error: "فشلت المزامنة",
 } as const;
 
+/** حالة الجمجمة من حالة المزامنة: تفكّر أثناءها، تحتفل عند نجاحها، وتحزن عند الفشل */
+const SYNC_MOOD: Record<keyof typeof STATUS_LABEL, SkullMood> = { idle: "idle", syncing: "thinking", ok: "celebrate", error: "offline" };
+
 export default function AccountScreen() {
   const session = useAuth((s) => s.session);
   const status = useAuth((s) => s.syncStatus);
@@ -36,6 +40,14 @@ export default function AccountScreen() {
   // استعادة كلمة المرور برمز يصل بالبريد: none → أدخل البريد → أدخل الرمز وكلمة المرور الجديدة
   const [reset, setReset] = useState<"none" | "email" | "code">("none");
   const [code, setCode] = useState("");
+  // الاحتفال قصير (نحو 3 ثوانٍ) ثم تبقى مبتسمة، كي لا تدور حركة بلا نهاية
+  const [party, setParty] = useState(false);
+  useEffect(() => {
+    if (status !== "ok") return setParty(false);
+    setParty(true);
+    const t = setTimeout(() => setParty(false), 3000);
+    return () => clearTimeout(t);
+  }, [status]);
 
   const claimDevice = async (userId: string) => {
     const owner = await getOwner();
@@ -167,6 +179,9 @@ export default function AccountScreen() {
   return (
     <Screen title="الحساب والأمان" subtitle="تسجيل الدخول، المزامنة، القفل، النسخ الاحتياطي" back>
       <Card>
+        <View className="items-center mb-2">
+          <Skull mood={status === "ok" && !party ? "happy" : SYNC_MOOD[status]} size={110} />
+        </View>
         <Text w="semi">{session.user.email}</Text>
         <Text className="text-muted text-sm mt-1">
           {STATUS_LABEL[status]}

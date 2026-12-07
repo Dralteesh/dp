@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/ui/Text";
 import type { IconName } from "@/constants/shiftTypes";
 import { Button } from "@/components/ui/Button";
+import { Character } from "@/components/brand/Character";
 
 export function EmptyState({
   icon = "file-tray-outline",
@@ -11,6 +12,7 @@ export function EmptyState({
   hint,
   actionLabel,
   onAction,
+  plain = false,
 }: {
   icon?: IconName;
   title: string;
@@ -18,12 +20,18 @@ export function EmptyState({
   /** زر إجراء اختياري يوجّه المستخدم للخطوة التالية */
   actionLabel?: string;
   onAction?: () => void;
+  /** true: الأيقونة القديمة بدل الشخصية */
+  plain?: boolean;
 }) {
   return (
     <View className="items-center py-8 px-6 gap-2">
-      <View className="w-14 h-14 rounded-full bg-slate-100 items-center justify-center">
-        <Ionicons name={icon} size={26} color={Clr.faint} />
-      </View>
+      {plain ? (
+        <View className="w-14 h-14 rounded-full bg-slate-100 items-center justify-center">
+          <Ionicons name={icon} size={26} color={Clr.faint} />
+        </View>
+      ) : (
+        <Character width={52} />
+      )}
       <Text w="semi" className="text-slate-600 text-center">
         {title}
       </Text>

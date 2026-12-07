@@ -15,7 +15,7 @@ import { fmtDateShort, todayISO } from "@/lib/dates";
 import { parseAmount } from "@/lib/format";
 import { sharePdf } from "@/lib/pdf";
 import { patientPlanFinance } from "@/lib/planFinance";
-import { medicalReportHtml, rxHtml, sickLeaveHtml, statementHtml, type DocCtx } from "@/lib/pdfHtml";
+import { explainHtml, medicalReportHtml, rxHtml, sickLeaveHtml, statementHtml, type DocCtx } from "@/lib/pdfHtml";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
 import { useRole } from "@/hooks/useRole";
@@ -78,6 +78,18 @@ export function PatientDocs({ patient }: { patient: Patient }) {
             )
           }
         /> : null}
+        {can("clinic_treatment_plans") ? (
+          <Chip
+            label="شرح الخطة"
+            icon="happy"
+            color={green}
+            onPress={() => {
+              const plans = patientPlanFinance(allPlans, allPayments, allExpenses, patient.id).plans;
+              if (!plans.some((x) => x.plan.items.length)) return toast("لا توجد خطة علاج لهذا المريض بعد.", "warn");
+              run(explainHtml(ctx(), patient, plans), "شرح-الخطة");
+            }}
+          />
+        ) : null}
         {can("clinic_dental_exams") ? <Chip label="تقرير طبي" icon="clipboard" color={green} onPress={() => setSheet("report")} /> : null}
         {can("clinic_dental_exams") ? <Chip label="إجازة مرضية" icon="bed" color={green} onPress={() => setSheet("leave")} /> : null}
       </View>

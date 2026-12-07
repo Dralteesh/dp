@@ -155,6 +155,13 @@ export function runSuitability(w: Weather): { ok: boolean; reason: string } {
   return { ok: true, reason: "الجو مناسب للجري والمشي" };
 }
 
+/** معدّات الشخصية: مظلة إن كان المطر الآن أو قريبًا أو لاحقًا، وإلا وشاح عند البرد (المحسوس ≤ 8°)، وإلا لا شيء */
+export function weatherGear(w: Weather): "umbrella" | "scarf" | "none" {
+  const r = rainSoon(w).state;
+  if (r === "now" || r === "soon" || r === "later") return "umbrella";
+  return w.now.feels <= 8 ? "scarf" : "none";
+}
+
 export function buildAdvice(w: Weather, fmtT: (c: number) => string, cityName?: string): Advice[] {
   const out: Advice[] = [];
   const rain = rainSoon(w);

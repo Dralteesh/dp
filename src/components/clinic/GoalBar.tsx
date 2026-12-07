@@ -3,6 +3,7 @@ import { Pressable } from "@/components/ui/Press";
 import { useRole } from "@/hooks/useRole";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
+import { CharacterCheer } from "@/components/brand/CharacterCheer";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Sheet } from "@/components/ui/Sheet";
@@ -84,7 +85,8 @@ export function GoalBar({ showEmpty = false }: { showEmpty?: boolean }) {
   const color = d.collected >= goal ? Clr.good : ahead ? Clr.accent : "#D97706";
   return (
     <>
-      <Pressable onPress={canEdit ? edit : undefined} className="rounded-2xl border border-line bg-surface px-4 py-3 mb-3" accessibilityLabel="هدف التحصيل الشهري">
+      <Pressable onPress={canEdit ? edit : undefined} className="rounded-2xl border border-line bg-surface px-4 py-3 mb-3 flex-row items-center gap-3" accessibilityLabel="هدف التحصيل الشهري">
+        <View className="flex-1">
         <View className="flex-row items-center justify-between">
           <Text w="semi" className="text-sm">هدف الشهر</Text>
           <Text w="bold" style={{ color }}>
@@ -98,6 +100,8 @@ export function GoalBar({ showEmpty = false }: { showEmpty?: boolean }) {
           {fmtMoneyP(d.collected, currency)} من {fmtMoneyP(goal, currency)}
           {d.collected >= goal ? " • تحقّق الهدف" : ahead ? " • ضمن الوتيرة" : ` • أقل من الوتيرة بـ ${fmtMoneyP(expected - d.collected, currency)}`}
         </Text>
+        </View>
+        {d.collected >= goal ? <CharacterCheer width={44} /> : null}
       </Pressable>
       {sheet}
     </>

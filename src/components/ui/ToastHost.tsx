@@ -2,6 +2,7 @@ import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { FadeInDown, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Skull } from "@/components/brand/Skull";
 import { Pressable } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/store/useToast";
@@ -39,7 +40,11 @@ export function ToastHost() {
           ...UI.shadow.lift,
         }}
       >
-        <Ionicons name={ICON[t.tone]} size={20} color={TINT[t.tone]} />
+        {t.tone === "info" ? (
+          <Ionicons name={ICON[t.tone]} size={20} color={TINT[t.tone]} />
+        ) : (
+          <Skull mood={t.tone === "success" ? "success" : "worried"} size={34} />
+        )}
         <Text className="text-white text-sm flex-shrink" numberOfLines={2}>
           {t.text}
         </Text>

@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useNow } from "@/hooks/useNow";
 import { View } from "react-native";
 import { BottomScrim, PrayerScene, SkyGradient } from "@/components/prayer/PrayerScene2";
+import { AdhanDua, inAdhanWindow } from "@/components/prayer/AdhanDua";
 import { PressableScale } from "@/components/ui/PressableScale";
 import { Text } from "@/components/ui/Text";
 import { PRAYER_THEMES_2, skyKey2 } from "@/constants/prayerThemes2";
@@ -59,6 +60,7 @@ export function PrayerCardScenic({ next, onPress, onLongPress, compact }: Props)
         <BottomScrim color={t.ground} />
       </View>
 
+      {inAdhanWindow(next, now) ? <AdhanDua compact={compact} /> : null}
       <View style={{ position: "absolute", start: 18, end: 18, bottom: 18 }}>
         <Text className="text-white text-[11px]" style={{ opacity: 0.85 }} numberOfLines={1}>
           الصلاة القادمة • {CITY.name}

@@ -3,12 +3,12 @@ import { useMemo, useState } from "react";
 import { Linking, View } from "react-native";
 import { useRouter } from "expo-router";
 import { MoneyField, useMoneyInput } from "@/components/MoneyField";
+import { TodayMascot, type TodayMood } from "@/components/clinic/TodayMascot";
 import { MedicalAlertBar } from "@/components/clinic/MedicalAlertBar";
 import { VisitSheet, visitNeedsSheet } from "@/components/clinic/VisitSheet";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { SwipeRow, type SwipeAction } from "@/components/ui/SwipeRow";
 import { success, warn } from "@/lib/haptics";
@@ -74,6 +74,16 @@ export default function TodayScreen() {
   /** أول موعد لم ينتهِ: يُعلَّم «التالي» ليعرف الطبيب أين وصل */
   const nextId = list.find((a) => a.status !== "done")?.id;
 
+  const firstAppt = list.find((a) => a.status === "scheduled" || a.status === "arrived");
+  const mood: TodayMood | null =
+    list.length === 0
+      ? { kind: "empty" }
+      : doneCount > 0 && !firstAppt
+        ? { kind: "done", onClose: canPay ? () => router.push("/clinic/daily-close" as never) : undefined }
+        : doneCount === 0 && firstAppt
+          ? { kind: "first", who: byId.get(firstAppt.patientId)?.name ?? "مريض", time: fmtTime(firstAppt.startTime) }
+          : null;
+
   const finish = (id: string) => {
     const a = appointments.find((x) => x.id === id);
     if (!a) return;
@@ -106,9 +116,8 @@ export default function TodayScreen() {
         <Button label="موعد جديد" icon="add" type="private" onPress={() => router.push({ pathname: "/clinic/appointment-form", params: { date: today } })} />
       ) : null}
       <View className="mt-3">
-        {list.length === 0 ? (
-          <EmptyState icon="calendar-clear-outline" title="لا مواعيد اليوم" hint="اضغط «موعد جديد» أو راجع «يحتاجون موعدًا»" />
-        ) : (
+        {mood ? <TodayMascot mood={mood} /> : null}
+        {list.length === 0 ? null : (
           list.map((a) => {
             const p = byId.get(a.patientId);
             const st = STATUS_META[a.status];
