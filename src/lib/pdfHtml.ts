@@ -7,6 +7,7 @@ import { fmtUsd } from "@/lib/currency";
 import { PAY_LABEL, itemNet, type PlanFin } from "@/lib/planFinance";
 import { monthLabel, type ProfitReport } from "@/lib/profit";
 import { CHARACTER_PARTS } from "@/components/brand/CharacterArt";
+import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 
 export type DocCtx = {
   clinicName: string;
@@ -201,7 +202,7 @@ export function explainHtml(ctx: DocCtx, patient: Patient, plans: PlanFin[]): st
 <table><thead><tr><th style="width:34px">#</th><th>${bi(ctx, "الخطوة", "Step")}</th></tr></thead><tbody>${rows}</tbody></table>`;
     })
     .join("");
-  const hello = `<div class="meta" style="align-items:center;gap:14px;flex-wrap:nowrap"><div style="flex:none">${mascotHead()}</div><div class="c" style="flex:1"><b>${bl(
+  const hello = `<div class="meta" style="align-items:center;gap:14px;flex-wrap:nowrap">${SHOW_MASCOTS ? `<div style="flex:none">${mascotHead()}</div>` : ""}<div class="c" style="flex:1"><b>${bl(
     ctx,
     "خطة علاجك باختصار",
     "Your treatment plan at a glance",
