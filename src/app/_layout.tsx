@@ -20,6 +20,7 @@ import { ThemeRoot } from "@/components/ThemeRoot";
 import { LockGate } from "@/components/LockGate";
 import { CloudSync } from "@/components/CloudSync";
 import { SkullSplash } from "@/components/brand/SkullSplash";
+import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import { BatteryGuard } from "@/components/BatteryGuard";
 import { applySystemChrome } from "@/lib/nativeExtras";
 import { QuickAddSheet } from "@/components/QuickAddSheet";
@@ -194,7 +195,7 @@ export default function RootLayout() {
       <QuickAddSheet />
       <ToastHost />
       <LockGate />
-      <SkullSplash />
+      {SHOW_MASCOTS ? <SkullSplash /> : null}
       </ThemeRoot>
     </GestureHandlerRootView>
   );

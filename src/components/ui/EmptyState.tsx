@@ -5,6 +5,7 @@ import { Text } from "@/components/ui/Text";
 import type { IconName } from "@/constants/shiftTypes";
 import { Button } from "@/components/ui/Button";
 import { Character } from "@/components/brand/Character";
+import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 
 export function EmptyState({
   icon = "file-tray-outline",
@@ -25,7 +26,7 @@ export function EmptyState({
 }) {
   return (
     <View className="items-center py-8 px-6 gap-2">
-      {plain ? (
+      {plain || !SHOW_MASCOTS ? (
         <View className="w-14 h-14 rounded-full bg-slate-100 items-center justify-center">
           <Ionicons name={icon} size={26} color={Clr.faint} />
         </View>

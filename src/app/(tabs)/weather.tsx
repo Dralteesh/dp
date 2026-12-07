@@ -1,4 +1,5 @@
 import { CharacterWeather } from "@/components/brand/CharacterWeather";
+import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import { ClrLight as Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -651,7 +652,7 @@ export default function WeatherScreen() {
                     </Text>
                     <Text style={{ fontSize: 13.5, lineHeight: 23, color: W, opacity: 0.88 }}>{dayBrief(w, city.name, T)}</Text>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 2 }}>
-                    {gear !== "none" ? (
+                    {SHOW_MASCOTS && gear !== "none" ? (
                       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                         <CharacterWeather width={76} gear={gear} />
                       </View>

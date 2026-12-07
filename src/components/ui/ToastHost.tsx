@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Animated, { FadeInDown, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Skull } from "@/components/brand/Skull";
+import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import { Pressable } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/store/useToast";
@@ -40,7 +41,7 @@ export function ToastHost() {
           ...UI.shadow.lift,
         }}
       >
-        {t.tone === "info" ? (
+        {t.tone === "info" || !SHOW_MASCOTS ? (
           <Ionicons name={ICON[t.tone]} size={20} color={TINT[t.tone]} />
         ) : (
           <Skull mood={t.tone === "success" ? "success" : "worried"} size={34} />

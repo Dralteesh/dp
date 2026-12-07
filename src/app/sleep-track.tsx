@@ -7,6 +7,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { CharacterSleep } from "@/components/brand/CharacterSleep";
+import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import { MoonBlobs } from "@/components/sleep/MoonBlobs";
 import { Text } from "@/components/ui/Text";
 import { useNow } from "@/hooks/useNow";
@@ -70,7 +71,7 @@ export default function SleepTrackScreen() {
 
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
         <MoonBlobs />
-        {session ? <CharacterSleep size={170} /> : null}
+        {SHOW_MASCOTS && session ? <CharacterSleep size={170} /> : null}
         {session ? (
           <Text style={{ color: "rgba(255,255,255,0.7)", marginTop: 8 }}>
             مضى {Math.floor(elapsedMin / 60)} س {elapsedMin % 60} د

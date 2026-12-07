@@ -4,6 +4,7 @@ import { useRole } from "@/hooks/useRole";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { CharacterCheer } from "@/components/brand/CharacterCheer";
+import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Sheet } from "@/components/ui/Sheet";
@@ -101,7 +102,7 @@ export function GoalBar({ showEmpty = false }: { showEmpty?: boolean }) {
           {d.collected >= goal ? " • تحقّق الهدف" : ahead ? " • ضمن الوتيرة" : ` • أقل من الوتيرة بـ ${fmtMoneyP(expected - d.collected, currency)}`}
         </Text>
         </View>
-        {d.collected >= goal ? <CharacterCheer width={44} /> : null}
+        {SHOW_MASCOTS && d.collected >= goal ? <CharacterCheer width={44} /> : null}
       </Pressable>
       {sheet}
     </>

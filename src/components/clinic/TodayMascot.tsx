@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { CharacterCheer } from "@/components/brand/CharacterCheer";
 import { CharacterSleep } from "@/components/brand/CharacterSleep";
 import { CharacterWave } from "@/components/brand/CharacterWave";
+import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
@@ -28,9 +29,11 @@ export function TodayMascot({ mood }: { mood: TodayMood }) {
   return (
     <Card className="mb-3">
       <View className="flex-row items-center gap-3">
-        <View style={{ width: 72, alignItems: "center" }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {mood.kind === "empty" ? <CharacterSleep size={72} /> : mood.kind === "first" ? <CharacterWave width={60} wave={wave} /> : <CharacterCheer width={60} />}
-        </View>
+        {SHOW_MASCOTS ? (
+          <View style={{ width: 72, alignItems: "center" }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {mood.kind === "empty" ? <CharacterSleep size={72} /> : mood.kind === "first" ? <CharacterWave width={60} wave={wave} /> : <CharacterCheer width={60} />}
+          </View>
+        ) : null}
         <View className="flex-1">
           {mood.kind === "empty" ? (
             <>

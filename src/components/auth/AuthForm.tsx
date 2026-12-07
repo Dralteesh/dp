@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import { Alert, Keyboard, TextInput, View, type TextInputProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { AuthMascot, type MascotMood } from "@/components/auth/AuthMascot";
+import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import { Button } from "@/components/ui/Button";
 import { Pressable } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
@@ -302,7 +303,7 @@ export function AuthForm({ onAuthenticated, onForgot, subtitle, footer }: Props)
   return (
     <View>
       <View style={{ alignItems: "center", marginBottom: 12 }}>
-        <AuthMascot mood={mood} look={look} />
+        {SHOW_MASCOTS ? <AuthMascot mood={mood} look={look} /> : null}
         <Text w="bold" className="text-2xl mt-2" accessibilityRole="header">
           {title}
         </Text>

@@ -1,5 +1,6 @@
 import { View } from "react-native";
 import { Skull, type SkullMood } from "@/components/brand/Skull";
+import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 
@@ -25,7 +26,7 @@ export function SterilMascot({ status }: { status: SterilStatus }) {
   return (
     <Card className="mb-3">
       <View className="flex-row items-center gap-3">
-        <Skull mood={m.mood} size={56} />
+        {SHOW_MASCOTS ? <Skull mood={m.mood} size={56} /> : null}
         <View className="flex-1">
           <Text w="semi">{m.title}</Text>
           <Text className="text-sm text-muted">{m.hint}</Text>

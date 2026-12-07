@@ -8,6 +8,7 @@ import { AccountExtras } from "@/components/settings/AccountExtras";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { Screen } from "@/components/ui/Screen";
 import { Skull, type SkullMood } from "@/components/brand/Skull";
+import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { getOwner, setOwner, wipeLocal } from "@/lib/cloudSync";
@@ -179,9 +180,11 @@ export default function AccountScreen() {
   return (
     <Screen title="الحساب والأمان" subtitle="تسجيل الدخول، المزامنة، القفل، النسخ الاحتياطي" back>
       <Card>
-        <View className="items-center mb-2">
-          <Skull mood={status === "ok" && !party ? "happy" : SYNC_MOOD[status]} size={110} />
-        </View>
+        {SHOW_MASCOTS ? (
+          <View className="items-center mb-2">
+            <Skull mood={status === "ok" && !party ? "happy" : SYNC_MOOD[status]} size={110} />
+          </View>
+        ) : null}
         <Text w="semi">{session.user.email}</Text>
         <Text className="text-muted text-sm mt-1">
           {STATUS_LABEL[status]}
