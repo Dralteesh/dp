@@ -1,15 +1,20 @@
 import { memo } from "react";
-import Svg, { Ellipse, Line, Path } from "react-native-svg";
-import { CHARACTER_PARTS } from "./CharacterArt";
+import Svg, { Ellipse, G, Line, Path } from "react-native-svg";
+import { CHARACTER_PARTS, type CharacterPartName } from "./CharacterArt";
 
 /**
- * الشخصية بحسب الطقس: مظلة (مطر) أو وشاح (برد). الجسم الكامل `fullBody` على لوحته الأصلية 51500×72800،
- * وإطار العرض موسَّع للأعلى واليمين ليتّسع لقبّة المظلة. الأشكال المضافة بإحداثيات اللوحة نفسها
- * (الرقبة x 22706–27347، y 26811–29039؛ اليد L عند ≈ (38800, 46500)). موضعها تقديري: اضبطها بصريًا.
+ * الشخصية بحسب الطقس: مظلة (مطر) أو وشاح (برد) على لوحتها الأصلية 51500×72800 بإطار موسَّع للأعلى.
+ * - الوشاح: فوق `fullBody` (الرقبة x 22706–27347، y 26811–29039).
+ * - المظلة: تُرفع الذراع L (كتف −115، كوع −51: وضعية التلويح) فتصير اليد عند ≈ (38970, 12820) وتقبض على العمود؛
+ *   القبّة مائلة 24° فوق الرأس. الذراع تُرسم بأجزائها لا من `fullBody`. الأشكال بإحداثيات اللوحة؛ اضبطها بصريًا إن لزم.
  */
 export type WeatherGear = "umbrella" | "scarf" | "none";
 
 const VB = { x: 5000, y: -14500, w: 54000, h: 84000 };
+/** الجسم دون الذراعين (للمظلة: الذراع L مرفوعة والـR تبقى نازلة) */
+const BASE: CharacterPartName[] = ["shoeL", "shoeR", "legLowerL", "legLowerR", "legUpperL", "legUpperR", "pelvis", "spine", "torso", "neck", "head"];
+const shapesOf = (n: CharacterPartName) => CHARACTER_PARTS[n].shapes.map(([fill, d], i) => <Path key={n + i} d={d} fill={fill} fillRule="evenodd" />);
+
 const RED = "#E11D48";
 const RED_DARK = "#BE123C";
 const BLUE = "#2F6FDE";
@@ -20,9 +25,9 @@ export const CharacterWeather = memo(function CharacterWeather({ width, gear }: 
   const body = CHARACTER_PARTS.fullBody;
   return (
     <Svg pointerEvents="none" width={width} height={VB.h * s} viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}>
-      {body.shapes.map(([fill, d], i) => (
-        <Path key={i} d={d} fill={fill} fillRule="evenodd" />
-      ))}
+      {gear === "umbrella"
+        ? [...BASE, "armUpperR", "armLowerR", "handR"].map((n) => <G key={n}>{shapesOf(n as CharacterPartName)}</G>)
+        : body.shapes.map(([fill, d], i) => <Path key={i} d={d} fillRule="evenodd" fill={fill} />)}
       {gear === "scarf" ? (
         <>
           <Path d="M26700 29000Q28000 33500 27200 37200L24700 36600Q25500 33000 24900 29200Z" fill={RED} />
@@ -33,14 +38,25 @@ export const CharacterWeather = memo(function CharacterWeather({ width, gear }: 
       ) : null}
       {gear === "umbrella" ? (
         <>
-          <Path d="M19000 -2000Q38000 -25000 57000 -2000Q52250 -5200 47500 -2000Q42750 -5200 38000 -2000Q33250 -5200 28500 -2000Q23750 -5200 19000 -2000Z" fill={BLUE} />
-          <Path d="M38000 -2000Q30000 -9000 28500 -2000ZM38000 -2000Q46000 -9000 47500 -2000Z" fill={BLUE_DARK} />
-          <Line x1={38000} y1={-13500} x2={38000} y2={-14300} stroke="#374151" strokeWidth={600} strokeLinecap="round" />
-          <Line x1={38000} y1={-2000} x2={38800} y2={46500} stroke="#374151" strokeWidth={700} strokeLinecap="round" />
-          <Ellipse cx={9000} cy={8000} rx={450} ry={950} fill="#8ACEE5" />
-          <Ellipse cx={13500} cy={20000} rx={450} ry={950} fill="#8ACEE5" />
-          <Ellipse cx={7500} cy={32000} rx={450} ry={950} fill="#8ACEE5" />
-          <Ellipse cx={14500} cy={44000} rx={450} ry={950} fill="#8ACEE5" />
+          {/* العمود والقبّة (خلف اليد ليظهر القبض) */}
+          <G transform="rotate(-24 32000 -1000)">
+            <Line x1={32000} y1={-1000} x2={32000} y2={16000} stroke="#374151" strokeWidth={700} strokeLinecap="round" />
+            <Path d="M14000 -1000Q32000 -24000 50000 -1000Q44000 -4200 38000 -1000Q32000 -4200 26000 -1000Q20000 -4200 14000 -1000Z" fill={BLUE} />
+            <Path d="M32000 -1000Q24000 -9000 26000 -1000ZM32000 -1000Q40000 -9000 38000 -1000Z" fill={BLUE_DARK} />
+            <Line x1={32000} y1={-12200} x2={32000} y2={-13500} stroke="#374151" strokeWidth={600} strokeLinecap="round" />
+          </G>
+          <Ellipse cx={9000} cy={14000} rx={450} ry={950} fill="#8ACEE5" />
+          <Ellipse cx={12500} cy={26000} rx={450} ry={950} fill="#8ACEE5" />
+          <Ellipse cx={7500} cy={38000} rx={450} ry={950} fill="#8ACEE5" />
+          <Ellipse cx={14500} cy={50000} rx={450} ry={950} fill="#8ACEE5" />
+          {/* الذراع L مرفوعة تمسك العمود */}
+          <G transform="rotate(-115 32500 29500)">
+            {shapesOf("armUpperL")}
+            <G transform="rotate(-51 35500 37000)">
+              {shapesOf("armLowerL")}
+              {shapesOf("handL")}
+            </G>
+          </G>
         </>
       ) : null}
     </Svg>

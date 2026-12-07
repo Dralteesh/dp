@@ -15,8 +15,8 @@ type Joint = readonly [number, number];
 const L = { shoulder: [32500, 29500], elbow: [35500, 37000], wrist: [37100, 43400] } as const satisfies Record<string, Joint>;
 const R = { shoulder: [17300, 29500], elbow: [14400, 37000], wrist: [12600, 43400] } as const satisfies Record<string, Joint>;
 
-// وضعية الدعاء: العلامة تعكس اتجاه الدوران بين الذراعين
-const POSE = { sh: 25, el: 165, wr: 10 };
+// وضعية الدعاء (مضبوطة بصريًا من character-preview.html): العلامة تعكس اتجاه الدوران بين الذراعين
+const POSE = { sh: 29, el: 180, wr: 40 };
 
 /** الجسم دون الذراعين المتحركتين (L وR) */
 const STATIC: CharacterPartName[] = [
