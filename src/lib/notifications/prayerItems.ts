@@ -92,9 +92,9 @@ export function buildPrayerItems(settings: Settings, log: LogState, from: Date =
       }
 
       // تكرار بعد الأذان (يومان فقط)
-      if (rem?.repeat.enabled && i < REPEAT_DAYS && !isDoneIn(log, iso, k)) {
+      if (rem?.repeat.enabled && i < REPEAT_DAYS && !isDoneIn(log, iso, k as FardKey)) {
         const step = Math.max(1, rem.repeat.everyMin) * 60000;
-        const end = windowEnd(k, iso, times, rem.repeat.quietFrom).getTime();
+        const end = windowEnd(k as FardKey, iso, times, rem.repeat.quietFrom).getTime();
         let t = times[k].getTime() + step;
         const snoozed = log.snoozeUntil[`${iso}-${k}`];
         if (snoozed && snoozed > t) t = snoozed; // «ذكّرني بعد 10 د»

@@ -46,7 +46,7 @@ export function WeatherWidget({ data, size = DEFAULT_SIZE }: { data: WeatherWidg
         </FlexWidget>
       </FlexWidget>
       {illusW ? (
-        <SvgWidget svg={illustrationSvg(data.kind, data.isDay)} style={{ width: illusW, height: illusH, marginStart: GAP }} />
+        <SvgWidget svg={illustrationSvg(data.kind, data.isDay)} style={{ width: illusW, height: illusH }} />
       ) : null}
     </FlexWidget>
   );

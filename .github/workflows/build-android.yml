@@ -133,6 +133,10 @@ jobs:
       - name: Migrations docs test
         run: npx --yes tsx scripts/test-migrations.ts
 
+      # تشفير/فك ذهابًا وإيابًا + نسخ مجمّدة قديمة: يفشل إن تغيّرت الصيغة فضاعت النسخ الاحتياطية
+      - name: Crypto round-trip test
+        run: npx --yes tsx scripts/test-crypto.ts
+
       # بيانات المرضى عبر التخزين المشفّر فقط: يفشل إن ظهر AsyncStorage مباشر في العيادة
       - name: Storage guard
         run: bash scripts/check-storage.sh

@@ -32,7 +32,7 @@ export function PlanPaySheet({ planId, patientId, onClose }: { planId: string | 
   return (
     <Sheet visible={!!planId} onClose={onClose} title="دفعة لهذه الخطة">
       <MoneyField label="المبلغ" m={pm} autoFocus />
-      <DateField label="تاريخ الدفعة" value={payDate} onChange={setPayDate} />
+      <DateField label="تاريخ الدفعة" value={payDate} onChange={(v) => v && setPayDate(v)} />
       <Field label="ملاحظة" value={payNote} onChangeText={setPayNote} />
       <Button label="حفظ الدفعة" icon="checkmark" type="private" onPress={savePayment} />
     </Sheet>

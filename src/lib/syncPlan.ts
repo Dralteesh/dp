@@ -1,10 +1,11 @@
 import { mergeItems, stable, type Item } from "./syncMerge";
+import { DELETE_FIELD, type DeleteKind } from "./syncConflictLog";
 
 /** قرارات المزامنة (منطق نقي منقول حرفيًا من cloudSync.pull/push ليُختبر دون شبكة) */
 export type PullRow = { id: string; data: Item; deleted: boolean; updated_at: string };
 
 /** حقل عُدّل على الجهازين بقيمتين مختلفتين (فاز المحلي) */
-export type PullConflict = { id: string; field: string; mine: unknown; theirs: unknown };
+export type PullConflict = { id: string; field: string; mine: unknown; theirs: unknown; kind?: DeleteKind };
 
 /**
  * ماذا نطبّق محليًا من صفوف السحابة؟ يعدّل tableSnap (لقطة آخر نسخة متزامنة) كما كان في pull.
@@ -45,6 +46,12 @@ export function planPull(
           for (const field of cf) conflicts.push({ id: r.id, field, mine: mine[field], theirs: r.data[field] });
           if (stable(merged) !== stable(mine)) ups.push(merged);
         }
+      } else if (mine && known !== undefined && r.deleted) {
+        // حذفه الجهاز الآخر وعدّلته هنا: التعديل يبقى (النتيجة كما كانت)، لكن نسجّلها ليعرف المستخدم
+        conflicts.push({ id: r.id, field: DELETE_FIELD, mine, theirs: undefined, kind: "deleted-by-them" });
+      } else if (!mine && known !== undefined && !r.deleted && stable({ ...r.data, id: r.id }) !== known) {
+        // حذفته هنا وعدّله الجهاز الآخر: الحذف يُرفع (النتيجة كما كانت)، ونحفظ نسخة الآخر ليسترجعها المستخدم
+        conflicts.push({ id: r.id, field: DELETE_FIELD, mine: undefined, theirs: { ...r.data, id: r.id }, kind: "deleted-by-me" });
       }
       continue;
     }

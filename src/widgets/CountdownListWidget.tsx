@@ -41,7 +41,7 @@ export function CountdownListWidget({ data, size = DEFAULT_SIZE }: { data: Count
               style={{ width: "match_parent", flexDirection: "row", alignItems: "center", backgroundColor: it.color, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 4 }}
             >
               <TextWidget text={it.emoji} style={{ fontSize: 16, marginHorizontal: 4 }} />
-              <TextWidget text={t.text} maxLines={1} truncate="END" style={{ fontSize: t.size, fontWeight: "600", color: it.ink, flex: 1 }} />
+              <TextWidget text={t.text} maxLines={1} truncate="END" style={{ fontSize: t.size, fontWeight: "600", color: it.ink }} />
               <TextWidget text={val} maxLines={1} style={{ fontSize: 13, fontWeight: "700", color: it.ink, marginHorizontal: 4 }} />
             </FlexWidget>
           );

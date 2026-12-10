@@ -59,7 +59,7 @@ export function decryptBackupText(fileText: string, password: string): { ok: tru
   const mac = CryptoJS.HmacSHA256(`${f.salt}.${f.iv}.${f.ct}`, k.mac).toString();
   if (!safeEqual(mac, String(f.mac))) return { ok: false, error: "كلمة المرور خاطئة أو الملف تالف." };
   try {
-    const dec = CryptoJS.AES.decrypt({ ciphertext: CryptoJS.enc.Base64.parse(f.ct) } as any, k.enc, {
+    const dec = CryptoJS.AES.decrypt(CryptoJS.lib.CipherParams.create({ ciphertext: CryptoJS.enc.Base64.parse(f.ct) }), k.enc, {
       iv: CryptoJS.enc.Hex.parse(String(f.iv)),
       mode: CryptoJS.mode.CBC,
       padding: CryptoJS.pad.Pkcs7,

@@ -75,7 +75,7 @@ function PrescriptionForm() {
         </StickyBar>
       }
     >
-      <DateField label="التاريخ" value={date} onChange={setDate} />
+      <DateField label="التاريخ" value={date} onChange={(v) => v && setDate(v)} />
       <WarningLines lines={warnings} />
 
       {drugs.length > 0 ? (

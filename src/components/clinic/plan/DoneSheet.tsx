@@ -18,7 +18,7 @@ export function DoneSheet({ target, onClose }: { target: { planId: string; itemI
       <Text className="text-sm text-muted mb-3">
         سيُضاف هذا البند كجلسة في حساب المريض بتكلفته، ويُحتسب في المستحق.
       </Text>
-      <DateField label="تاريخ الجلسة" value={doneDate} onChange={setDoneDate} />
+      <DateField label="تاريخ الجلسة" value={doneDate} onChange={(v) => v && setDoneDate(v)} />
       <Button
         label="تأكيد الإنجاز"
         icon="checkmark-done"

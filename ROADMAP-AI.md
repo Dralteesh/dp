@@ -10,8 +10,8 @@
 |---|--------|--------|
 | 1 | الاستقرار والجودة | جزئي (انظر أدناه) |
 | 2 | تقسيم الملفات الكبيرة | جزئي (weather وonboarding وpatient/[id] وnotifications و(tabs)/clinic وclinic/plan وclinic/appointment-form و(tabs)/alarms وprayer/screens/PrayerScreenScenic وalarm/ChallengeView وprayer/WeatherSky وauth/AuthForm وlib/smartParse أُنجزت) |
-| 3 | الأداء | لم يبدأ |
-| 4 | المزامنة والحسابات | لم يبدأ |
+| 3 | الأداء | تدقيق ساكن + خط أساس (القياس على جهاز بانتظارك) |
+| 4 | المزامنة والحسابات | شبه مكتمل (بنود 1–6 أُنجزت) |
 | 5 | ميزات جديدة | بانتظار طلب المستخدم |
 | 6 | الأمان | لم يبدأ |
 
@@ -26,10 +26,12 @@
 - `scripts/test-permissions.ts`: يستخرج `private.clinic_can` من أحدث ترحيل SQL ويقارنها بـ`canAccess` في 216 خلية (دور × جدول × قراءة/كتابة) + قواعد ثابتة (المساعد لا يكتب، السكرتارية لا ترى السجل الطبي، `@analytics`). يفشل إن اختلفت الواجهة عن الخادم. مربوط بـ CI وبـ `npm test`.
 - الاختبارات القائمة كلها تنجح (finance, clinic, visit, sync-backup, conflicts, permissions).
 
-**المتبقي (يحتاج `npm install` ثم `npm run typecheck`):**
-1. تشغيل `npx tsc --noEmit` وإصلاح الأخطاء كلها، ثم تحويل `scripts/check-types.sh` ليفشل عند أي خطأ (حاليًا يفشل عند أخطاء قاتلة فقط).
+**أُنجز (2026-12-10، بعد `npm install --no-package-lock`):** شُغّل `tsc` الكامل لأول مرة: 53 خطأ ← 10. أُصلحت كلها دون تغيير سلوك: `cloudSync.ts` (32: أنواع `singletonSlice`، وإزالة `as any` من `listSlice(...)` فاشتغل الاستنتاج)، `DateField` غير القابل للمسح (4 شاشات)، `FardKey`، `toast "ok"`←`"success"` (كان نوعًا غير موجود)، `patient-docs`. **ثم أُصلح الباقي (10 ← 0):** `TimeGrid` (`hourFormat` خاصية `CalendarBody` لا المزوّد، وقيمتها الافتراضية نفسها فحُذفت)، الودجتات (`flex` على `TextWidget` و`marginStart` غير مدعومتين في المكتبة فكانتا تُهملان أصلًا؛ حُذفتا بلا أثر وقت التشغيل، **ولن يتمدد النص ولن يظهر الهامش حتى تُعالَج لاحقًا بـ`marginLeft/Right`**)، و`JSX` العام لـ`vendor` عبر `src/types/jsx-global.d.ts` بلا لمس vendor. الآن `npx tsc --noEmit` = 0 أخطاء. **بقي:** تحويل `scripts/check-types.sh` ليفشل عند أي خطأ (قرارك: قد يوقف بناء APK عند اختلاف نسخ الحزم). **تنبيه:** `package-lock.json` غير متزامن مع `package.json` (`npm ci` يفشل: crypto-js وexpo-crypto وغيرها غير موجودة فيه)؛ CI يستعمل `npm install` فلا يظهر.
+
+**المتبقي:**
+1. ~~تشغيل `npx tsc --noEmit` وإصلاح الأخطاء كلها~~ **أُنجز**؛ المتبقي تحويل `scripts/check-types.sh` ليفشل عند أي خطأ (حاليًا يفشل عند أخطاء قاتلة فقط).
 2. `src/lib/cloudSync.ts` (~30 موضع `as any`): نمط `listSlice("t", useX as any, "key" as any)`. الحل: جعل `listSlice` عامًّا بنوع المتجر (`StoreApi<S>`) و`key: keyof S` دون تحويلات، وإن تعذّر فنوع واحد مشترك `StoreLike` يُعرَّف مرة واحدة. تحقق بـ tsc ثم بتشغيل التطبيق ومزامنة جدولين على الأقل.
-3. `as any` في فك AES (`cryptoText.ts`, `countdown/backup.ts`, `vault.ts`): البديل المطبوع `CryptoJS.lib.CipherParams.create({ ciphertext })`. **لا تغيّره قبل كتابة اختبار تشفير/فك تشفير ذهابًا وإيابًا** (والتأكد من فك ملفات قديمة)، فخطأ هنا يعني نسخًا احتياطية لا تُفتح.
+3. `as any` في فك AES: **أُزيل من `cryptoText.ts` و`vault.ts`** (النسخ المجمّدة ما زالت تُفتح)؛ **المتبقي** `countdown/backup.ts` (نفس التعبير حرفيًا؛ لا يُختبر مباشرة لاعتماده على expo). كان البديل المطبوع `CryptoJS.lib.CipherParams.create({ ciphertext })`. **لا تغيّره قبل كتابة اختبار تشفير/فك تشفير ذهابًا وإيابًا** (والتأكد من فك ملفات قديمة)، فخطأ هنا يعني نسخًا احتياطية لا تُفتح.
 4. `rows.push(...(data as any))` في `cloudSync.ts` (~سطر 271): نوع الصف من Supabase.
 5. اختبارات ناقصة مقترحة (`conflicts` و`permissions` أُنجزا): `visitPlan` مع المخازن (مع mock لـ SecureStore)، `closedDays` و`autoSlot` (يقرآن `useSettings`/`Alert` فيلزم mock لـ `react-native` و`@/store/useSettings`).
 6. `src/lib/countdown/entitlements.ts`: `TODO(RevenueCat)` ما زال مفتوحًا.
@@ -76,6 +78,13 @@
 
 ## 3) الأداء
 
+**تدقيق ساكن (2026-12-10، بلا جهاز) — خط الأساس:**
+- حزمة Hermes لأندرويد (`npx expo export --platform android`): **12.2 MB**، 84 أصلًا. (ملفات `src/data/quran-*.json` في هذا الـzip فارغة تقريبًا؛ القياس الحقيقي أكبر. كلها تُحمَّل بـ`require` كسول داخل `lib/quran.ts`.)
+- **المتاجر:** 555 استخدامًا بـselector مقابل 9 فقط للمتجر كاملًا (كلها شاشات إعدادات، ليست مسارًا ساخنًا)، ولا تفكيك للمتجر كاملًا. لا شيء يحتاج إصلاحًا.
+- **القوائم:** `PatientsTab` مقسّمة (`slice(0, shown)`) والمالية تقتصر على 8 صفوف؛ `FlatList` في المرضى (planner) والمنبهات والعدّادات والقرآن. 35 ملفًا فيها `ScrollView` + `map` لكنها قصيرة أو مقسّمة.
+- **الثقيل كسول أصلًا:** `xlsx` (`require` داخل الدالة)، `expo-location` (`import()` ديناميكي).
+- **الخلاصة:** لا تحسين مجدٍ بلا قياس على جهاز. **المطلوب منك:** زمن الإقلاع (splash ← أول شاشة) وسلاسة التمرير في قائمة مرضى كبيرة (500+) على جهازك؛ ثم نقرر هل يلزم `FlashList` أو تقليل `shown`.
+
 - قوائم المرضى والمواعيد: بعضها داخل `ScrollView` فلا يمكن `FlatList` مباشرة. الخيار: `FlashList` مع `ListHeaderComponent` بدل `ScrollView` خارجي، ثم قياس الفرق.
 - قياس زمن الإقلاع (splash إلى أول شاشة) على جهاز متوسط، وتأجيل ما لا يلزم عند الإقلاع (خرائط، قرآن، بيانات pdf.js).
 - منع إعادة الرسم: `useStore(selector)` بدل أخذ المتجر كاملًا، وتثبيت المراجع (`useMemo`/`React.memo`) في الصفوف الثقيلة.
@@ -91,7 +100,7 @@
 الوضع الحالي: «محليًا أولًا»، لكل جدول `data jsonb + deleted + updated_at`، دمج ثلاثي حقلًا بحقل (`syncMerge.ts`)، المحلي يفوز عند تعارض نفس الحقل. الملفات: `lib/cloudSync.ts`, `lib/syncMerge.ts`, `lib/clinicOrg.ts`, `supabase/`.
 
 مقترحات:
-1. ~~واجهة تعارضات الدمج~~ **أُنجزت:** `/sync-conflicts` و`syncConflictLog.ts` و`useSyncConflicts` و`scripts/test-conflict-log.ts`. **المتبقي:** حالة «حذف مقابل تعديل».
+1. ~~واجهة تعارضات الدمج~~ **أُنجزت:** `/sync-conflicts` و`syncConflictLog.ts` و`useSyncConflicts` و`scripts/test-conflict-log.ts`. **أُنجزت أيضًا حالة «حذف مقابل تعديل»** (`DELETE_FIELD` و`SyncConflict.kind` و`resolutionPlan` في `syncConflictLog.ts`، وكشفها في `planPull`، وصف مخصّص في `/sync-conflicts`): نتيجة الدمج **لم تتغيّر** (التعديل يغلب الحذف إن حذفه الآخر، والحذف يُرفع إن حذفته أنت)، لكنها تُسجَّل ويستطيع المستخدم عكسها: «احذفه» أو «استرجعه» (من نسخة الآخر المحفوظة). 21 فحصًا في `scripts/test-conflict-log.ts` (7أ–7ز). **لم يُجرَّب على جهاز.** **ملاحظة سلوكية قائمة:** حذفك المحلي غير المرفوع يغلب تعديل الآخر المرفوع، بينما تعديلك يغلب حذفه؛ التسجيل الجديد يكشف الأول بدل أن يضيع بصمت.
 2. ~~مؤشر حالة المزامنة~~ **أُنجز:** آخر نجاح وأخطاء وعدد المعلّق (`countPending`) في «الحساب والأمان».
 3. ~~إعادة محاولة تلقائية مع تراجع أسّي~~ **أُنجزت** في `sendRows` (3 إعادات: 0.5/1/2 ثانية، سقف 8، للأخطاء العابرة فقط). (~~اختبار الانقطاع في منتصف الرفع~~ **أُنجز:** `sendRows` في `lib/syncPlan.ts` و`scripts/test-push-interrupt.ts`، 23 فحصًا.)
 4. ~~اختبارات سيناريو جهازين~~ **أُنجز:** `lib/syncPlan.ts` (`planPull`/`planPush` استُخرجتا حرفيًا من `cloudSync.pull/push`) و`scripts/test-two-devices.ts` (خادم وهمي: جهاز جديد، تعديل حقلين، نفس الحقل، حذف مقابل تعديل بالاتجاهين، نفس `id` جديد، عدم إحياء المحذوف، حقل محلي فقط، و3 أجهزة × 40 عملية عشوائية تتقارب). مربوط بـ CI وبـ `npm test`. 
@@ -118,6 +127,6 @@
 3. سياسات RLS: ~~مراجعتها جدولًا جدولًا~~ **روجعت على القاعدة الحية (Alteesh، 2026-12-10):** 25 جدول عيادة كلها RLS مفعّل، وكل سياسة SELECT/INSERT/UPDATE/DELETE تمرّ عبر `private.clinic_can(clinic_id, الجدول, كتابة؟)`؛ `clinic_audit` و`clinic_invites` للمالك فقط (SELECT)، و`clinic_members` للأعضاء (SELECT) وتُعدَّل عبر RPC فقط، ولا صلاحيات ولا سياسات لـ `anon`. قوائم الجداول في `clinic_can` الحية مطابقة لترحيل 0017. **المتبقي:** اختبار آلي يجرّب الوصول بدور غير مصرّح على القاعدة (يحتاج مفاتيح/مستخدمين تجريبيين، لا يُشغَّل في CI الحالي).
 4. ~~منع لقطات الشاشة~~ **أُنجز:** `components/ScreenGuard.tsx` (`expo-screen-capture`) يفعّل FLAG_SECURE في مسارات `/clinic*` و`/income`، ومفتاح إيقافه في «الأمان» (`secureScreens`، الافتراضي مفعّل). إشعارات العيادة (موعد/ذمة) على قناة `clinic_private` مخفية على القفل (`hideClinicOnLock`، الافتراضي مفعّل).
 5. سجل التدقيق: ~~التأكد من تغطيته~~ **روجع (2026-12-10):** 21 جدول بيانات لكل منها trigger تدقيق؛ `clinic_audit` له سياسة SELECT للمالك فقط بلا INSERT/UPDATE/DELETE فلا يُحذف ولا يُزوَّر من الواجهة. **كان غير مُدقَّق:** `clinic_settings` و`clinic_members`/`clinic_invites`. كُتب لها ترحيل `0020_audit_settings_members_invites.sql` (مشغّلات تدقيق؛ الإعدادات بلا محتوى، والدعوة بأول 3 خانات من الرمز) وفُحص تجريبيًا على القاعدة داخل عملية تُلغى (ظهر سجل للدعوة وللإعدادات). **طُبّق على القاعدة الحية (Alteesh، 2026-12-10)** وفُحصت المشغّلات الثلاثة ودالة `audit_membership`: موجودة ومفعّلة. التسميات العربية للسجل أُضيفت في `clinicOrg.ts`.
-6. تدوير مفاتيح التشفير وصيغة نسخ احتياطية مشفّرة مع رقم إصدار (`BACKUP_VERSION`) وترحيل بين الإصدارات. **أُنجز منه:** حارس التغطية `scripts/test-backup-coverage.ts`، وسجلات النوم صارت ضمن النسخة (حقل `data.sleep` اختياري). **المتبقي:** اختبار تشفير/فك ذهابًا وإيابًا (يحتاج `npm install` لـ `crypto-js`) ثم تدوير المفاتيح وترحيل الإصدارات.
+6. تدوير مفاتيح التشفير وصيغة نسخ احتياطية مشفّرة مع رقم إصدار (`BACKUP_VERSION`) وترحيل بين الإصدارات. **أُنجز منه:** حارس التغطية `scripts/test-backup-coverage.ts`، وسجلات النوم صارت ضمن النسخة (حقل `data.sleep` اختياري). **أُنجز أيضًا:** `scripts/test-crypto.ts` (60 فحصًا: ذهاب وإياب لـ`vault` و`cryptoText` بنصوص عربية/إيموجي/حدود الكتلة، رفض كلمة/مفتاح خاطئ وأي تعديل في ct/iv/salt/mac/iter، نسختان **مجمّدتان** قديمتان تُفتحان وتطابقان الإنتاج حرفيًا، وتحقق مستقل بـ`node:crypto`). مربوط بـ CI وبـ `npm test`. **المتبقي:** تدوير المفاتيح وترحيل الإصدارات (`BACKUP_VERSION`).
 
 **معيار الإنجاز:** مصفوفة الصلاحيات مختبَرة، وRLS مختبَرة، ولا بيانات حساسة خارج التخزين المشفّر.

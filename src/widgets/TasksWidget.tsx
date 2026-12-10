@@ -41,7 +41,7 @@ export function TasksWidget({ data, size = DEFAULT_SIZE }: { data: TasksWidgetDa
               style={{ width: "match_parent", flexDirection: "row", alignItems: "center", backgroundColor: "#F4F4F4", borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 4 }}
             >
               <FlexWidget style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: DOT[t.priority], marginHorizontal: 4 }} />
-              <TextWidget text={tt.text} truncate="END" maxLines={1} style={{ fontSize: tt.size, color: "#111111", flex: 1 }} />
+              <TextWidget text={tt.text} truncate="END" maxLines={1} style={{ fontSize: tt.size, color: "#111111" }} />
               {t.due ? <TextWidget text={t.due} maxLines={1} style={{ fontSize: 11, color: "#9A9A9A", marginHorizontal: 4 }} /> : null}
             </FlexWidget>
           );

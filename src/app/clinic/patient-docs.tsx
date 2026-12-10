@@ -61,13 +61,13 @@ export default function PatientDocsScreen() {
 
   if (!patient) return <Screen title="مستندات PDF" back><Text className="text-muted">المريض غير موجود.</Text></Screen>;
 
-  const items: Array<{ key: Key; label: string; hint: string; n: number }> = [
+  const items: Array<{ key: Key; label: string; hint: string; n: number }> = ([
     { key: "statement", label: "كشف الحساب", hint: "الجلسات والدفعات والرصيد", n: 1 },
     { key: "rx", label: "الوصفات", hint: "كل الوصفات", n: mine.rx.length },
     { key: "invoices", label: "الفواتير", hint: "كل الفواتير", n: mine.invoices.length },
     { key: "consents", label: "نماذج الموافقة", hint: "كل النماذج المحفوظة", n: mine.consents.length },
     { key: "perio", label: "قياسات اللثة", hint: "آخر فحص", n: mine.perio ? 1 : 0 },
-  ].filter((it) => can(DOC_TABLE[it.key]));
+  ] as Array<{ key: Key; label: string; hint: string; n: number }>).filter((it) => can(DOC_TABLE[it.key]));
   const toggle = (k: Key) =>
     setSel((s) => {
       const n = new Set(s);

@@ -7,7 +7,7 @@ import { SectionHeader } from "@/components/ui/EmptyState";
 import { addDays, todayISO } from "@/lib/dates";
 import { FARD, PRAYER_LABELS } from "@/lib/prayer";
 import { bestStreak, countDay, currentStreak, perPrayer, rangeStats } from "@/lib/prayerStats";
-import { usePrayerLog } from "@/store/usePrayerLog";
+import { usePrayerLog, type FardKey } from "@/store/usePrayerLog";
 
 const pct = (r: number) => `${Math.round(r * 100)}%`;
 
@@ -65,9 +65,9 @@ export default function PrayerStatsScreen() {
           <View key={k} className="flex-row items-center mb-2">
             <Text w="semi" style={{ width: 56 }}>{PRAYER_LABELS[k]}</Text>
             <View className="flex-1 h-2 rounded-full" style={{ backgroundColor: Clr.line3 }}>
-              <View style={{ width: `${(per[k] / 30) * 100}%`, height: 8, borderRadius: 4, backgroundColor: Clr.good }} />
+              <View style={{ width: `${(per[k as FardKey] / 30) * 100}%`, height: 8, borderRadius: 4, backgroundColor: Clr.good }} />
             </View>
-            <Text className="text-xs text-muted" style={{ width: 44, textAlign: "left" }}>{per[k]}/30</Text>
+            <Text className="text-xs text-muted" style={{ width: 44, textAlign: "left" }}>{per[k as FardKey]}/30</Text>
           </View>
         ))}
       </Card>

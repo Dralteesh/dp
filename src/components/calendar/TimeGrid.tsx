@@ -207,7 +207,6 @@ export function TimeGrid({ date, input, days = 3, onOpen, onAdd, onDateChange, s
         locale="ar"
         initialLocales={LOCALES}
         theme={getTheme()}
-        hourFormat="HH:mm"
         allowDragToEdit
         allowDragToCreate={!!onAdd}
         allowPinchToZoom

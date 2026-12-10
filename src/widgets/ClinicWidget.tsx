@@ -48,7 +48,6 @@ export function ClinicWidget({ data, size = DEFAULT_SIZE }: { data: ClinicWidget
       <FlexWidget
         style={{
           width: boxW,
-          marginStart: GAP,
           flexDirection: "column",
           alignItems: "center",
           backgroundColor: "#FFFFFF2E",

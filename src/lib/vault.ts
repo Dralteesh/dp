@@ -45,7 +45,7 @@ export function open(sealed: string, masterHex: string): string {
   const k = subkeys(masterHex);
   const expect = CryptoJS.HmacSHA256(`${iv}.${ct}`, k.mac).toString();
   if (!safeEqual(expect, mac)) throw new Error("bad mac");
-  const dec = CryptoJS.AES.decrypt({ ciphertext: CryptoJS.enc.Base64.parse(ct) } as any, k.enc, {
+  const dec = CryptoJS.AES.decrypt(CryptoJS.lib.CipherParams.create({ ciphertext: CryptoJS.enc.Base64.parse(ct) }), k.enc, {
     iv: CryptoJS.enc.Hex.parse(iv),
     mode: CryptoJS.mode.CBC,
     padding: CryptoJS.pad.Pkcs7,

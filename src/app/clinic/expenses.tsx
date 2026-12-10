@@ -129,7 +129,7 @@ function ExpensesScreen() {
       )}
 
       <Sheet visible={open} onClose={() => setOpen(false)} title="مصروف جديد">
-        <DateField label="التاريخ" value={date} onChange={setDate} />
+        <DateField label="التاريخ" value={date} onChange={(v) => v && setDate(v)} />
         <FieldRow label="الفئة">
           <View className="flex-row flex-wrap gap-2">
             {(Object.keys(EXPENSE_CATEGORIES) as ExpenseCategory[]).map((k) => (

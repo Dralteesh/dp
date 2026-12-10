@@ -38,9 +38,9 @@ export function ClinicListWidget({ data, size = DEFAULT_SIZE }: { data: ClinicLi
               key={i}
               style={{ width: "match_parent", flexDirection: "row", alignItems: "center", backgroundColor: "#F4F4F4", borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 4 }}
             >
-              <FlexWidget style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: DOT[r.status] ?? "#9A9A9A", marginHorizontal: 4 }} />
+              <FlexWidget style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: (DOT[r.status] ?? "#9A9A9A") as `#${string}`, marginHorizontal: 4 }} />
               <TextWidget text={r.time} maxLines={1} style={{ fontSize: 12, fontWeight: "600", color: "#0E6FA5", width: 56 }} />
-              <TextWidget text={name.text} truncate="END" maxLines={1} style={{ fontSize: name.size, color: "#111111", flex: 1 }} />
+              <TextWidget text={name.text} truncate="END" maxLines={1} style={{ fontSize: name.size, color: "#111111" }} />
             </FlexWidget>
           );
         })

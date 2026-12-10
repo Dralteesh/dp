@@ -17,7 +17,7 @@ import { useQuranPrefs } from "@/store/useQuranPrefs";
 import { useSleep } from "@/store/useSleep";
 import { useWeather } from "@/store/useWeather";
 import { useSyncConflicts } from "@/store/useSyncConflicts";
-import { conflictKey, tableLabel, type SyncConflict } from "@/lib/syncConflictLog";
+import { conflictKey, resolutionPlan, tableLabel, type SyncConflict } from "@/lib/syncConflictLog";
 import { DEFAULT_SETTINGS, useSettings } from "@/store/useSettings";
 
 /**
@@ -29,11 +29,11 @@ import { DEFAULT_SETTINGS, useSettings } from "@/store/useSettings";
 type Item = { id: string; [k: string]: any };
 
 /** سجل وحيد (id = main) لإعدادات صغيرة: تتغلّب نسخة السحابة في الجهاز الجديد */
-function singletonSlice(table: string, get: () => Item, apply: (patch: Item) => void): Slice {
+function singletonSlice(table: string, get: () => Record<string, any>, apply: (patch: Record<string, any>) => void): Slice {
   return {
     table,
     singleton: true,
-    get: () => [{ id: "main", ...get() }],
+    get: () => [{ ...get(), id: "main" }],
     merge: (ups) => {
       const row = ups.find((u) => u.id === "main");
       if (!row) return;
@@ -120,34 +120,34 @@ const clinicSettingsSlice: Slice = {
 };
 
 const SLICES: Slice[] = [
-  listSlice("planner_events", usePlanner as any, "events" as any),
-  listSlice("planner_tasks", usePlanner as any, "tasks" as any),
-  listSlice("planner_notes", usePlanner as any, "notes" as any),
-  listSlice("planner_alarms", useAlarms as any, "alarms" as any),
-  listSlice("clinic_patients", useClinic as any, "patients" as any),
-  listSlice("clinic_appointments", useClinic as any, "appointments" as any),
-  listSlice("clinic_sessions", useClinic as any, "sessions" as any),
-  listSlice("clinic_payments", useClinic as any, "payments" as any),
-  listSlice("clinic_drugs", useClinic as any, "drugs" as any),
-  listSlice("clinic_prescriptions", useClinic as any, "prescriptions" as any),
-  listSlice("clinic_inventory", useClinic as any, "inventory" as any),
-  listSlice("clinic_stock_moves", useClinic as any, "stockMoves" as any),
-  listSlice("clinic_treatment_plans", useClinic as any, "plans" as any),
-  listSlice("clinic_expenses", useClinic as any, "expenses" as any),
-  listSlice("clinic_price_list", useExtras as any, "priceList" as any),
-  listSlice("clinic_packages", useExtras as any, "packages" as any),
-  listSlice("clinic_waitlist", useExtras as any, "waitlist" as any),
-  listSlice("clinic_sterilization", useExtras as any, "sterilization" as any),
-  listSlice("clinic_ortho_cases", useExtras as any, "orthoCases" as any),
+  listSlice("planner_events", usePlanner, "events"),
+  listSlice("planner_tasks", usePlanner, "tasks"),
+  listSlice("planner_notes", usePlanner, "notes"),
+  listSlice("planner_alarms", useAlarms, "alarms"),
+  listSlice("clinic_patients", useClinic, "patients"),
+  listSlice("clinic_appointments", useClinic, "appointments"),
+  listSlice("clinic_sessions", useClinic, "sessions"),
+  listSlice("clinic_payments", useClinic, "payments"),
+  listSlice("clinic_drugs", useClinic, "drugs"),
+  listSlice("clinic_prescriptions", useClinic, "prescriptions"),
+  listSlice("clinic_inventory", useClinic, "inventory"),
+  listSlice("clinic_stock_moves", useClinic, "stockMoves"),
+  listSlice("clinic_treatment_plans", useClinic, "plans"),
+  listSlice("clinic_expenses", useClinic, "expenses"),
+  listSlice("clinic_price_list", useExtras, "priceList"),
+  listSlice("clinic_packages", useExtras, "packages"),
+  listSlice("clinic_waitlist", useExtras, "waitlist"),
+  listSlice("clinic_sterilization", useExtras, "sterilization"),
+  listSlice("clinic_ortho_cases", useExtras, "orthoCases"),
   // التوقيع بالإصبع بيانات حسّاسة: يبقى على الجهاز ولا يُرفع (النسخ الاحتياطي المشفّر يحمله)
-  listSlice("clinic_consents", useExtras as any, "consents" as any, ["signature"]),
-  listSlice("clinic_install_plans", useExtras as any, "installPlans" as any),
-  listSlice("clinic_lab_orders", useExtras as any, "labOrders" as any),
-  listSlice("clinic_perio_charts", useExtras as any, "perioCharts" as any),
-  listSlice("clinic_dental_exams", useExtras as any, "dentalExams" as any),
-  listSlice("clinic_invoices", useExtras as any, "invoices" as any),
-  listSlice("countdowns", useCountdowns as any, "items" as any),
-  listSlice("user_sleep_logs", useSleep as any, "logs" as any),
+  listSlice("clinic_consents", useExtras, "consents", ["signature"]),
+  listSlice("clinic_install_plans", useExtras, "installPlans"),
+  listSlice("clinic_lab_orders", useExtras, "labOrders"),
+  listSlice("clinic_perio_charts", useExtras, "perioCharts"),
+  listSlice("clinic_dental_exams", useExtras, "dentalExams"),
+  listSlice("clinic_invoices", useExtras, "invoices"),
+  listSlice("countdowns", useCountdowns, "items"),
+  listSlice("user_sleep_logs", useSleep, "logs"),
   prayerDaysSlice,
   quranSlice,
   weatherSlice,
@@ -200,7 +200,7 @@ function itemLabel(table: string, item: Item | undefined): string {
 export function conflictCurrent(c: SyncConflict): { exists: boolean; value: unknown } {
   const slice = SLICES.find((s) => s.table === c.table);
   const cur = slice?.get().find((i) => i.id === c.itemId);
-  return { exists: !!cur, value: cur?.[c.field] };
+  return { exists: !!cur, value: c.kind ? undefined : cur?.[c.field] };
 }
 
 /** «استعمل الأخرى»: يضع قيمة الجهاز الآخر في السجل المحلي (تُرفع في المزامنة التالية). «أبقِ قيمتي»: يحذف التعارض فقط */
@@ -208,14 +208,12 @@ export function resolveConflict(c: SyncConflict, useTheirs: boolean): boolean {
   if (useTheirs) {
     const slice = SLICES.find((s) => s.table === c.table);
     const cur = slice?.get().find((i) => i.id === c.itemId);
-    if (!slice || !cur) {
+    const plan = resolutionPlan(c, cur);
+    if (!slice || !plan.ok) {
       useSyncConflicts.getState().remove(c.key);
       return false;
     }
-    const next: Item = { ...cur };
-    if (c.theirs === undefined) delete next[c.field];
-    else next[c.field] = c.theirs;
-    slice.merge([next], []);
+    slice.merge(plan.ups, plan.rm);
   }
   useSyncConflicts.getState().remove(c.key);
   return true;
@@ -279,9 +277,10 @@ async function pull(userId: string, snap: Snap, clinicId: string | null) {
           scope,
           itemId: c.id,
           field: c.field,
-          label: itemLabel(slice.table, local.get(c.id)),
-          mine: c.mine,
+          label: itemLabel(slice.table, local.get(c.id) ?? (c.kind === "deleted-by-me" ? (c.theirs as Item) : undefined)),
+          mine: c.kind ? undefined : c.mine,
           theirs: c.theirs,
+          ...(c.kind ? { kind: c.kind } : {}),
           at: 0,
         })),
       );

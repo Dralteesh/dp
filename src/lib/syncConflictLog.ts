@@ -1,7 +1,18 @@
-import { stable } from "@/lib/syncMerge";
+import { stable, type Item } from "@/lib/syncMerge";
+
+/** حقل وهمي لتعارض «حذف مقابل تعديل» (الحالة تخص السجل كله لا حقلًا بعينه) */
+export const DELETE_FIELD = "$delete";
+
+/**
+ * - deleted-by-them: حذفه الجهاز الآخر وعدّلته هنا ← بقي عندك وسيُرفع (التعديل يغلب الحذف). theirs غير معرّف.
+ * - deleted-by-me: حذفته هنا وعدّله الجهاز الآخر ← الحذف هو الذي سيُرفع، وفي theirs نسخة الجهاز الآخر كاملة لاسترجاعها.
+ */
+export type DeleteKind = "deleted-by-them" | "deleted-by-me";
 
 /** تعارض مزامنة: حقل عُدّل على جهازين بقيمتين مختلفتين، فاز المحلي وبقيت قيمة الجهاز الآخر هنا لمن يريدها */
 export type SyncConflict = {
+  /** يوجد فقط في تعارض الحذف مقابل التعديل (field = DELETE_FIELD) */
+  kind?: DeleteKind;
   key: string;
   table: string;
   /** null = جدول شخصي، وإلا معرّف العيادة */
@@ -68,4 +79,23 @@ export function valueText(v: unknown, max = 90): string {
   else if (typeof v === "string" || typeof v === "number") s = String(v);
   else s = stable(v);
   return s.length > max ? `${s.slice(0, max)}…` : s;
+}
+
+/**
+ * ماذا يفعل «استعمل الأخرى»؟ (منطق نقي؛ cur = السجل المحلي الحالي إن وُجد)
+ * - حقل عادي: يضع قيمة الآخر في السجل (إن حُذف السجل محليًا لا شيء يُطبَّق).
+ * - deleted-by-them: يحذف السجل محليًا (فيُرفع الحذف).
+ * - deleted-by-me: يسترجع نسخة الجهاز الآخر (فتُرفع بدل الحذف). إن أعاد المستخدم السجل بنفسه تُستبدل نسخته بها.
+ */
+export function resolutionPlan(c: SyncConflict, cur: Item | undefined): { ok: false } | { ok: true; ups: Item[]; rm: string[] } {
+  if (c.kind === "deleted-by-them") return cur ? { ok: true, ups: [], rm: [c.itemId] } : { ok: false };
+  if (c.kind === "deleted-by-me") {
+    const t = c.theirs as Item | undefined;
+    return t && typeof t === "object" ? { ok: true, ups: [{ ...t, id: c.itemId }], rm: [] } : { ok: false };
+  }
+  if (!cur) return { ok: false };
+  const next: Item = { ...cur };
+  if (c.theirs === undefined) delete next[c.field];
+  else next[c.field] = c.theirs;
+  return { ok: true, ups: [next], rm: [] };
 }
