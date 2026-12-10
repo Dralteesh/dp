@@ -5,6 +5,8 @@ import { Alert, Switch, View } from "react-native";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
+import { LOCK_DELAYS, normalizeLockDelay } from "@/lib/lockPolicy";
 import { SectionHeader } from "@/components/ui/EmptyState";
 import { Text } from "@/components/ui/Text";
 import { applyBackup, decryptPicked, exportBackup, pickBackup } from "@/lib/backup";
@@ -23,6 +25,9 @@ function ago(ts?: number): string {
 
 export function SecurityContent() {
   const lockEnabled = useDevice((s) => s.lockEnabled);
+  const lockDelay = useDevice((s) => normalizeLockDelay(s.lockDelaySec));
+  const secureScreens = useDevice((s) => s.secureScreens !== false);
+  const hideClinicOnLock = useDevice((s) => s.hideClinicOnLock !== false);
   const lastBackupAt = useDevice((s) => s.lastBackupAt);
   const setDevice = useDevice((s) => s.set);
   const [busy, setBusy] = useState(false);
@@ -134,10 +139,44 @@ export function SecurityContent() {
           <View className="flex-1 pe-3">
             <Text w="semi">القفل ببصمة الهاتف أو رمزه</Text>
             <Text className="text-sm text-muted">
-              يُطلب عند فتح التطبيق وبعد غيابه أكثر من نصف دقيقة. لا يمنع رنين المنبّه. خاص بهذا الهاتف.
+              يُطلب عند فتح التطبيق وبعد غيابه المدة التي تختارها. لا يمنع رنين المنبّه. خاص بهذا الهاتف.
             </Text>
           </View>
           <Switch value={lockEnabled} onValueChange={toggleLock} trackColor={{ true: Clr.good, false: Clr.line2 }} thumbColor={Clr.white} />
+        </View>
+        {lockEnabled ? (
+          <View className="mt-3">
+            <Text className="text-sm text-muted mb-2">اقفل بعد الغياب:</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {LOCK_DELAYS.map((d) => (
+                <Chip key={d.sec} label={d.label} selected={lockDelay === d.sec} onPress={() => setDevice({ lockDelaySec: d.sec })} />
+              ))}
+            </View>
+          </View>
+        ) : null}
+      </Card>
+
+      <Card>
+        <View className="flex-row items-center justify-between">
+          <View className="flex-1 pe-3">
+            <Text w="semi">منع لقطات الشاشة في العيادة</Text>
+            <Text className="text-sm text-muted">
+              يمنع تصوير شاشات المرضى والمال، ويُخفي محتواها في «التطبيقات الأخيرة». خاص بهذا الهاتف.
+            </Text>
+          </View>
+          <Switch value={secureScreens} onValueChange={(v) => setDevice({ secureScreens: v })} trackColor={{ true: Clr.good, false: Clr.line2 }} thumbColor={Clr.white} />
+        </View>
+      </Card>
+
+      <Card>
+        <View className="flex-row items-center justify-between">
+          <View className="flex-1 pe-3">
+            <Text w="semi">إخفاء بيانات المرضى على شاشة القفل</Text>
+            <Text className="text-sm text-muted">
+              تذكيرات المواعيد والذمم تُظهر «محتوى مخفي» والهاتف مقفول (أندرويد). قد تظهر كذلك على الساعة. خاص بهذا الهاتف.
+            </Text>
+          </View>
+          <Switch value={hideClinicOnLock} onValueChange={(v) => setDevice({ hideClinicOnLock: v })} trackColor={{ true: Clr.good, false: Clr.line2 }} thumbColor={Clr.white} />
         </View>
       </Card>
 

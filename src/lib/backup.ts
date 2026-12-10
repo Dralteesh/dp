@@ -8,6 +8,7 @@ import { DEFAULT_SETTINGS, useSettings } from "@/store/useSettings";
 import { useAlarms } from "@/store/useAlarms";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
+import { useSleep } from "@/store/useSleep";
 import { usePlanner } from "@/store/usePlanner";
 import { useDevice } from "@/store/useDevice";
 
@@ -21,6 +22,8 @@ function snapshot(): Backup {
     useAlarms.getState().alarms,
     settings,
     useExtras.getState() as unknown as Record<string, unknown>,
+    new Date(),
+    useSleep.getState().logs,
   );
 }
 
@@ -85,6 +88,9 @@ export function applyBackup(b: Backup) {
   const extras: Record<string, unknown> = {};
   for (const k of EXTRAS_KEYS) extras[k] = b.data.extras[k];
   useExtras.setState(extras as never);
+
+  // النسخ القديمة بلا سجلات نوم: لا نمسح ما في الهاتف
+  if (b.data.sleep) useSleep.setState({ logs: b.data.sleep as never });
 
   useAlarms.setState({ alarms: b.data.alarms as never });
 

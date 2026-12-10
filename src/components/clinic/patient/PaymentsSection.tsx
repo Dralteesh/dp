@@ -1,0 +1,99 @@
+import { Share, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { Clr } from "@/design/ui";
+import { Pressable } from "@/components/ui/Press";
+import { TYPE_META } from "@/constants/shiftTypes";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Text } from "@/components/ui/Text";
+import { foreignLabel } from "@/lib/currency";
+import { fmtDateShort } from "@/lib/dates";
+import { fmtMoney } from "@/lib/format";
+import { useSettings } from "@/store/useSettings";
+import type { MoneyTarget } from "@/components/clinic/EditMoneySheet";
+import type { ClinicSession, Patient, Payment } from "@/types";
+import type { PatientMoney } from "./types";
+
+type Props = {
+  patient: Patient;
+  money: PatientMoney;
+  currency: string;
+  sessions: ClinicSession[];
+  payments: Payment[];
+  onPay: () => void;
+  onEditMoney: (t: MoneyTarget) => void;
+};
+
+export function PaymentsSection({ patient, money, currency, sessions, payments, onPay, onEditMoney }: Props) {
+  const router = useRouter();
+  const clinicName = useSettings((s) => s.clinicName);
+
+  /** كشف حساب نصي: الجلسات والدفعات والرصيد، للإرسال عبر واتساب */
+  const shareStatement = () => {
+    const f = (n: number) => fmtMoney(n, currency);
+    const text = [
+      clinicName ? `*${clinicName}*` : "*كشف حساب*",
+      `المريض: ${patient.name}`,
+      "",
+      "الجلسات:",
+      ...(sessions.length ? [...sessions].reverse().map((x) => `• ${x.date} — ${x.procedure}${x.tooth ? ` (سن ${x.tooth})` : ""}: ${f(x.cost)}`) : ["—"]),
+      "",
+      "الدفعات:",
+      ...(payments.length ? [...payments].reverse().map((x) => `• ${x.date}: ${f(x.amount)}`) : ["—"]),
+      "",
+      `المستحق: ${f(money.charged)}`,
+      `المدفوع: ${f(money.paid)}`,
+      money.balance > 0 ? `*المتبقي: ${f(money.balance)}*` : "*الحساب مسدّد*",
+    ].join("\n");
+    Share.share({ message: text });
+  };
+
+  return (
+    <View className="mt-4">
+      <View className="mb-3">
+        <Button label="مشاركة كشف الحساب" icon="share-social" variant="soft" small onPress={shareStatement} />
+      </View>
+      <View className="flex-row flex-wrap gap-2 mb-3">
+        <Chip label="الفواتير" icon="receipt-outline" color={TYPE_META.private.hex} onPress={() => router.push({ pathname: "/clinic/invoices", params: { patientId: patient.id } })} />
+        <Chip label="الأقساط" icon="calendar-outline" color={TYPE_META.private.hex} onPress={() => router.push({ pathname: "/clinic/installments", params: { patientId: patient.id } })} />
+      </View>
+      <View className="rounded-2xl p-4 mb-3" style={{ backgroundColor: money.balance > 0 ? Clr.badBg : Clr.goodBg }}>
+        <Text className="text-sm" style={{ color: money.balance > 0 ? Clr.bad : "#14532D" }}>
+          {money.balance > 0 ? "المتبقي على المريض" : "الحساب مسدّد"}
+        </Text>
+        <Text w="bold" className="text-2xl" style={{ color: money.balance > 0 ? Clr.bad : "#14532D" }}>
+          {fmtMoney(Math.max(0, money.balance), currency)}
+        </Text>
+      </View>
+      <Button label="تسجيل دفعة" icon="cash" type="private" onPress={onPay} />
+      <View className="mt-3">
+        {payments.length === 0 ? (
+          <EmptyState icon="cash-outline" title="لا دفعات" />
+        ) : (
+          payments.map((p) => (
+            <Card key={p.id} className="mb-2">
+              <View className="flex-row items-center justify-between">
+                <View>
+                  <Text w="bold" className="text-private-ink">
+                    {p.amount < 0 ? "−" : "+"}{fmtMoney(Math.abs(p.amount), currency)}
+                  </Text>
+                  <Text className="text-xs text-muted">
+                    {fmtDateShort(p.date)}
+                    {p.foreign ? ` • ${foreignLabel(p.foreign)}` : ""}
+                    {p.note ? ` • ${p.note}` : ""}
+                  </Text>
+                </View>
+                <Pressable hitSlop={8} onPress={() => onEditMoney({ kind: "payment", id: p.id })} accessibilityLabel="تعديل">
+                  <Ionicons name="create-outline" size={19} color={Clr.mute} />
+                </Pressable>
+              </View>
+            </Card>
+          ))
+        )}
+      </View>
+    </View>
+  );
+}

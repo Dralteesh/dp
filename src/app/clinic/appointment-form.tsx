@@ -1,50 +1,42 @@
-import { Clr } from "@/design/ui";
 import { success, warn } from "@/lib/haptics";
 import { toast } from "@/store/useToast";
-import { Pressable } from "@/components/ui/Press";
 import { withAccess } from "@/hooks/useRole";
 import { useTheme } from "@/hooks/useTheme";
-import { TYPE_META } from "@/constants/shiftTypes";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { addToPhoneCalendar } from "@/lib/nativeExtras";
-import { Alert, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import { DateField, TimeField } from "@/components/pickers";
-import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
-import { Section } from "@/components/ui/Section";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { DictateField } from "@/components/DictateField";
-import { MedicalAlertBar, WarningLines } from "@/components/clinic/MedicalAlertBar";
 import { useEndoPlanPrompt } from "@/components/clinic/PlanWizard";
 import { ApptTeethSection } from "@/components/clinic/ApptTeethSection";
-import { ApptPlanSection, costFor } from "@/components/clinic/ApptPlanSection";
-import { MoneyField, useMoneyInput } from "@/components/MoneyField";
+import { ApptPlanSection } from "@/components/clinic/ApptPlanSection";
+import { useMoneyInput } from "@/components/MoneyField";
 import { ApptTypeSettings } from "@/components/clinic/ApptTypeSettings";
 import { PatientStatusHeader } from "@/components/clinic/PatientStatusHeader";
 import { usePatientTypes } from "@/hooks/usePatientTypes";
-import { findOpenFor, isPlanProcedure, itemTeeth, itemsForTeeth, openItems, priceForProcedure, type OpenItem } from "@/lib/clinicLink";
+import { findOpenFor, isPlanProcedure, itemTeeth, openItems, priceForProcedure, type OpenItem } from "@/lib/clinicLink";
 import { hasOpenEndoPlan } from "@/lib/planWizard";
 import { isEndoProcedure } from "@/lib/patientType";
-import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
-import { Sheet } from "@/components/ui/Sheet";
 import { Text } from "@/components/ui/Text";
-import { DURATIONS, STATUS_META } from "@/constants/clinic";
 import { useAgendaInput } from "@/hooks/useAgenda";
-import { describeClash, findClashes } from "@/lib/conflicts";
-import { patientFlags, procedureWarnings } from "@/lib/alerts";
-import { fmtTime, minutesToTime, toMinutes, todayISO } from "@/lib/dates";
-import { initial } from "@/lib/format";
+import { findClashes } from "@/lib/conflicts";
+import { minutesToTime, toMinutes } from "@/lib/dates";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
 import { useApptDraft } from "@/store/useApptDraft";
 import type { ApptExtra, AppointmentStatus } from "@/types";
 import { useProcedures } from "@/hooks/useProcedures";
+import { SaveBar } from "@/components/clinic/appt/SaveBar";
+import { PatientCard } from "@/components/clinic/appt/PatientCard";
+import { PatientPickSheet } from "@/components/clinic/appt/PatientPickSheet";
+import { ProcedureSection } from "@/components/clinic/appt/ProcedureSection";
+import { WhenSection } from "@/components/clinic/appt/WhenSection";
+import { NotesSection } from "@/components/clinic/appt/NotesSection";
+import { AdvanceSection } from "@/components/clinic/appt/AdvanceSection";
+import { useApptDraftSync } from "@/components/clinic/appt/useApptDraftSync";
+import { resolvePlanItems, addAdvancePayment } from "@/components/clinic/appt/planItems";
+import { apptWarnings } from "@/components/clinic/appt/warnings";
 
 
 function AppointmentFormScreen() {
@@ -89,8 +81,6 @@ function AppointmentFormScreen() {
   const [pickOpen, setPickOpen] = useState(false);
   // بعد أول محاولة حفظ ناقصة: نبرز الحقول الناقصة بإطار أحمر
   const [tried, setTried] = useState(false);
-  const insets = useSafeAreaInsets();
-  const [q, setQ] = useState("");
   const [teeth, setTeeth] = useState<string[]>(existing?.teeth ?? (params.teeth ? params.teeth.split(",").filter(Boolean) : []));
   const [linked, setLinked] = useState<string[]>(existing?.planItemIds ?? (params.planItemIds ? params.planItemIds.split(",").filter(Boolean) : []));
   const [extra, setExtra] = useState<ApptExtra>(existing?.extra ?? {});
@@ -102,54 +92,28 @@ function AppointmentFormScreen() {
   /** دفعة مقدّمة اختيارية عند الحجز */
   const advance = useMoneyInput();
 
-  // مسودة الحجز: تُحفظ أثناء الكتابة (موعد جديد فقط) وتُعرض للاستعادة عند فتح نموذج فارغ
-  const draft = useApptDraft((s) => s.draft);
-  const setDraft = useApptDraft((s) => s.setDraft);
   const clearDraft = useApptDraft((s) => s.clearDraft);
-  const draftReady = useRef(false);
-  useEffect(() => {
-    const plain = !existing && !params.patientId && !params.planItemIds && !params.teeth && !params.date && !params.procedure && !params.waitId;
-    const fresh = draft && Date.now() - draft.savedAt < 36 * 3600 * 1000;
-    if (!plain || !fresh || !draft) {
-      draftReady.current = true;
-      return;
-    }
-    Alert.alert("مسودة حجز غير محفوظة", "هل تريد استعادة آخر حجز لم تكمله؟", [
-      { text: "تجاهل", style: "destructive", onPress: () => { clearDraft(); draftReady.current = true; } },
-      {
-        text: "استعادة",
-        onPress: () => {
-          setPatientId(draft.patientId);
-          setDate(draft.date);
-          setStartTime(draft.startTime);
-          setDuration(draft.duration);
-          setProcedure(draft.procedure);
-          setNotes(draft.notes);
-          setStatus(draft.status);
-          setTeeth(draft.teeth);
-          setLinked(draft.linked);
-          setExtra(draft.extra);
-          setPlanChoice(draft.planChoice);
-          setCosts(draft.costs);
-          draftReady.current = true;
-        },
-      },
-    ]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => {
-    if (existing || !draftReady.current) return;
-    if (!patientId && !teeth.length && !notes.trim() && !linked.length) return;
-    const t = setTimeout(() => setDraft({ savedAt: Date.now(), patientId, date, startTime, duration, procedure, notes, status, teeth, linked, extra, planChoice, costs }), 600);
-    return () => clearTimeout(t);
-  }, [existing, patientId, date, startTime, duration, procedure, notes, status, teeth, linked, extra, planChoice, costs, setDraft]);
+  useApptDraftSync({
+    existing: !!existing,
+    plain: !existing && !params.patientId && !params.planItemIds && !params.teeth && !params.date && !params.procedure && !params.waitId,
+    snapshot: { patientId, date, startTime, duration, procedure, notes, status, teeth, linked, extra, planChoice, costs },
+    onRestore: (d) => {
+      setPatientId(d.patientId);
+      setDate(d.date);
+      setStartTime(d.startTime);
+      setDuration(d.duration);
+      setProcedure(d.procedure);
+      setNotes(d.notes);
+      setStatus(d.status);
+      setTeeth(d.teeth);
+      setLinked(d.linked);
+      setExtra(d.extra);
+      setPlanChoice(d.planChoice);
+      setCosts(d.costs);
+    },
+  });
 
   const patient = patients.find((p) => p.id === patientId);
-  const list = useMemo(
-    () => patients.filter((p) => !q.trim() || p.name.includes(q.trim()) || (p.phone ?? "").includes(q.trim())),
-    [patients, q],
-  );
-
   const endTime = startTime ? minutesToTime(toMinutes(startTime) + duration) : undefined;
 
   const agendaInput = useAgendaInput();
@@ -164,27 +128,7 @@ function AppointmentFormScreen() {
     const wizardNeeded = isEndoProcedure(proc) && !hasOpenEndoPlan(st.plans, patientId!, isEndoProcedure);
 
     // 1) بنود الخطة: ما اختاره المستخدم + بند لكل سن محدد لا بند مفتوحًا له (التكلفة المكتوبة وإلا من قائمة الأسعار)
-    const ids = new Set(linked);
-    const unit = priceForProcedure(proc, priceList, usdRate);
-    const hasPlans = st.plans.some((p) => p.patientId === patientId);
-    let target: string | undefined = planSel !== "new" ? planSel : undefined;
-    if (!done && changed && isPlanProcedure(proc) && !wizardNeeded) {
-      const fresh = openItems(st.plans, patientId!);
-      const toCreate: ReturnType<typeof itemsForTeeth> = [];
-      for (const t of teeth) {
-        const ex = findOpenFor(fresh, proc, t);
-        if (ex) ids.add(ex.item.id);
-        else if (!linked.some((id) => fresh.some((o) => o.item.id === id && itemTeeth(o.item).includes(t)))) toCreate.push(...itemsForTeeth(proc, [t], priceList, usdRate).map((it) => ({ ...it, cost: costFor(t, costs, unit) })));
-      }
-      if (!teeth.length && ids.size === 0 && !existing && !st.plans.some((p) => p.patientId === patientId) && !/كشف|استشار|مراجعة|متابعة|فحص/.test(proc)) {
-        toCreate.push(...itemsForTeeth(proc, [], priceList, usdRate));
-      }
-      if (toCreate.length) {
-        // «خطة جديدة» تُنشأ فقط عند وجود بنود تُضاف إليها (لا خطط فارغة)
-        if (planSel === "new" && hasPlans) target = st.addPlan(patientId!, "خطة علاج", []);
-        for (const id of st.addPlanItems(patientId!, toCreate, target)) ids.add(id);
-      }
-    }
+    const { ids, target } = resolvePlanItems({ proc, patientId: patientId!, teeth, linked, costs, planSel, isNew: !existing, done, changed, wizardNeeded, priceList, usdRate });
 
     const payload = {
       patientId: patientId!,
@@ -206,19 +150,7 @@ function AppointmentFormScreen() {
       clearDraft();
       // دفعة مقدّمة (إن كُتبت): تُربط بخطة العلاج التي ضُمّت إليها بنود الموعد
       const adv = advance.value > 0 ? advance.result() : null;
-      if (adv) {
-        const first = [...ids][0];
-        const planOfFirst = first ? useClinic.getState().plans.find((p) => p.items.some((i) => i.id === first))?.id : undefined;
-        useClinic.getState().addPayment({
-          patientId: patientId!,
-          date: todayISO(),
-          amount: adv.amount,
-          foreign: adv.foreign,
-          note: "دفعة عند الحجز",
-          planId: planOfFirst ?? target,
-          apptId,
-        });
-      }
+      if (adv) addAdvancePayment({ adv, ids, target, patientId: patientId!, apptId });
       // حُجز من قائمة الانتظار: يُعلَّم محجوزًا الآن فقط (بعد حفظ الموعد فعلًا)
       if (params.waitId) setWaitStatus(params.waitId, "booked");
     }
@@ -268,26 +200,6 @@ function AppointmentFormScreen() {
     if (pick) st.updateAppointment(apptId, { planItemIds: [pick.item.id], teeth: teeth.length ? teeth : itemTeeth(pick.item) });
   };
 
-  /** تحذيرات قبل التثبيت: تعارض وقت، وتركيب تاج قبل وصول طلب المخبر */
-  const warnings = (): { title: string; msg: string; ok: string }[] => {
-    const out: { title: string; msg: string; ok: string }[] = [];
-    const c = findConflicts();
-    if (c.length) out.push({ title: "تعارض في الوقت", msg: c.slice(0, 3).map((x) => `• ${describeClash(x)}`).join("\n"), ok: "حجز رغم التعارض" });
-    const proc = procOf();
-    const fitting = /تركيب/.test(proc) && /تاج|جسر|تلبيس|تيجان/.test(proc);
-    if (fitting && patientId) {
-      const labs = useExtras.getState().labOrders.filter((l) => l.patientId === patientId && l.status !== "fitted");
-      if (!labs.some((l) => l.status === "received")) {
-        out.push({
-          title: "المخبر",
-          msg: labs.length ? "طلب المخبر لم يصل بعد، ولا يُنصح بحجز التركيب قبل وصوله." : "لا يوجد طلب مخبر لهذا المريض. هل أرسلت العمل للمخبر؟",
-          ok: "حجز رغم ذلك",
-        });
-      }
-    }
-    return out;
-  };
-
   const save = () => {
     if (!patientId) {
       setTried(true);
@@ -305,7 +217,7 @@ function AppointmentFormScreen() {
       toast("اكتب سعر الدولار ليُحسب مبلغ الدفعة.", "warn");
       return;
     }
-    const list = warnings();
+    const list = apptWarnings(findConflicts(), procOf(), patientId);
     const step = (i: number) => {
       if (i >= list.length) return doSave();
       const w = list[i];
@@ -359,71 +271,22 @@ function AppointmentFormScreen() {
       subtitle="العيادة الخاصة"
       back
       overlay={
-        <View
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: Clr.surface,
-            borderTopWidth: 1,
-            borderTopColor: Clr.line,
-            paddingHorizontal: 16,
-            paddingTop: 10,
-            paddingBottom: Math.max(insets.bottom, 10),
-          }}
-        >
-          {!existing && (!patientId || !date || !startTime) ? (
-            <Text className="text-xs text-muted mb-2" numberOfLines={1}>
-              {`ينقص: ${[!patientId ? "المريض" : null, !date || !startTime ? "اليوم والوقت" : null].filter(Boolean).join("، ")}`}
-            </Text>
-          ) : null}
-          <View className="flex-row gap-2">
-            <View className="flex-1">
-              <Button label="حفظ الموعد" icon="checkmark" type="private" onPress={save} />
-            </View>
-            {!existing ? <Button label="للانتظار" icon="hourglass-outline" variant="soft" onPress={saveToWaitlist} /> : null}
-            {patient && date && startTime ? (
-              <Button
-                label="للتقويم"
-                icon="calendar-outline"
-                variant="soft"
-                onPress={() => addToPhoneCalendar({ title: `${patient.name} — ${procedure}`, date, startTime, durationMin: duration, notes: notes.trim() || undefined })}
-              />
-            ) : null}
-            {existing ? <Button label="حذف" variant="danger" icon="trash-outline" onPress={confirmDelete} /> : null}
-          </View>
-        </View>
+        <SaveBar
+          existing={!!existing}
+          patient={patient}
+          patientId={patientId}
+          date={date}
+          startTime={startTime}
+          procedure={procedure}
+          duration={duration}
+          notes={notes}
+          onSave={save}
+          onWait={saveToWaitlist}
+          onDelete={confirmDelete}
+        />
       }
     >
-      <Card accent="private">
-        <FieldRow label="المريض">
-          <Pressable
-            onPress={() => setPickOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel={patient ? `المريض: ${patient.name}` : "اختيار المريض"}
-            className="flex-row items-center gap-3 bg-slate-50 border border-line rounded-xl px-3.5 py-3"
-            style={tried && !patientId ? { borderColor: Clr.bad, borderWidth: 2 } : undefined}
-          >
-            <View className="w-8 h-8 rounded-full bg-private-soft items-center justify-center">
-              <Text w="bold" className="text-private-ink">
-                {patient ? initial(patient.name) : "؟"}
-              </Text>
-            </View>
-            <Text className="flex-1" w={patient ? "semi" : "regular"} style={{ color: patient ? Clr.ink : Clr.faint }}>
-              {patient?.name ?? "اختر مريضًا"}
-            </Text>
-            <Ionicons name="chevron-down" size={18} color={Clr.faint} />
-          </Pressable>
-          {tried && !patientId ? (
-            <Text accessibilityRole="alert" className="text-xs text-danger mt-1">
-              اختر المريض صاحب الموعد
-            </Text>
-          ) : null}
-        </FieldRow>
-        {patient ? <MedicalAlertBar patient={patient} /> : null}
-        <WarningLines lines={patient ? procedureWarnings(patientFlags(patient), procedure) : []} />
-      </Card>
+      <PatientCard patient={patient} patientId={patientId} tried={tried} procedure={procedure} onPick={() => setPickOpen(true)} />
 
       {patient ? <PatientStatusHeader patientId={patient.id} /> : null}
 
@@ -453,30 +316,7 @@ function AppointmentFormScreen() {
         </Card>
       )}
 
-      <Section title="٢. نوع الإجراء" badge={procedure.trim() || "لم يُحدَّد"} defaultOpen={!existing || !procedure.trim()}>
-        <FieldRow label="الإجراء">
-          <View className="flex-row flex-wrap gap-2">
-            {procedures.map((p) => (
-              <Chip
-                key={p.name}
-                label={p.name}
-                selected={procedure === p.name}
-                color={TYPE_META.private.hex}
-                onPress={() => {
-                  setProcedure(p.name);
-                  setDuration(p.minutes);
-                }}
-              />
-            ))}
-          </View>
-        </FieldRow>
-        <Field label="أو اكتب إجراءً آخر" value={procedure} onChangeText={setProcedure} />
-        <Pressable onPress={() => router.push("/clinic/procedures" as never)} className="self-start mb-2" hitSlop={8}>
-          <Text w="semi" className="text-xs" style={{ color: TYPE_META.private.hex }}>
-            تعديل الإجراءات ›
-          </Text>
-        </Pressable>
-      </Section>
+      <ProcedureSection existing={!!existing} procedure={procedure} setProcedure={setProcedure} setDuration={setDuration} />
 
       {patient ? (
         <ApptPlanSection
@@ -496,69 +336,21 @@ function AppointmentFormScreen() {
         />
       ) : null}
 
-      <Section
-        title="الموعد: اليوم والوقت والمدة"
-        badge={date && startTime ? `${date} • ${fmtTime(startTime)}` : "غير محدَّد"}
-        invalid={tried && (!date || !startTime)}
-      >
-        <DateField label={existing ? "التاريخ" : "التاريخ (يلزم عند التثبيت)"} value={date} onChange={(v) => v && setDate(v)} placeholder="اختر التاريخ" />
-        <TimeField label={endTime ? `الوقت (ينتهي ${fmtTime(endTime)})` : "الوقت (يلزم عند التثبيت)"} value={startTime} onChange={setStartTime} />
-        <FieldRow label="المدة بالدقائق">
-          <View className="flex-row flex-wrap gap-2">
-            {DURATIONS.map((d) => (
-              <Chip key={d} label={`${d}`} selected={duration === d} color={TYPE_META.private.hex} onPress={() => setDuration(d)} />
-            ))}
-          </View>
-        </FieldRow>
-      </Section>
+      <WhenSection existing={!!existing} tried={tried} date={date} setDate={setDate} startTime={startTime} setStartTime={setStartTime} endTime={endTime} duration={duration} setDuration={setDuration} />
 
-      <Section title={existing ? "ملاحظات والحالة" : "ملاحظات"} badge={notes.trim().slice(0, 24) || "لا ملاحظات"} defaultOpen={!!existing || !!notes.trim()}>
-        <DictateField label="ملاحظات" value={notes} onChangeText={setNotes} multiline />
-        {existing ? (
-          <FieldRow label="الحالة">
-            <View className="flex-row flex-wrap gap-2">
-              {(Object.keys(STATUS_META) as AppointmentStatus[]).map((s) => (
-                <Chip key={s} label={STATUS_META[s].label} selected={status === s} color={STATUS_META[s].hex} onPress={() => setStatus(s)} />
-              ))}
-            </View>
-          </FieldRow>
-        ) : null}
-      </Section>
+      <NotesSection existing={!!existing} notes={notes} setNotes={setNotes} status={status} setStatus={setStatus} />
 
-      {!existing && patient ? (
-        <Section title="دفعة مقدّمة (اختياري)" badge={advance.value > 0 ? "مُدخلة" : "بلا دفعة"} defaultOpen={advance.value > 0}>
-          <Text className="text-xs text-muted mb-2">تُسجَّل في حساب المريض وتُربط بخطة العلاج أعلاه.</Text>
-          <MoneyField label="المبلغ" m={advance} />
-        </Section>
-      ) : null}
+      {!existing && patient ? <AdvanceSection advance={advance} /> : null}
 
-      <Sheet visible={pickOpen} onClose={() => setPickOpen(false)} title="اختر المريض">
-        <Field value={q} onChangeText={setQ} placeholder="بحث بالاسم أو الهاتف" />
-        {list.length === 0 ? (
-          <EmptyState icon="people-outline" title="لا يوجد مرضى" hint="أضف مريضًا من شاشة العيادة" />
-        ) : (
-          list.map((p) => (
-            <Pressable
-              key={p.id}
-              onPress={() => {
-                setPatientId(p.id);
-                setPickOpen(false);
-              }}
-              className="flex-row items-center gap-3 py-2.5 border-b border-line"
-            >
-              <View className="w-9 h-9 rounded-full bg-private-soft items-center justify-center">
-                <Text w="bold" className="text-private-ink">
-                  {initial(p.name)}
-                </Text>
-              </View>
-              <Text w="semi" className="flex-1">
-                {p.name}
-              </Text>
-              {patientId === p.id ? <Ionicons name="checkmark-circle" size={20} color={TYPE_META.private.hex} /> : null}
-            </Pressable>
-          ))
-        )}
-      </Sheet>
+      <PatientPickSheet
+        visible={pickOpen}
+        onClose={() => setPickOpen(false)}
+        patientId={patientId}
+        onPick={(id) => {
+          setPatientId(id);
+          setPickOpen(false);
+        }}
+      />
       {endoPrompt.node}
     </Screen>
   );

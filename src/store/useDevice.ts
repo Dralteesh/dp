@@ -8,7 +8,13 @@ type DeviceState = {
   lastBackupAt?: number;
   /** وضع الخصوصية: إخفاء الأرقام المالية في الرئيسية والمالية والخطط (لهذا الجهاز فقط) */
   hideMoney?: boolean;
-  set: (patch: Partial<Pick<DeviceState, "lockEnabled" | "lastBackupAt" | "hideMoney">>) => void;
+  /** منع لقطات الشاشة في شاشات العيادة والمال (الافتراضي: مفعّل) */
+  secureScreens?: boolean;
+  /** إخفاء أسماء المرضى والذمم من إشعارات العيادة على شاشة القفل (الافتراضي: مفعّل) */
+  hideClinicOnLock?: boolean;
+  /** مدة الغياب بالثواني قبل أن يُطلب القفل ثانية (0 = فورًا). الافتراضي 30 */
+  lockDelaySec?: number;
+  set: (patch: Partial<Pick<DeviceState, "lockEnabled" | "lockDelaySec" | "lastBackupAt" | "hideMoney" | "secureScreens" | "hideClinicOnLock">>) => void;
 };
 
 export const useDevice = create<DeviceState>()(
@@ -20,7 +26,7 @@ export const useDevice = create<DeviceState>()(
     {
       name: "dp.device.v1",
       storage,
-      partialize: (s) => ({ lockEnabled: s.lockEnabled, lastBackupAt: s.lastBackupAt, hideMoney: s.hideMoney }),
+      partialize: (s) => ({ lockEnabled: s.lockEnabled, lockDelaySec: s.lockDelaySec, lastBackupAt: s.lastBackupAt, hideMoney: s.hideMoney, secureScreens: s.secureScreens, hideClinicOnLock: s.hideClinicOnLock }),
     },
   ),
 );

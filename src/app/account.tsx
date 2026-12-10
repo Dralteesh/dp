@@ -11,12 +11,13 @@ import { Skull, type SkullMood } from "@/components/brand/Skull";
 import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
-import { getOwner, setOwner, wipeLocal } from "@/lib/cloudSync";
+import { countPending, getOwner, setOwner, wipeLocal } from "@/lib/cloudSync";
 import { clearLocalClinic, useOrg } from "@/lib/clinicOrg";
 import { runSync } from "@/lib/syncRunner";
 import { router } from "expo-router";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/store/useAuth";
+import { useVisibleConflicts } from "@/hooks/useVisibleConflicts";
 
 const STATUS_LABEL = {
   idle: "جاهز",
@@ -49,6 +50,22 @@ export default function AccountScreen() {
     const t = setTimeout(() => setParty(false), 3000);
     return () => clearTimeout(t);
   }, [status]);
+
+  // التغييرات المحلية التي لم تُرفع بعد (تُحسب بعد كل مزامنة وعند فتح الشاشة)
+  const [pending, setPending] = useState<number | null>(null);
+  const uid = session?.user.id;
+  useEffect(() => {
+    if (!uid || status === "syncing") return;
+    let off = false;
+    countPending(uid, useOrg.getState().active()?.id ?? null)
+      .then((n) => !off && setPending(n))
+      .catch(() => !off && setPending(null));
+    return () => {
+      off = true;
+    };
+  }, [uid, status, lastSyncAt]);
+
+  const conflicts = useVisibleConflicts();
 
   const claimDevice = async (userId: string) => {
     const owner = await getOwner();
@@ -190,6 +207,16 @@ export default function AccountScreen() {
           {STATUS_LABEL[status]}
           {lastSyncAt ? ` • ${new Date(lastSyncAt).toLocaleTimeString("ar")}` : ""}
         </Text>
+        {pending != null ? (
+          <Text className="text-muted text-sm mt-1">
+            {pending === 0 ? "لا تغييرات معلّقة" : `تغييرات معلّقة لم تُرفع: ${pending}`}
+          </Text>
+        ) : null}
+        {conflicts.length > 0 ? (
+          <View className="mt-2">
+            <Button label={`تعارضات المزامنة (${conflicts.length})`} variant="soft" small icon="sync" onPress={() => router.push("/sync-conflicts" as never)} />
+          </View>
+        ) : null}
         {syncError ? <Text className="text-danger text-sm mt-1">{syncError}</Text> : null}
         <View className="h-3" />
         <Button

@@ -20,12 +20,17 @@ export const CLINIC_KEYS = [
 /** بيانات العيادة الإضافية (store منفصل: useExtras) */
 export const EXTRAS_KEYS = ["priceList", "packages", "waitlist", "sterilization", "orthoCases", "consents", "installPlans", "labOrders", "perioCharts", "dentalExams", "invoices"] as const;
 
+/** سجلات النوم (store منفصل: useSleep). تُضاف كحقل اختياري كي تبقى النسخ القديمة صالحة */
+export const SLEEP_KEYS = ["logs"] as const;
+
 export type BackupData = {
   planner: Record<(typeof PLANNER_KEYS)[number], unknown[]>;
   clinic: Record<(typeof CLINIC_KEYS)[number], unknown[]>;
   /** قد يغيب في نسخ قديمة */
   extras: Record<(typeof EXTRAS_KEYS)[number], unknown[]>;
   alarms: unknown[];
+  /** سجلات النوم؛ يغيب في النسخ القديمة (فلا تُمسح سجلات الهاتف عند استعادتها) */
+  sleep?: unknown[];
   settings: Record<string, unknown>;
 };
 
@@ -45,6 +50,7 @@ export function makeBackup(
   settings: Record<string, unknown>,
   extras: Partial<Record<string, unknown>> = {},
   now: Date = new Date(),
+  sleep?: unknown,
 ): Backup {
   const p = {} as BackupData["planner"];
   for (const k of PLANNER_KEYS) p[k] = items(planner[k]);
@@ -56,7 +62,7 @@ export function makeBackup(
     app: BACKUP_APP,
     version: BACKUP_VERSION,
     exportedAt: now.toISOString(),
-    data: { planner: p, clinic: c, extras: x, alarms: items(alarms), settings },
+    data: { planner: p, clinic: c, extras: x, alarms: items(alarms), ...(Array.isArray(sleep) ? { sleep: items(sleep) } : {}), settings },
   };
 }
 
@@ -76,7 +82,7 @@ export function parseBackup(text: string): { ok: true; backup: Backup } | { ok: 
   const at = new Date(String(raw.exportedAt));
   return {
     ok: true,
-    backup: makeBackup(d.planner, d.clinic, d.alarms, isObj(d.settings) ? d.settings : {}, isObj(d.extras) ? d.extras : {}, isNaN(at.getTime()) ? new Date(0) : at),
+    backup: makeBackup(d.planner, d.clinic, d.alarms, isObj(d.settings) ? d.settings : {}, isObj(d.extras) ? d.extras : {}, isNaN(at.getTime()) ? new Date(0) : at, d.sleep),
   };
 }
 
@@ -97,5 +103,6 @@ export function backupCounts(b: Backup): { label: string; n: number }[] {
     { label: "فواتير", n: b.data.extras.invoices.length },
     { label: "أحداث", n: b.data.planner.events.length },
     { label: "مهام", n: b.data.planner.tasks.length },
+    { label: "سجلات نوم", n: b.data.sleep?.length ?? 0 },
   ];
 }

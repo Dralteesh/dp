@@ -18,6 +18,7 @@ import {
 import { AppSync } from "@/components/AppSync";
 import { ThemeRoot } from "@/components/ThemeRoot";
 import { LockGate } from "@/components/LockGate";
+import { ScreenGuard } from "@/components/ScreenGuard";
 import { CloudSync } from "@/components/CloudSync";
 import { SkullSplash } from "@/components/brand/SkullSplash";
 import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
@@ -195,6 +196,7 @@ export default function RootLayout() {
       <QuickAddSheet />
       <ToastHost />
       <LockGate />
+      <ScreenGuard />
       {SHOW_MASCOTS ? <SkullSplash /> : null}
       </ThemeRoot>
     </GestureHandlerRootView>

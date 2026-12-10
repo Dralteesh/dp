@@ -69,10 +69,13 @@ export const clearLocalClinic = () => AsyncStorage.removeItem(LOCAL_KEY);
 export const setLocalClinic = (id: string) => AsyncStorage.setItem(LOCAL_KEY, id);
 
 // ── دوال الخادم (RPC) ──
+type MemberRow = { member_uid: string; member_role: Member["role"]; display_name?: string | null; email?: string | null };
+type AuditDbRow = { at: AuditRow["at"]; who: AuditRow["who"]; table_name: string; action: AuditRow["action"]; label: AuditRow["label"] };
+
 export async function listMembers(clinicId: string): Promise<Member[]> {
   const { data, error } = await supabase.rpc("clinic_member_list", { cid: clinicId });
   if (error) throw error;
-  return ((data as any[]) ?? []).map((m) => ({ uid: m.member_uid, role: m.member_role, name: m.display_name || "", email: m.email ?? null }));
+  return ((data as MemberRow[] | null) ?? []).map((m) => ({ uid: m.member_uid, role: m.member_role, name: m.display_name || "", email: m.email ?? null }));
 }
 
 export async function createInvite(clinicId: string, role: Exclude<ClinicRole, "owner">, days = 7): Promise<string> {
@@ -108,7 +111,7 @@ export type AuditRow = { at: string; who: string; table: string; action: "create
 const TABLE_LABEL: Record<string, string> = {
   clinic_patients: "مريض", clinic_appointments: "موعد", clinic_sessions: "جلسة", clinic_payments: "دفعة", clinic_drugs: "دواء",
   clinic_prescriptions: "وصفة", clinic_inventory: "مخزون", clinic_stock_moves: "حركة مخزون", clinic_treatment_plans: "خطة علاج",
-  clinic_expenses: "مصروف", clinic_price_list: "سعر", clinic_packages: "حزمة", clinic_waitlist: "انتظار", clinic_sterilization: "تعقيم",
+  clinic_expenses: "مصروف", clinic_price_list: "سعر", clinic_packages: "حزمة", clinic_waitlist: "انتظار", clinic_sterilization: "تعقيم", clinic_settings: "إعدادات العيادة", clinic_members: "عضو", clinic_invites: "دعوة",
   clinic_ortho_cases: "ملف تقويم", clinic_consents: "موافقة", clinic_install_plans: "أقساط", clinic_lab_orders: "طلب مخبر",
   clinic_perio_charts: "مخطط لثة", clinic_dental_exams: "فحص", clinic_invoices: "فاتورة",
 };
@@ -118,7 +121,7 @@ export const ACTION_LABEL = { create: "أضاف", update: "عدّل", delete: "�
 export async function listAudit(clinicId: string, limit = 50): Promise<AuditRow[]> {
   const { data, error } = await supabase.rpc("clinic_audit_list", { cid: clinicId, lim: limit });
   if (error) throw error;
-  return ((data as any[]) ?? []).map((r) => ({ at: r.at, who: r.who, table: r.table_name, action: r.action, label: r.label }));
+  return ((data as AuditDbRow[] | null) ?? []).map((r) => ({ at: r.at, who: r.who, table: r.table_name, action: r.action, label: r.label }));
 }
 
 export async function renameClinic(clinicId: string, name: string): Promise<void> {

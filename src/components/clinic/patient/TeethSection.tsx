@@ -1,0 +1,97 @@
+import { View } from "react-native";
+import { Odontogram } from "@/components/Odontogram";
+import { AffectedTeethTable } from "@/components/clinic/AffectedTeethTable";
+import { ToothPanel } from "@/components/clinic/ToothPanel";
+import { SectionHeader } from "@/components/ui/EmptyState";
+import { Text } from "@/components/ui/Text";
+import { TOOTH_STATUS } from "@/constants/clinic";
+import { useClinic } from "@/store/useClinic";
+import type { ClinicSession, Patient, ToothStatus } from "@/types";
+
+type Props = {
+  patient: Patient;
+  sessions: ClinicSession[];
+  rwPat: boolean;
+  tooth?: string;
+  onSelectTooth: (t: string | undefined) => void;
+  /** «إضافة جلسة» من لوحة السن: يفتح نافذة الجلسة بالسن محدّدًا */
+  onAddSession: (tooth: string) => void;
+  toothCount: number;
+};
+
+export function TeethSection({ patient, sessions, rwPat, tooth, onSelectTooth, onAddSession, toothCount }: Props) {
+  const updatePatient = useClinic((s) => s.updatePatient);
+  const setTooth = useClinic((s) => s.setTooth);
+
+  return (
+    <View className="mt-4">
+      <Odontogram
+        teeth={patient.teeth}
+        selected={tooth}
+        onSelect={onSelectTooth}
+        birthYear={patient.birthYear}
+        dentition={patient.dentition}
+        onDentitionChange={rwPat ? (d) => updatePatient(patient.id, { dentition: d }) : undefined}
+        marks={patient.toothMarks}
+        bridges={patient.bridges}
+        onBridgesChange={rwPat ? (b) => updatePatient(patient.id, { bridges: b }) : undefined}
+      />
+
+      {tooth ? (
+        <ToothPanel
+          patient={patient}
+          tooth={tooth}
+          sessions={sessions}
+          readOnly={!rwPat}
+          onSetStatus={(st) => setTooth(patient.id, tooth, st)}
+          onToggleMark={(mk) => {
+            const all = { ...(patient.toothMarks ?? {}) };
+            const cur = all[tooth] ?? [];
+            const next = cur.includes(mk) ? cur.filter((x) => x !== mk) : [...cur, mk];
+            if (next.length) all[tooth] = next;
+            else delete all[tooth];
+            updatePatient(patient.id, { toothMarks: all });
+          }}
+          onSaveNote={(note) => {
+            const notes = { ...(patient.toothNotes ?? {}) };
+            if (note) notes[tooth] = note;
+            else delete notes[tooth];
+            updatePatient(patient.id, { toothNotes: notes });
+          }}
+          onAddSession={() => onAddSession(tooth)}
+        />
+      ) : (
+        <>
+          <SectionHeader title="اختر سنًا" />
+          <Text className="text-muted">اضغط على أي سن في المخطط أعلاه لعرض حالته وسجل علاجه وملاحظاته.</Text>
+        </>
+      )}
+
+      <AffectedTeethTable patient={patient} onPick={onSelectTooth} />
+
+      {toothCount > 0 ? (
+        <>
+          <SectionHeader title="ملخص الحالات" />
+          <View className="flex-row flex-wrap gap-2">
+            {(Object.keys(TOOTH_STATUS) as ToothStatus[]).map((s) => {
+              const list = Object.entries(patient.teeth)
+                .filter(([, v]) => v === s)
+                .map(([k]) => k);
+              if (list.length === 0) return null;
+              return (
+                <View key={s} className="rounded-xl px-3 py-2" style={{ backgroundColor: TOOTH_STATUS[s].soft }}>
+                  <Text w="bold" className="text-xs" style={{ color: TOOTH_STATUS[s].hex }}>
+                    {TOOTH_STATUS[s].label}
+                  </Text>
+                  <Text className="text-sm" style={{ color: TOOTH_STATUS[s].hex }}>
+                    {list.sort().join("، ")}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
+}

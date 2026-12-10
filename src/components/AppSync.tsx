@@ -35,6 +35,7 @@ export function AppSync() {
   const clinicSessions = useClinic((s) => s.sessions);
   const clinicPayments = useClinic((s) => s.payments);
   const lastBackupAt = useDevice((s) => s.lastBackupAt);
+  const hideClinicOnLock = useDevice((s) => s.hideClinicOnLock);
   // تحديث الطقس يعيد جدولة المنبّهات المرتبطة به (تقديم الرنين قبل المطر مثلًا)
   const weatherCache = useWeather((s) => s.cache);
 
@@ -86,7 +87,7 @@ export function AppSync() {
     },
     // prayerDone/prayerSnooze: لا تُقرأ هنا لكنها تعيد الجدولة عند تغيّرها (syncNotifications تقرؤها من المتجر)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [agenda, tasks, settings, alarms, countdowns, prayerDone, prayerSnooze, weatherCache, clinicSessions, clinicPayments, lastBackupAt],
+    [agenda, tasks, settings, alarms, countdowns, prayerDone, prayerSnooze, weatherCache, clinicSessions, clinicPayments, lastBackupAt, hideClinicOnLock],
   );
 
   // تحديث الطقس عند الفتح وعند العودة للواجهة (لتنبيهات المطر والمنبّهات المرتبطة)

@@ -99,11 +99,13 @@ src/
 - **تشفير محلي:** `lib/secureStore.ts` (واجهة `secureStateStorage`) + `lib/vault.ts` (seal/open نقي). مفتاح عشوائي 32 بايت في **Android Keystore** (`expo-secure-store`)، القيم تُحفظ `enc1:...`، الكتابات تُجمَّع ~200ms وتُفرَّغ عند الخلفية (`flushSecure`). القيم القديمة غير المشفّرة تُقرأ ثم تُعاد مشفّرة. عند فشل فك التشفير تُحفظ نسخة خام في `<key>.unreadable` ولا يُفقد شيء. `peekSecure` لقراءة بلا آثار (للودجتات).
 - **قفل التطبيق:** `components/LockGate` (بصمة/رمز الهاتف).
 - **نسخ احتياطي:** `lib/backup.ts` + `lib/backupFormat.ts` (تحقق نقي من الصيغة)؛ تصدير ملف JSON، **مشفّر بكلمة مرور اختيارية** (`lib/cryptoText.ts`: PBKDF2-SHA256 + تشفير موثّق)، ولا يُترك ملف المرضى في الكاش بعد المشاركة. نسخة العدّادات المشفّرة: `lib/countdown/backup.ts`.
-- **مزامنة سحابية اختيارية:** `lib/cloudSync.ts` + `components/CloudSync` + `lib/supabase.ts` (مفتاح publishable، الحماية الفعلية بسياسات RLS). كل شريحة (slice) تُرفع صفوفًا `{id, data(jsonb), deleted, updated_at}`؛ عند تعديل محلي وسحابي معًا يُدمج حقلًا بحقل (`lib/syncMerge.ts`). لقطة المزامنة تُقرأ/تُكتب عبر التخزين المشفّر. **حقول جديدة داخل الكائنات تُزامَن تلقائيًا** لأن الصف كائن كامل.
+- **مزامنة سحابية اختيارية:** `lib/cloudSync.ts` (+ `lib/listSlice.ts`: شريحة القوائم والحقول المحلية فقط، و`lib/syncPlan.ts`: قرارات السحب والرفع النقية `planPull`/`planPush`/`sendRows`) + `components/CloudSync` + `lib/supabase.ts` (مفتاح publishable، الحماية الفعلية بسياسات RLS). كل شريحة (slice) تُرفع صفوفًا `{id, data(jsonb), deleted, updated_at}`؛ عند تعديل محلي وسحابي معًا يُدمج حقلًا بحقل (`lib/syncMerge.ts`). لقطة المزامنة تُقرأ/تُكتب عبر التخزين المشفّر. **حقول جديدة داخل الكائنات تُزامَن تلقائيًا** لأن الصف كائن كامل.
 - **استيراد قديم:** `lib/legacyImport.ts` (JSON من برنامج العيادة السابق)، شاشة `clinic/import`.
 
 ## 8) قاعدة البيانات (Supabase) — `supabase/migrations`
 `0001` (مُعاد بناؤه): `profiles`, `planner_events|tasks|notes|alarms`, `clinic_patients|appointments|sessions|payments`. `0003` سحب صلاحيات anon من جداول العيادة. `0004` أدوية/وصفات/مخزون/حركات. `0005` خطط العلاج. `0006` مصاريف. `0007` قائمة الأسعار/الانتظار/التعقيم. `0008` تقويم/موافقات/أقساط/مخبر. `0009` لثة/فحوص/فواتير. `0010` مزامنة النوم/الصلاة/القرآن/الطقس. `0011` `countdowns`. (لا يوجد `0002` في المجلد.) أي حقل جديد في الكائنات لا يحتاج هجرة لأن البيانات jsonb؛ الهجرة مطلوبة فقط لجدول جديد.
+
+**الفهرس الكامل (0001–0020)، والنسخ الاحتياطي قبل أي ترحيل، والتراجع، وإضافة ترحيل جديد: `supabase/README-AR.md`.** (`scripts/test-migrations.ts` يفشل إن نسيتَ توثيق ترحيل.)
 
 > **تعدد المستخدمين:** ترحيل `0013_clinics.sql` أضاف العيادات والأعضاء والأدوار (المرحلتان 1 و2: المفتاح `(clinic_id,id)`، `lib/clinicOrg.ts`، `lib/syncRunner.ts`، شاشة `clinic-members`). التفاصيل والمراحل في `MULTIUSER-AR.md`.
 

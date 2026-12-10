@@ -1,0 +1,201 @@
+import { Clr } from "@/design/ui";
+import { Pressable } from "@/components/ui/Press";
+import { Alert, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { useExtras } from "@/store/useExtras";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Text } from "@/components/ui/Text";
+import { TYPE_META } from "@/constants/shiftTypes";
+import { addDays, toISO } from "@/lib/dates";
+import { fmtMoneyP } from "@/lib/privacy";
+import { type MoneyTarget } from "@/components/clinic/EditMoneySheet";
+import { buildItems } from "@/app/clinic/installments";
+import { useClinic } from "@/store/useClinic";
+import type { PlanFin } from "@/lib/planFinance";
+import type { Patient, TreatmentPlan } from "@/types";
+import type { CostEdit } from "./types";
+import { PlanItemRow } from "./PlanItemRow";
+
+type Props = {
+  plan: TreatmentPlan;
+  f: PlanFin | undefined;
+  patient: Patient;
+  currency: string;
+  canPlan: boolean;
+  canExp: boolean;
+  expanded: boolean;
+  onToggleMore: () => void;
+  onPay: () => void;
+  onDiscount: () => void;
+  onExpense: () => void;
+  onPackage: () => void;
+  onAddItem: () => void;
+  onDone: (planId: string, itemId: string) => void;
+  onEditCost: (c: CostEdit) => void;
+  onEditMoney: (t: MoneyTarget) => void;
+};
+
+export function PlanCard({ plan, f, patient, currency, canPlan, canExp, expanded, onToggleMore, onPay, onDiscount, onExpense, onPackage, onAddItem, onDone, onEditCost, onEditMoney }: Props) {
+  const router = useRouter();
+  const payments = useClinic((s) => s.payments);
+  const removePlan = useClinic((s) => s.removePlan);
+  const installPlans = useExtras((s) => s.installPlans);
+  const addInstallPlan = useExtras((s) => s.addInstallPlan);
+  const green = TYPE_META.private.hex;
+
+  const total = f?.net ?? 0;
+  const done = plan.items.filter((i) => i.done);
+  const doneCost = f?.doneNet ?? 0;
+  const pct = plan.items.length ? Math.round((done.length / plan.items.length) * 100) : 0;
+  const planPays = payments.filter((x) => x.planId === plan.id);
+  const planPaid = f?.paid ?? 0;
+
+  return (
+    <Card className="mb-4">
+      <View className="flex-row items-center justify-between">
+        <Text w="bold" className="flex-1">
+          {plan.title}
+        </Text>
+        {canPlan ? (
+        <Pressable
+          hitSlop={10}
+          onPress={() =>
+            Alert.alert("حذف الخطة", "تُحذف الخطة فقط، أما الجلسات التي أُنجزت منها فتبقى في حساب المريض.", [
+              { text: "إلغاء", style: "cancel" },
+              { text: "حذف", style: "destructive", onPress: () => removePlan(plan.id) },
+            ])
+          }
+        >
+          <Ionicons name="trash-outline" size={18} color={Clr.bad} />
+        </Pressable>
+        ) : null}
+      </View>
+      <Text className="text-xs text-muted mt-1">
+        {done.length}/{plan.items.length} منجز • الصافي {fmtMoneyP(total, currency)}{f && f.discount > 0 ? ` (خصم ${fmtMoneyP(f.discount, currency)})` : ""} • المنجز {fmtMoneyP(doneCost, currency)}
+      </Text>
+      <View className="h-2 rounded-full bg-slate-100 mt-2 mb-3 overflow-hidden">
+        <View style={{ width: `${pct}%`, height: 8, backgroundColor: green }} />
+      </View>
+      <View className="flex-row items-center gap-3 mb-2">
+        <View className="flex-1">
+          <Text className="text-xs text-muted">
+            المدفوع لهذه الخطة <Text w="bold" className="text-xs" style={{ color: Clr.good }}>{fmtMoneyP(planPaid, currency)}</Text> • المتبقي من قيمتها{" "}
+            <Text w="bold" className="text-xs" style={{ color: total - planPaid > 0 ? Clr.bad : Clr.good }}>{fmtMoneyP(Math.max(0, total - planPaid), currency)}</Text>
+          </Text>
+        </View>
+        <Button
+          small
+          label="دفعة"
+          icon="cash-outline"
+          variant="soft"
+          type="private"
+          onPress={onPay}
+        />
+      </View>
+      {f && f.expenses > 0 ? (
+        <Text className="text-xs text-muted mb-1">
+          مصاريف الخطة {fmtMoneyP(f.expenses, currency)} • الربح {fmtMoneyP(f.profit, currency)}
+        </Text>
+      ) : null}
+      {/* الإجراءات الثانوية مطويّة حتى لا تتكدّس الأزرار؛ دفعة وبنود الخطة تبقى ظاهرة */}
+      <Pressable
+        onPress={() => onToggleMore()}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: expanded }}
+        className="flex-row items-center gap-1 mb-2 self-start py-1"
+      >
+        <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={16} color={Clr.accent} />
+        <Text w="semi" className="text-sm" style={{ color: Clr.accent }}>
+          {expanded ? "إخفاء الإجراءات" : "المزيد: خصم، مصروف، تقسيط، حزمة، فاتورة"}
+        </Text>
+      </Pressable>
+      {expanded ? (
+      <View className="flex-row flex-wrap gap-2 mb-2">
+        {canPlan ? (
+        <Button
+          small
+          label="خصم"
+          icon="pricetag-outline"
+          variant="outline"
+          onPress={onDiscount}
+        />
+        ) : null}
+        {canExp ? (
+        <Button
+          small
+          label="مصروف"
+          icon="flask-outline"
+          variant="outline"
+          onPress={onExpense}
+        />
+        ) : null}
+        {f && f.remaining > 0 ? (
+          <Button
+            small
+            label="تقسيط المتبقي"
+            icon="calendar-outline"
+            variant="outline"
+            onPress={() => router.push({ pathname: "/clinic/installments", params: { patientId: patient.id, planId: plan.id, amount: String(Math.round(f.remaining)), title: plan.title } } as never)}
+          />
+        ) : null}
+        {canPlan ? <Button small label="حزمة" icon="gift-outline" variant="outline" onPress={onPackage} /> : null}
+        <Button small label="فاتورة" icon="receipt-outline" variant="outline" onPress={() => router.push({ pathname: "/clinic/invoices", params: { patientId: patient.id, planId: plan.id } } as never)} />
+      </View>
+      ) : null}
+      {f && f.remaining > 0 && !installPlans.some((x) => x.treatmentPlanId === plan.id) ? (
+        <View className="rounded-xl bg-slate-50 border border-line p-3 mb-2">
+          <Text className="text-xs text-muted mb-2">اقتراح: قسّط المتبقي {fmtMoneyP(f.remaining, currency)} على 3 أقساط شهرية، وتُسجَّل دفعاتها على هذه الخطة.</Text>
+          <View className="self-start">
+            <Button
+              small
+              label="أنشئ 3 أقساط"
+              icon="calendar-outline"
+              variant="soft"
+              type="private"
+              onPress={() =>
+                addInstallPlan({
+                  patientId: patient.id,
+                  title: `تقسيط: ${plan.title}`,
+                  items: buildItems(Math.round(f.remaining), 3, addDays(toISO(new Date()), 30)),
+                  treatmentPlanId: plan.id,
+                })
+              }
+            />
+          </View>
+        </View>
+      ) : null}
+      {planPays.map((x) => (
+        <Pressable
+          key={x.id}
+          onPress={() => onEditMoney({ kind: "payment", id: x.id })}
+          className="flex-row items-center justify-between py-1"
+        >
+          <Text className="text-xs text-muted">
+            {x.date}
+            {x.note ? ` • ${x.note}` : ""}
+          </Text>
+          <Text w="semi" className="text-xs" style={{ color: Clr.good }}>
+            {x.amount < 0 ? "−" : "+"}{fmtMoneyP(Math.abs(x.amount), currency)}
+          </Text>
+        </Pressable>
+      ))}
+
+      {plan.items.map((it, n) => (
+        <PlanItemRow key={it.id} plan={plan} it={it} n={n} f={f} patientId={patient.id} currency={currency} canPlan={canPlan} onDone={onDone} onEditCost={onEditCost} />
+      ))}
+      {canPlan ? (
+      <View className="mt-2">
+        <Button
+          label="إضافة بند"
+          icon="add"
+          variant="soft"
+          small
+          onPress={onAddItem}
+        />
+      </View>
+      ) : null}
+    </Card>
+  );
+}

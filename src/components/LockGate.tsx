@@ -7,9 +7,8 @@ import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { appTitle, useAppTitle } from "@/lib/branding";
+import { shouldLock } from "@/lib/lockPolicy";
 import { useDevice } from "@/store/useDevice";
-
-const GRACE_MS = 30_000; // لا نقفل إن غادر التطبيق أقل من هذه المدة
 
 /** قفل التطبيق ببصمة الوجه/الإصبع أو رمز/نمط الهاتف. لا يحجب شاشة رنين المنبّه. */
 export function LockGate() {
@@ -71,7 +70,8 @@ export function LockGate() {
       } else if (s === "active") {
         const t = leftAt.current;
         leftAt.current = null;
-        if (t && Date.now() - t > GRACE_MS) {
+        // المهلة قابلة للضبط في «الأمان» (تُقرأ لحظة العودة فيسري تغييرها فورًا)
+        if (shouldLock(t, Date.now(), useDevice.getState().lockDelaySec)) {
           setLocked(true);
           unlock();
         }

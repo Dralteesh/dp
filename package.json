@@ -8,7 +8,7 @@
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
     "gen:character": "node scripts/gen-character.js",
-    "test": "npx --yes tsx scripts/test-finance.ts && npx --yes tsx scripts/test-clinic.ts && npx --yes tsx scripts/test-visit.ts && bash scripts/check-storage.sh",
+    "test": "npx --yes tsx scripts/test-finance.ts && npx --yes tsx scripts/test-clinic.ts && npx --yes tsx scripts/test-visit.ts && npx --yes tsx scripts/test-sync-backup.ts && npx --yes tsx scripts/test-conflicts.ts && npx --yes tsx scripts/test-permissions.ts && npx --yes tsx scripts/test-local-only.ts && npx --yes tsx scripts/test-two-devices.ts && npx --yes tsx scripts/test-push-interrupt.ts && npx --yes tsx scripts/test-conflict-log.ts && npx --yes tsx scripts/test-backup-coverage.ts && npx --yes tsx scripts/test-screen-guards.ts && npx --yes tsx scripts/test-lock-policy.ts && npx --yes tsx scripts/test-migrations.ts && bash scripts/check-storage.sh",
     "postinstall": "node scripts/gen-pdfjs.js && node scripts/gen-quran.js"
   },
   "dependencies": {
@@ -51,6 +51,7 @@
     "expo-notifications": "~0.32.0",
     "expo-print": "~15.0.0",
     "expo-router": "~6.0.0",
+    "expo-screen-capture": "~8.0.0",
     "expo-screen-orientation": "~9.0.0",
     "expo-secure-store": "~15.0.0",
     "expo-sensors": "~15.0.0",

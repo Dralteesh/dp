@@ -89,6 +89,50 @@ jobs:
       - name: Visit planning tests
         run: npx --yes tsx scripts/test-visit.ts
 
+      # دمج المزامنة (ثلاثي الاتجاه) وصيغة النسخ الاحتياطي ورسائل الدخول: خطؤها فقدان بيانات مرضى
+      - name: Sync and backup tests
+        run: npx --yes tsx scripts/test-sync-backup.ts
+
+      # تعارض المواعيد والمناوبات (منتصف الليل، 48 ساعة، التوقيت الصيفي): خطؤها حجز مزدوج أو تحذير ناقص
+      - name: Conflict tests
+        run: npx --yes tsx scripts/test-conflicts.ts
+
+      # الواجهة يجب أن تطابق private.clinic_can في الخادم (يقرأ ترحيل SQL ويقارن كل خلية دور × جدول)
+      - name: Permissions matrix tests
+        run: npx --yes tsx scripts/test-permissions.ts
+
+      # الحقول المحلية فقط (توقيع الموافقات) لا تُرفع ولا تضيع عند الدمج
+      - name: Local-only fields tests
+        run: npx --yes tsx scripts/test-local-only.ts
+
+      # سيناريوهات جهازين (تعديل متزامن، حذف مقابل تعديل، نفس id): تقارب بلا فقد بيانات
+      - name: Two-device sync tests
+        run: npx --yes tsx scripts/test-two-devices.ts
+
+      # انقطاع الرفع في المنتصف وأخطاء RLS/الجدول المفقود: لا فقد ولا تقدّم كاذب للقطة
+      - name: Push interruption tests
+        run: npx --yes tsx scripts/test-push-interrupt.ts
+
+      # سجل تعارضات المزامنة: التسجيل والتقصير و«استعمل الأخرى» تتقارب
+      - name: Conflict log tests
+        run: npx --yes tsx scripts/test-conflict-log.ts
+
+      # كل مجموعة تُزامَن يجب أن تكون في النسخة الاحتياطية (أو مستثناة عمدًا)
+      - name: Backup coverage test
+        run: npx --yes tsx scripts/test-backup-coverage.ts
+
+      # كل شاشة عيادة محروسة بالدور (withAccess) أو مستثناة عمدًا
+      - name: Screen guards test
+        run: npx --yes tsx scripts/test-screen-guards.ts
+
+      # سياسة قفل التطبيق بعد الغياب (المهلة القابلة للضبط)
+      - name: Lock policy test
+        run: npx --yes tsx scripts/test-lock-policy.ts
+
+      # ترحيلات Supabase موثّقة ومتسلسلة، والخطرة معلَّمة
+      - name: Migrations docs test
+        run: npx --yes tsx scripts/test-migrations.ts
+
       # بيانات المرضى عبر التخزين المشفّر فقط: يفشل إن ظهر AsyncStorage مباشر في العيادة
       - name: Storage guard
         run: bash scripts/check-storage.sh

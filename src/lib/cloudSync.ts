@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { secureStateStorage, flushSecure } from "@/lib/secureStore";
 import { mergeItems, stable } from "@/lib/syncMerge";
+import { listSlice, type Slice } from "@/lib/listSlice";
+import { planPull, planPush, sendRows } from "@/lib/syncPlan";
 import { useOrg } from "@/lib/clinicOrg";
 import { omitClinic, pickClinic } from "@/lib/clinicSettings";
 import { canAccess } from "@/lib/permissions";
@@ -14,6 +16,8 @@ import { usePrayerLog } from "@/store/usePrayerLog";
 import { useQuranPrefs } from "@/store/useQuranPrefs";
 import { useSleep } from "@/store/useSleep";
 import { useWeather } from "@/store/useWeather";
+import { useSyncConflicts } from "@/store/useSyncConflicts";
+import { conflictKey, tableLabel, type SyncConflict } from "@/lib/syncConflictLog";
 import { DEFAULT_SETTINGS, useSettings } from "@/store/useSettings";
 
 /**
@@ -23,51 +27,6 @@ import { DEFAULT_SETTINGS, useSettings } from "@/store/useSettings";
  */
 
 type Item = { id: string; [k: string]: any };
-type Slice = {
-  table: string;
-  get: () => Item[];
-  merge: (upserts: Item[], removeIds: string[]) => void;
-  /** سجل وحيد لكل مستخدم (الإعدادات): في أول مزامنة بجهاز جديد تتغلّب نسخة السحابة */
-  singleton?: boolean;
-  /** true = نسخة السحابة هي المرجع دائمًا ولا يُحتفظ بتعديل محلي (لعضو لا يملك صلاحية الكتابة في هذا الجدول) */
-  cloudWins?: () => boolean;
-  /** false = لا نرفع هذا الجدول (دور العضو لا يكتب فيه؛ نتجنّب محاولة محكوم عليها بالرفض) */
-  canPush?: () => boolean;
-};
-
-function listSlice<S>(
-  table: string,
-  store: { getState: () => S; setState: (fn: (s: S) => Partial<S>) => void },
-  key: keyof S,
-  /** حقول تبقى على الجهاز ولا تُرفع للسحابة (توقيعات المرضى)، وتُحفظ محليًا عند الدمج */
-  localOnly: string[] = [],
-): Slice {
-  const strip = (i: Item): Item => {
-    if (!localOnly.length) return i;
-    const c = { ...i };
-    for (const f of localOnly) delete c[f];
-    return c;
-  };
-  return {
-    table,
-    get: () => (((store.getState()[key] as unknown as Item[]) ?? []) as Item[]).map(strip),
-    merge: (ups, rm) =>
-      store.setState((s) => {
-        const cur = (s[key] as unknown as Item[]) ?? [];
-        const upMap = new Map(ups.map((u) => [u.id, strip(u)]));
-        const rmSet = new Set(rm);
-        const keep = (mine: Item, up: Item): Item => {
-          const o = { ...up };
-          for (const f of localOnly) if (mine[f] !== undefined) o[f] = mine[f];
-          return o;
-        };
-        const next = cur.filter((i) => !rmSet.has(i.id)).map((i) => (upMap.has(i.id) ? keep(i, upMap.get(i.id)!) : i));
-        const have = new Set(cur.map((i) => i.id));
-        for (const u of ups) if (!have.has(u.id)) next.push(u);
-        return { [key]: next } as unknown as Partial<S>;
-      }),
-  };
-}
 
 /** سجل وحيد (id = main) لإعدادات صغيرة: تتغلّب نسخة السحابة في الجهاز الجديد */
 function singletonSlice(table: string, get: () => Item, apply: (patch: Item) => void): Slice {
@@ -228,7 +187,42 @@ export async function setOwner(userId: string) {
 }
 
 /** يمسح بيانات الجهاز المحلية (عند تسجيل دخول حساب مختلف) */
+/** وصف السجل للعرض: نوعه + اسم المريض (إن وُجد) + اسمه/عنوانه */
+function itemLabel(table: string, item: Item | undefined): string {
+  if (!item) return tableLabel(table);
+  const pid = typeof item.patientId === "string" ? item.patientId : undefined;
+  const pname = pid ? useClinic.getState().patients.find((x) => x.id === pid)?.name : undefined;
+  const own = [item.name, item.title, item.procedure].find((v) => typeof v === "string" && v) as string | undefined;
+  return [tableLabel(table), pname, own && own !== pname ? own : undefined].filter(Boolean).join(" • ");
+}
+
+/** القيمة الحالية لحقل التعارض محليًا (exists=false: حُذف السجل) */
+export function conflictCurrent(c: SyncConflict): { exists: boolean; value: unknown } {
+  const slice = SLICES.find((s) => s.table === c.table);
+  const cur = slice?.get().find((i) => i.id === c.itemId);
+  return { exists: !!cur, value: cur?.[c.field] };
+}
+
+/** «استعمل الأخرى»: يضع قيمة الجهاز الآخر في السجل المحلي (تُرفع في المزامنة التالية). «أبقِ قيمتي»: يحذف التعارض فقط */
+export function resolveConflict(c: SyncConflict, useTheirs: boolean): boolean {
+  if (useTheirs) {
+    const slice = SLICES.find((s) => s.table === c.table);
+    const cur = slice?.get().find((i) => i.id === c.itemId);
+    if (!slice || !cur) {
+      useSyncConflicts.getState().remove(c.key);
+      return false;
+    }
+    const next: Item = { ...cur };
+    if (c.theirs === undefined) delete next[c.field];
+    else next[c.field] = c.theirs;
+    slice.merge([next], []);
+  }
+  useSyncConflicts.getState().remove(c.key);
+  return true;
+}
+
 export function wipeLocal() {
+  useSyncConflicts.getState().clear();
   usePlanner.getState().resetAll();
   useClinic.getState().resetAll();
   useExtras.getState().resetAll();
@@ -275,44 +269,22 @@ async function pull(userId: string, snap: Snap, clinicId: string | null) {
 
     const local = new Map(slice.get().map((i) => [i.id, i]));
     const tableSnap = (snap[key] ??= {});
-    const ups: Item[] = [];
-    const rm: string[] = [];
-
-    for (const r of rows) {
-      const mine = local.get(r.id);
-      const known = tableSnap[r.id];
-      // تغيير محلي لم يُرفع بعد يتغلّب على السحابة:
-      //  - عنصر معدَّل: يختلف عن آخر نسخة مرفوعة
-      //  - عنصر محذوف محليًا: كان مرفوعًا سابقًا (له لقطة) وغاب الآن
-      //    (بدون هذا الشرط يعود العنصر المحذوف من السحابة)
-      let dirty = mine ? stable(mine) !== known : known !== undefined;
-      // الإعدادات في جهاز جديد: القيم الافتراضية المحلية ليست «تعديلًا»، فنأخذ ما في السحابة
-      // وعضو بلا صلاحية كتابة في الجدول (إعدادات العيادة لسكرتيرة): السحابة هي المرجع دائمًا
-      if (slice.singleton && (known === undefined || slice.cloudWins?.())) dirty = false;
-      if (dirty) {
-        // تعديل محلي لم يُرفع بعد وتغيّرت النسخة السحابية أيضًا: ندمج حقلًا بحقل بدل أن يضيع تعديل الجهاز الآخر
-        if (mine && known !== undefined && !r.deleted) {
-          let base: Item | null = null;
-          try {
-            base = JSON.parse(known) as Item;
-          } catch {
-            base = null;
-          }
-          if (base && typeof base === "object") {
-            const { merged } = mergeItems(base, mine, { ...r.data, id: r.id });
-            if (stable(merged) !== stable(mine)) ups.push(merged);
-          }
-        }
-        continue;
-      }
-      if (r.deleted) {
-        if (mine) rm.push(r.id);
-        delete tableSnap[r.id];
-      } else {
-        const item = { ...r.data, id: r.id };
-        if (!mine || stable(mine) !== stable(item)) ups.push(item);
-        tableSnap[r.id] = stable(item);
-      }
+    const { ups, rm, conflicts } = planPull(rows, local, tableSnap, { singleton: slice.singleton, cloudWins: slice.singleton ? !!slice.cloudWins?.() : false });
+    if (conflicts.length && !slice.singleton) {
+      const scope = clinicScoped ? clinicId : null;
+      useSyncConflicts.getState().add(
+        conflicts.map((c) => ({
+          key: conflictKey(slice.table, scope, c.id, c.field),
+          table: slice.table,
+          scope,
+          itemId: c.id,
+          field: c.field,
+          label: itemLabel(slice.table, local.get(c.id)),
+          mine: c.mine,
+          theirs: c.theirs,
+          at: 0,
+        })),
+      );
     }
     if (ups.length || rm.length) slice.merge(ups, rm);
     pullMap[key] = rows[rows.length - 1].updated_at;
@@ -329,40 +301,19 @@ async function push(userId: string, snap: Snap, clinicId: string | null) {
     const key = skey(slice, clinicId);
     const tableSnap = (snap[key] ??= {});
     const current = new Map(slice.get().map((i) => [i.id, i]));
-    const rows: Record<string, any>[] = [];
     // جداول العيادة: لا نرسل user_id (يبقى كاتب السجل الأصلي)؛ المفتاح (clinic_id, id)
     const owner = clinicScoped ? { clinic_id: clinicId } : { user_id: userId };
-    const newSnap: Record<string, string> = {};
-
-    for (const [id, item] of current) {
-      const s = stable(item);
-      newSnap[id] = s;
-      if (tableSnap[id] !== s) rows.push({ ...owner, id, data: item, deleted: false });
-    }
-    for (const id of Object.keys(tableSnap)) {
-      if (!current.has(id)) rows.push({ ...owner, id, data: {} as Item, deleted: true });
-    }
+    const plan = planPush(current, tableSnap);
+    const newSnap = plan.newSnap;
+    const rows: Record<string, any>[] = plan.rows.map((r) => ({ ...owner, ...r }));
     if (!rows.length) continue;
 
-    let failed = false;
-    for (let i = 0; i < rows.length; i += 200) {
-      const { error } = await supabase
-        .from(slice.table)
-        .upsert(rows.slice(i, i + 200), { onConflict: clinicScoped ? "clinic_id,id" : "user_id,id" });
-      if (error) {
-        // دور العضو لا يسمح بالكتابة في هذا الجدول (مثلًا بيانات طبية لسكرتيرة): نتخطاه بدل إيقاف كل المزامنة
-        if (clinicScoped && (error.code === "42501" || /row-level security/i.test(error.message ?? ""))) {
-          failed = true;
-          break;
-        }
-        if (isMissingTable(error)) {
-          failed = true;
-          break;
-        }
-        throw error;
-      }
-    }
-    if (failed) continue;
+    const ok = await sendRows(
+      rows,
+      async (chunk) => await supabase.from(slice.table).upsert(chunk, { onConflict: clinicScoped ? "clinic_id,id" : "user_id,id" }),
+      { clinicScoped, isMissingTable },
+    );
+    if (!ok) continue;
     snap[key] = newSnap;
   }
 }
@@ -392,6 +343,7 @@ async function migrateLegacyKeys(userId: string, snap: Snap, clinicId: string) {
 export async function forgetClinicLocal(userId: string, clinicId: string) {
   useClinic.getState().resetAll();
   useExtras.getState().resetAll();
+  useSyncConflicts.getState().dropScope(clinicId);
   // إعدادات العيادة (الاسم، الشعار، الدوام، العملة...) تخص العيادة السابقة: تُمسح لتحلّ محلها قيم العيادة الجديدة
   useSettings.setState(pickClinic(DEFAULT_SETTINGS) as any);
   const snap = await readJSON<Snap>(K.snap(userId), {}, true);
@@ -401,6 +353,19 @@ export async function forgetClinicLocal(userId: string, clinicId: string) {
   secureStateStorage.setItem(K.snap(userId), JSON.stringify(snap));
   await flushSecure();
   await AsyncStorage.setItem(K.pull(userId), JSON.stringify(pm));
+}
+
+/** عدد السجلات المحلية التي لم تُرفع بعد (جديدة أو معدّلة أو محذوفة)، بنفس شروط push دون أي اتصال */
+export async function countPending(userId: string, clinicId: string | null): Promise<number> {
+  const snap = await readJSON<Snap>(K.snap(userId), {}, true);
+  let n = 0;
+  for (const slice of SLICES) {
+    if (isClinicTable(slice.table) && !clinicId) continue;
+    if (slice.canPush && !slice.canPush()) continue;
+    const current = new Map(slice.get().map((i) => [i.id, i]));
+    n += planPush(current, snap[skey(slice, clinicId)] ?? {}).rows.length;
+  }
+  return n;
 }
 
 let running = false;
