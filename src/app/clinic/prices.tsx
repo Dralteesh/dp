@@ -126,7 +126,7 @@ export default function PricesScreen() {
                   </Text>
                   <Text className="text-xs text-muted">{p.active ? "فعّال" : "مخفي"}</Text>
                 </Pressable>
-                <Text w="bold" style={{ color: p.price > 0 ? "#14532D" : "#B45309" }}>
+                <Text w="bold" style={{ color: p.price > 0 ? Clr.goodInk : Clr.warn }}>
                   {p.price > 0 ? fmt(p) : "بلا سعر"}
                 </Text>
                 {rw ? <><Pressable hitSlop={10} onPress={() => updatePrice(p.id, { active: !p.active })}>
@@ -160,14 +160,11 @@ export default function PricesScreen() {
               <Text w="semi">{p.name}</Text>
               <Text className="text-xs text-muted">{p.procedures.join(" + ")}</Text>
             </Pressable>
-            <Text w="bold" style={{ color: "#14532D" }}>{fmtMoney(p.price, currency)}</Text>
+            <Text w="bold" style={{ color: Clr.goodInk }}>{fmtMoney(p.price, currency)}</Text>
             {canPkgW ? <Pressable
               hitSlop={10}
               onPress={() =>
-                Alert.alert("حذف الحزمة", `حذف «${p.name}»؟`, [
-                  { text: "إلغاء", style: "cancel" },
-                  { text: "حذف", style: "destructive", onPress: () => removePackage(p.id) },
-                ])
+                deleteWithUndo(useExtras, "packages", p.id, () => removePackage(p.id), "حُذفت الحزمة")
               }
             >
               <Ionicons name="trash-outline" size={20} color={Clr.bad} />

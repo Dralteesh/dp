@@ -54,8 +54,8 @@ export function PatientStatusHeader({ patientId }: { patientId: string }) {
   return (
     <Card className="mt-3">
       <View className="flex-row gap-2">
-        {cell("calendar-outline", "الموعد القادم", next ? `${fmtDateShort(next.date)} ${fmtTime(next.startTime)}` : "لا يوجد", next ? "#2563EB" : "#D97706")}
-        {cell("clipboard-outline", "المتبقي من الخطة", sum.open ? `${sum.open} بند • ${fmtMoney(sum.openCost, currency)}` : "لا بنود مفتوحة", "#0F766E")}
+        {cell("calendar-outline", "الموعد القادم", next ? `${fmtDateShort(next.date)} ${fmtTime(next.startTime)}` : "لا يوجد", next ? Clr.info : Clr.warn)}
+        {cell("clipboard-outline", "المتبقي من الخطة", sum.open ? `${sum.open} بند • ${fmtMoney(sum.openCost, currency)}` : "لا بنود مفتوحة", Clr.teal)}
         {cell("wallet-outline", "الرصيد", bal.balance > 0 ? fmtMoney(bal.balance, currency) : "مسدَّد", bal.balance > 0 ? Clr.bad : Clr.good)}
       </View>
       {bal.balance > 0 && patient?.phone ? (

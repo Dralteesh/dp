@@ -152,7 +152,7 @@ export function PatientTypePanel({ patientId }: { patientId: string }) {
               <View className="flex-row gap-2 mt-1">
                 {LAB_STEPS.map((st, idx) => {
                   const cur = LAB_STEPS.findIndex((x) => x.key === o.status);
-                  return <Pill key={st.key} label={st.label} hex="#D97706" on={idx <= cur} onPress={() => updateLab(o.id, { status: st.key })} />;
+                  return <Pill key={st.key} label={st.label} hex={Clr.warn} on={idx <= cur} onPress={() => updateLab(o.id, { status: st.key })} />;
                 })}
               </View>
               {needsFittingBooking(o, appointments, today) ? <Action label="وصل العمل — احجز موعد التركيب" icon="calendar-outline" onPress={() => book("تاج / جسر")} /> : null}

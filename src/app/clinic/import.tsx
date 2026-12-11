@@ -124,7 +124,7 @@ function ImportScreen() {
           <SectionHeader title={`معاينة: ${fileName}`} />
           <Card>
             {rows.map(([label, n]) => (
-              <View key={label} className="flex-row items-center justify-between py-2" style={{ borderBottomWidth: 1, borderBottomColor: "#EFEDE5" }}>
+              <View key={label} className="flex-row items-center justify-between py-2" style={{ borderBottomWidth: 1, borderBottomColor: Clr.line3 }}>
                 <Text>{label}</Text>
                 <Text w="bold" style={{ color: Clr.accent }}>
                   {n ?? 0}
@@ -151,7 +151,7 @@ function ImportScreen() {
               </Text>
               {plan.warnings.map((w, i) => (
                 <View key={i} className="flex-row gap-2 mb-1.5">
-                  <Ionicons name="alert-circle-outline" size={18} color="#D97706" />
+                  <Ionicons name="alert-circle-outline" size={18} color={Clr.warn} />
                   <Text className="flex-1 text-sm">{w}</Text>
                 </View>
               ))}

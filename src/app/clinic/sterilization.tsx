@@ -1,8 +1,9 @@
 import { toast } from "@/store/useToast";
+import { deleteWithUndo } from "@/lib/undoDelete";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, Share, View } from "react-native";
+import { Share, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { DateField, TimeField } from "@/components/pickers";
 import { SterilMascot } from "@/components/clinic/SterilMascot";
@@ -112,10 +113,10 @@ function SterilizationScreen() {
       <SterilMascot status={{ hasCycles: cycles.length > 0, failedRecent: failedRecent.length, sporeOverdue: spore.overdue, expiring: expiring.length }} />
       {failedRecent.length > 0 ? (
         <View className="rounded-2xl p-3 mb-3" style={{ backgroundColor: Clr.badBg }}>
-          <Text w="bold" style={{ color: "#991B1B" }}>
+          <Text w="bold" style={{ color: Clr.badInk }}>
             دورة فاشلة خلال آخر 7 أيام
           </Text>
-          <Text className="text-xs mt-0.5" style={{ color: "#991B1B" }}>
+          <Text className="text-sm mt-0.5" style={{ color: Clr.badInk }}>
             أعد تعقيم أدوات تلك الدورة قبل استعمالها.
           </Text>
         </View>
@@ -123,24 +124,24 @@ function SterilizationScreen() {
 
       <View className="flex-row gap-2.5 mb-3">
         <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: spore.overdue ? Clr.warnBg : Clr.goodBg }}>
-          <Text className="text-xs" style={{ color: spore.overdue ? Clr.warnInk : "#14532D" }}>
+          <Text className="text-sm" style={{ color: spore.overdue ? Clr.warnInk : Clr.goodInk }}>
             الاختبار البيولوجي
           </Text>
-          <Text w="bold" style={{ color: spore.overdue ? Clr.warnInk : "#14532D" }}>
+          <Text w="bold" style={{ color: spore.overdue ? Clr.warnInk : Clr.goodInk }}>
             {spore.daysSince === null ? "لم يُسجَّل" : spore.daysSince === 0 ? "اليوم" : `قبل ${spore.daysSince} يوم`}
           </Text>
-          <Text className="text-xs" style={{ color: spore.overdue ? Clr.warnInk : "#14532D" }}>
+          <Text className="text-sm" style={{ color: spore.overdue ? Clr.warnInk : Clr.goodInk }}>
             {spore.overdue ? `متأخر (الموصى: كل ${SPORE_EVERY_DAYS} أيام)` : "ضمن المدة"}
           </Text>
         </View>
         <View className="flex-1 rounded-2xl p-3" style={{ backgroundColor: Clr.blueSoft }}>
-          <Text className="text-xs" style={{ color: "#1E3A8A" }}>
+          <Text className="text-sm" style={{ color: Clr.infoInk }}>
             حمولات صالحة
           </Text>
-          <Text w="bold" className="text-2xl" style={{ color: "#1E3A8A" }}>
+          <Text w="bold" className="text-2xl" style={{ color: Clr.infoInk }}>
             {active.length}
           </Text>
-          <Text className="text-xs" style={{ color: "#1E3A8A" }}>
+          <Text className="text-sm" style={{ color: Clr.infoInk }}>
             {expiring.length ? `${expiring.length} تنتهي قريبًا` : "لا شيء ينتهي قريبًا"}
           </Text>
         </View>
@@ -167,7 +168,7 @@ function SterilizationScreen() {
                       <Text w="semi">
                         {c.kind === "spore" ? "اختبار بيولوجي" : c.load || "دورة تعقيم"} • {c.time}
                       </Text>
-                      <Text className="text-xs text-muted">
+                      <Text className="text-sm text-muted">
                         {c.device}
                         {c.tempC ? ` • ${c.tempC}°م` : ""}
                         {c.minutes ? ` / ${c.minutes} د` : ""}
@@ -175,23 +176,20 @@ function SterilizationScreen() {
                       </Text>
                     </View>
                     <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: st.bg }}>
-                      <Text w="semi" className="text-xs" style={{ color: st.fg }}>
+                      <Text w="semi" className="text-sm" style={{ color: st.fg }}>
                         {c.kind === "spore" ? (c.passed ? "ناجح" : "فاشل") : st.label}
                       </Text>
                     </View>
                     {rw ? <Pressable
                       hitSlop={10}
                       onPress={() =>
-                        Alert.alert("حذف السجل", "حذف هذا السجل؟", [
-                          { text: "إلغاء", style: "cancel" },
-                          { text: "حذف", style: "destructive", onPress: () => removeCycle(c.id) },
-                        ])
+                        deleteWithUndo(useExtras, "sterilization", c.id, () => removeCycle(c.id), "حُذف سجل التعقيم")
                       }
                     >
                       <Ionicons name="trash-outline" size={18} color={Clr.faint} />
                     </Pressable> : null}
                   </View>
-                  {c.notes ? <Text className="text-xs text-muted mt-2">{c.notes}</Text> : null}
+                  {c.notes ? <Text className="text-sm text-muted mt-2">{c.notes}</Text> : null}
                 </Card>
               );
             })}

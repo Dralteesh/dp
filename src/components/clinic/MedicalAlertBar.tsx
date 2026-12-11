@@ -59,7 +59,7 @@ export function MedicalAlertBar({ patient, compact }: { patient: P; compact?: bo
               className="rounded-full px-2.5 py-0.5"
               style={{ backgroundColor: Clr.warnBg }}
             >
-              <Text w="semi" className="text-xs" style={{ color: Clr.warnInk }}>
+              <Text w="semi" className="text-sm" style={{ color: Clr.warnInk }}>
                 {`+${rest.length} للانتباه`}
               </Text>
             </Pressable>
@@ -78,13 +78,13 @@ export function WarningLines({ lines }: { lines: string[] }) {
     <View className="bg-amber-50 border border-amber-300 rounded-xl p-3 mb-3 gap-1">
       {lines.map((l, i) => (
         <View key={i} className="flex-row gap-2 items-start">
-          <Ionicons name="alert-circle" size={16} color="#B45309" style={{ marginTop: 3 }} />
+          <Ionicons name="alert-circle" size={16} color={Clr.warnInk} style={{ marginTop: 3 }} />
           <Text className="flex-1 text-sm" style={{ color: Clr.warnInk }}>
             {l}
           </Text>
         </View>
       ))}
-      <Text className="text-xs" style={{ color: "#B45309" }}>
+      <Text className="text-sm" style={{ color: Clr.warnInk }}>
         تذكير مساعد فقط، والقرار لك.
       </Text>
     </View>

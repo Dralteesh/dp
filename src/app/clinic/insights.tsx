@@ -86,11 +86,11 @@ function InsightsScreen() {
       </Card>
       <SectionHeader title="الأسنان الأكثر معالجة" />
       <Card>
-        <Bars rows={teeth.map((t) => ({ label: `سن ${t.key}`, n: t.n }))} color="#2563EB" />
+        <Bars rows={teeth.map((t) => ({ label: `سن ${t.key}`, n: t.n }))} color={Clr.info} />
       </Card>
       <SectionHeader title="المواعيد حسب اليوم" />
       <Card>
-        <Bars rows={days.map((n, i) => ({ label: DAYS[i], n }))} color="#7C3AED" />
+        <Bars rows={days.map((n, i) => ({ label: DAYS[i], n }))} color={Clr.purple} />
       </Card>
       <SectionHeader title="الحضور" />
       <Card>
@@ -103,7 +103,7 @@ function InsightsScreen() {
       </Card>
       <SectionHeader title="أعمار المرضى" />
       <Card>
-        <Bars rows={ages} color="#D97706" />
+        <Bars rows={ages} color={Clr.warn} />
       </Card>
       <SectionHeader title="الجنس" />
       <Card>

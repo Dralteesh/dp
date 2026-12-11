@@ -1,8 +1,10 @@
 import { toast } from "@/store/useToast";
+import { removeWithUndo } from "@/lib/undoDelete";
+import { restoreAt } from "@/lib/undoList";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { DateField } from "@/components/pickers";
@@ -100,7 +102,20 @@ function OrthoScreen() {
     setVDone("");
     setVNext("");
   };
-  const removeVisit = (id: string) => save(patient.id, { visits: (cur?.visits ?? []).filter((v) => v.id !== id) });
+  const removeVisit = (id: string) => {
+    const before = cur?.visits ?? [];
+    const index = before.findIndex((v) => v.id === id);
+    if (index < 0) return;
+    const item = before[index];
+    removeWithUndo(
+      "حُذفت الزيارة",
+      () => save(patient.id, { visits: before.filter((v) => v.id !== id) }),
+      () => {
+        const now = useExtras.getState().orthoCases.find((o) => o.patientId === patient.id);
+        save(patient.id, { visits: restoreAt(now?.visits ?? [], item, index) });
+      },
+    );
+  };
   const visits = [...(cur?.visits ?? [])].sort((a, b) => (a.date < b.date ? 1 : -1));
   const last = visits.find((v) => v.next);
 
@@ -184,10 +199,7 @@ function OrthoScreen() {
             <Pressable
               hitSlop={8}
               onPress={() =>
-                Alert.alert("حذف الزيارة", "حذف هذه الزيارة؟", [
-                  { text: "إلغاء", style: "cancel" },
-                  { text: "حذف", style: "destructive", onPress: () => removeVisit(v.id) },
-                ])
+                removeVisit(v.id)
               }
             >
               <Ionicons name="trash-outline" size={18} color={Clr.faint} />

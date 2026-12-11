@@ -1,4 +1,5 @@
 import { success, warn } from "@/lib/haptics";
+import { deleteWithUndo } from "@/lib/undoDelete";
 import { toast } from "@/store/useToast";
 import { withAccess } from "@/hooks/useRole";
 import { useTheme } from "@/hooks/useTheme";
@@ -252,17 +253,8 @@ function AppointmentFormScreen() {
 
   const confirmDelete = () => {
     if (!existing) return;
-    Alert.alert("حذف الموعد", "هل تريد حذف هذا الموعد؟", [
-      { text: "إلغاء", style: "cancel" },
-      {
-        text: "حذف",
-        style: "destructive",
-        onPress: () => {
-          removeAppointment(existing.id);
-          router.back();
-        },
-      },
-    ]);
+    deleteWithUndo(useClinic, "appointments", existing.id, () => removeAppointment(existing.id), "حُذف الموعد");
+    router.back();
   };
 
   return (

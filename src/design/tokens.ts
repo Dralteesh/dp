@@ -1,10 +1,11 @@
 import { isDark } from "@/lib/themeMode";
+import { themeColor } from "@/lib/themePalettes";
 /** نظام التصميم الموحّد (مستخرج من المنبّه + النوم + إعدادات الإيقاف/التكرار) */
 export const DS = {
   // الخلفيات
   night: "#0F1B3D",
   nightDeep: "#0A1330",
-  get day() { return isDark() ? "#0E131C" : "#F4F4F4"; },
+  get day() { return isDark() ? "#0E131C" : themeColor("page") ?? "#F4F4F4"; },
   paper: "#F6EBD3",
   // الأسطح
   glass: "rgba(255,255,255,0.08)",

@@ -1,9 +1,11 @@
 import { patientMatches } from "@/lib/patientSearch";
+import { removeWithUndo } from "@/lib/undoDelete";
+import { restoreAt } from "@/lib/undoList";
 import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, Linking, View } from "react-native";
+import { Linking, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Button } from "@/components/ui/Button";
 import { useRouter } from "expo-router";
@@ -105,6 +107,21 @@ export default function FollowupsScreen() {
   };
   const patchRule = (p: Patient, id: string, patch: Partial<FollowUpRule> | null) =>
     updatePatient(p.id, { followUps: (p.followUps ?? []).flatMap((r) => (r.id !== id ? [r] : patch ? [{ ...r, ...patch }] : [])) });
+
+  const deleteRule = (p: Patient, id: string) => {
+    const list = p.followUps ?? [];
+    const index = list.findIndex((r) => r.id === id);
+    if (index < 0) return;
+    const rule = list[index];
+    removeWithUndo(
+      "حُذفت القاعدة",
+      () => patchRule(p, id, null),
+      () => {
+        const cur = useClinic.getState().patients.find((x) => x.id === p.id);
+        if (cur) updatePatient(p.id, { followUps: restoreAt(cur.followUps ?? [], rule, index) });
+      },
+    );
+  };
 
   const open = async (url: string) => {
     try {
@@ -254,10 +271,7 @@ export default function FollowupsScreen() {
                           hitSlop={10}
                           className="ms-3"
                           onPress={() =>
-                            Alert.alert("حذف القاعدة", "تُحذف القاعدة فقط، ولا يتأثر سجل المريض.", [
-                              { text: "إلغاء", style: "cancel" },
-                              { text: "حذف", style: "destructive", onPress: () => patchRule(patient, rule.id, null) },
-                            ])
+                            deleteRule(patient, rule.id)
                           }
                         >
                           <Ionicons name="trash-outline" size={18} color={Clr.faint} />

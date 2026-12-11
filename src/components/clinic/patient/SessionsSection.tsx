@@ -1,4 +1,5 @@
-import { Alert, Share, View } from "react-native";
+import { Share, View } from "react-native";
+import { deleteWithUndo } from "@/lib/undoDelete";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Clr } from "@/design/ui";
@@ -61,7 +62,7 @@ export function SessionsSection({ patient, money, currency, sessions, prescripti
       </View>
       <View className="flex-row gap-2 mt-3">
         {[
-          { l: "المطلوب", v: money.charged, c: "#0B4F73" },
+          { l: "المطلوب", v: money.charged, c: Clr.infoInk },
           { l: "المدفوع", v: money.paid, c: Clr.good },
           { l: "المتبقي", v: Math.max(0, money.balance), c: money.balance > 0 ? Clr.bad : Clr.mute },
         ].map((x) => (
@@ -131,10 +132,7 @@ export function SessionsSection({ patient, money, currency, sessions, prescripti
                       <IconButton
                         icon="trash-outline"
                         onPress={() =>
-                          Alert.alert("حذف الوصفة", "سيتم حذف هذه الوصفة.", [
-                            { text: "إلغاء", style: "cancel" },
-                            { text: "حذف", style: "destructive", onPress: () => removePrescription(rx.id) },
-                          ])
+                          deleteWithUndo(useClinic, "prescriptions", rx.id, () => removePrescription(rx.id), "حُذفت الوصفة")
                         }
                       />
                     </View>

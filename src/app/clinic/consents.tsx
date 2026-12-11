@@ -1,4 +1,5 @@
 import { Clr } from "@/design/ui";
+import { deleteWithUndo } from "@/lib/undoDelete";
 import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
@@ -70,7 +71,7 @@ function ConsentsScreen() {
                   <Text className="text-xs text-muted">{fmtDateShort(c.date)}</Text>
                 </View>
                 <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: c.signed ? Clr.goodBg : Clr.warnBg }}>
-                  <Text w="semi" className="text-xs" style={{ color: c.signed ? "#166534" : Clr.warnInk }}>
+                  <Text w="semi" className="text-sm" style={{ color: c.signed ? Clr.goodInk : Clr.warnInk }}>
                     {c.signed ? "موقَّع" : "بانتظار التوقيع"}
                   </Text>
                 </View>
@@ -83,10 +84,12 @@ function ConsentsScreen() {
                   hitSlop={8}
                   className="justify-center"
                   onPress={() =>
-                    Alert.alert("حذف", "حذف هذا النموذج؟", [
-                      { text: "إلغاء", style: "cancel" },
-                      { text: "حذف", style: "destructive", onPress: () => remove(c.id) },
-                    ])
+                    c.signed
+                      ? Alert.alert("حذف", "النموذج موقَّع. حذفه نهائيًا؟", [
+                          { text: "إلغاء", style: "cancel" },
+                          { text: "حذف", style: "destructive", onPress: () => remove(c.id) },
+                        ])
+                      : deleteWithUndo(useExtras, "consents", c.id, () => remove(c.id), "حُذف النموذج")
                   }
                 >
                   <Ionicons name="trash-outline" size={18} color={Clr.faint} />

@@ -21,14 +21,14 @@ export const DURATIONS = [15, 20, 30, 45, 60, 90, 120];
 
 export const STATUS_META: Record<
   AppointmentStatus,
-  { label: string; hex: string; soft: string }
+  { label: string; hex: string; soft: string; icon: string }
 > = {
-  scheduled: { label: "مجدول", hex: "#2563EB", soft: "#DBEAFE" },
-  arrived: { label: "وصل", hex: "#0891B2", soft: "#CFFAFE" },
-  done: { label: "تم", hex: "#16A34A", soft: "#DCFCE7" },
-  no_show: { label: "لم يحضر", hex: "#DC2626", soft: "#FEE2E2" },
-  postponed: { label: "مؤجل", hex: "#D97706", soft: "#FEF3C7" },
-  cancelled: { label: "ملغى", hex: "#6B7280", soft: "#F3F4F6" },
+  scheduled: { label: "مجدول", hex: "#2563EB", soft: "#DBEAFE", icon: "time-outline" },
+  arrived: { label: "وصل", hex: "#0891B2", soft: "#CFFAFE", icon: "log-in-outline" },
+  done: { label: "تم", hex: "#16A34A", soft: "#DCFCE7", icon: "checkmark-circle" },
+  no_show: { label: "لم يحضر", hex: "#DC2626", soft: "#FEE2E2", icon: "close-circle" },
+  postponed: { label: "مؤجل", hex: "#D97706", soft: "#FEF3C7", icon: "pause-circle-outline" },
+  cancelled: { label: "ملغى", hex: "#6B7280", soft: "#F3F4F6", icon: "ban-outline" },
 };
 
 export const TOOTH_STATUS: Record<

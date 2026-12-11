@@ -83,7 +83,7 @@ export function GoalBar({ showEmpty = false }: { showEmpty?: boolean }) {
   const pct = Math.max(0, Math.min(100, Math.round((d.collected / goal) * 100)));
   const expected = (goal * d.day) / d.days;
   const ahead = d.collected >= expected;
-  const color = d.collected >= goal ? Clr.good : ahead ? Clr.accent : "#D97706";
+  const color = d.collected >= goal ? Clr.good : ahead ? Clr.accent : Clr.warn;
   return (
     <>
       <Pressable onPress={canEdit ? edit : undefined} className="rounded-2xl border border-line bg-surface px-4 py-3 mb-3 flex-row items-center gap-3" accessibilityLabel="هدف التحصيل الشهري">

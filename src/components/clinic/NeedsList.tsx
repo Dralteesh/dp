@@ -15,10 +15,10 @@ import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
 
 const KIND: Record<NeedRow["kind"], { label: string; hex: string }> = {
-  plan: { label: "خطة علاج", hex: "#0F766E" },
-  ortho: { label: "تقويم", hex: "#7C3AED" },
-  lab: { label: "مخبر", hex: "#D97706" },
-  manual: { label: "انتظار", hex: "#2563EB" },
+  plan: { label: "خطة علاج", get hex() { return Clr.teal; } },
+  ortho: { label: "تقويم", get hex() { return Clr.purple; } },
+  lab: { label: "مخبر", get hex() { return Clr.warn; } },
+  manual: { label: "انتظار", get hex() { return Clr.info; } },
 };
 
 /** يفتح نموذج الموعد مملوءًا من صف الاحتياج (بنود الخطة والأسنان والإجراء) */

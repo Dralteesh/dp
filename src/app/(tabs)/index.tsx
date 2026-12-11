@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { Image, Vibration, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter, useLocalSearchParams, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Logo } from "@/components/Logo";
 import { PrayerCard } from "@/components/PrayerCard";
@@ -41,6 +41,11 @@ import { useQuickAdd } from "@/store/useQuickAdd";
 import { useShortcutMenu } from "@/store/useShortcutMenu";
 import { switchUi } from "@/lib/ui";
 import { useSettings } from "@/store/useSettings";
+import { useUiPrefs } from "@/store/useUiPrefs";
+import { START_ROUTE, densityGap } from "@/lib/uiPrefs";
+
+/** يُنفَّذ مرة واحدة لكل تشغيل للتطبيق */
+let startHandled = false;
 
 const TIP_KEY = "dp.longpress.tip.v1";
 const PRAYER_NAMES: Record<FardKey, string> = { fajr: "الفجر", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
@@ -188,6 +193,18 @@ export default function HomeScreen() {
     ]);
 
   const [editing, setEditing] = useState(false);
+  const pathname = usePathname();
+  const gap = densityGap(useUiPrefs((s) => s.density));
+  // الصفحة الأولى: عند أول فتح للتطبيق فقط (لا عند كل رجوع للرئيسية)، وبعد إنهاء الإعداد الأول
+  useEffect(() => {
+    if (startHandled) return;
+    startHandled = true;
+    const start = useUiPrefs.getState().startPage;
+    // لا نخطف فتحًا من إشعار أو رابط (المنبّه الرنّان مثلًا): فقط إن كان المسار الحالي هو الرئيسية نفسها
+    if (start === "home" || customize || pathname !== "/" || !useSettings.getState().onboarded) return;
+    router.push(START_ROUTE[start] as never);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // ‎/?customize=1 (من البحث) يفتح تخصيص الرئيسية مباشرة
   const { customize } = useLocalSearchParams<{ customize?: string }>();
   useEffect(() => {
@@ -326,7 +343,7 @@ export default function HomeScreen() {
               return (
                 <BlockBox
                   key={it.id}
-                  style={{ width: SPAN_PCT[effectiveSpan(it.id, it.span)], marginBottom: 12, ...(it.height > 0 ? { height: it.height, overflow: "hidden" as const } : null) }}
+                  style={{ width: SPAN_PCT[effectiveSpan(it.id, it.span)], marginBottom: gap, ...(it.height > 0 ? { height: it.height, overflow: "hidden" as const } : null) }}
                 >
                   {node}
                 </BlockBox>

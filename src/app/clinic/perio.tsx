@@ -1,4 +1,5 @@
 import { toast } from "@/store/useToast";
+import { deleteWithUndo } from "@/lib/undoDelete";
 import { Clr } from "@/design/ui";
 import { buildDocCtx } from "@/lib/docCtx";
 import { Pressable } from "@/components/ui/Press";
@@ -75,7 +76,7 @@ function PerioScreen() {
               className="rounded-lg items-center justify-center"
               style={{ width: 38, height: 38, backgroundColor: tooth === k ? green : deep ? Clr.badBg : has ? Clr.goodBg : Clr.bgSoft }}
             >
-              <Text w="semi" style={{ color: tooth === k ? "#fff" : Clr.ink }}>
+              <Text w="semi" style={{ color: tooth === k ? Clr.white : Clr.ink }}>
                 {k}
               </Text>
             </Pressable>
@@ -155,7 +156,7 @@ function PerioScreen() {
             </View>
             <View className="flex-row flex-wrap gap-2 mt-2">
               {[0, 1, 2, 3, 4, 5].map((r) => (
-                <Chip key={r} label={`تراجع ${r} مم`} selected={cur.rec === r} color="#7C3AED" onPress={() => patchTooth(tooth, (t) => ({ ...t, rec: t.rec === r ? undefined : r }))} />
+                <Chip key={r} label={`تراجع ${r} مم`} selected={cur.rec === r} color={Clr.purple} onPress={() => patchTooth(tooth, (t) => ({ ...t, rec: t.rec === r ? undefined : r }))} />
               ))}
             </View>
           </Card>
@@ -201,10 +202,7 @@ function PerioScreen() {
                     hitSlop={8}
                     className="justify-center"
                     onPress={() =>
-                      Alert.alert("حذف", "حذف هذا الفحص؟", [
-                        { text: "إلغاء", style: "cancel" },
-                        { text: "حذف", style: "destructive", onPress: () => removePerio(c.id) },
-                      ])
+                      deleteWithUndo(useExtras, "perioCharts", c.id, () => removePerio(c.id), "حُذف فحص اللثة")
                     }
                   >
                     <Ionicons name="trash-outline" size={18} color={Clr.faint} />

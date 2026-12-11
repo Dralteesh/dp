@@ -206,7 +206,7 @@ export function ToothPanel({ patient, tooth, sessions, onSetStatus, onToggleMark
             autoFocus
             placeholder="اكتب ملاحظة سريرية عن هذا السن"
             placeholderTextColor={Clr.faint}
-            style={{ minHeight: 72, textAlignVertical: "top", textAlign: "right", fontFamily: "Cairo_400Regular", color: "#153D60" }}
+            style={{ minHeight: 72, textAlignVertical: "top", textAlign: "right", fontFamily: "Cairo_400Regular", color: Clr.ink }}
           />
           <View className="flex-row gap-2 mt-2">
             <Pressable onPress={saveNote} className="flex-1 rounded-xl py-2.5 items-center" style={{ backgroundColor: BLUE }}>

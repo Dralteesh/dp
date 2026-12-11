@@ -7,7 +7,9 @@ import { SHIFT_TYPES, applyTypeSettings } from "@/constants/shiftTypes";
 import { PL } from "@/design/planner";
 import { useIsDark } from "@/hooks/useIsDark";
 import { rgbTriplet } from "@/lib/color";
-import { isDark, setDark } from "@/lib/themeMode";
+import { isDark, setDark, setThemeId } from "@/lib/themeMode";
+import { themeCssVars } from "@/lib/themePalettes";
+import { useUiPrefs } from "@/store/useUiPrefs";
 import { useSettings } from "@/store/useSettings";
 
 /** قيم الوضع الليلي للمتغيّرات (RGB): تقابل Clr و tailwind (slate/red/amber) */
@@ -45,6 +47,10 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
   const workplaces = useSettings((s) => s.workplaces);
   const uiMode = useSettings((s) => s.uiMode);
   const dark = useIsDark();
+  const prefTheme = useUiPrefs((s) => s.theme);
+  // ثيم الألوان للوضع النهاري وللواجهة الكلاسيكية فقط (الواجهة الجديدة لها ألوانها، والليلي له إعداده)
+  const theme = uiMode === "planner" || dark ? "default" : prefTheme;
+  setThemeId(theme);
   const path = usePathname();
   const lightRoute = dark && LIGHT_ROUTES.some((r) => path === r || path.startsWith(r + "-") || path.startsWith(r + "/"));
   const style = useMemo(() => {
@@ -62,6 +68,7 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
     }
     setDark(prev);
     // الواجهة الجديدة: تلوين كل الشاشات القديمة بألوان Alteesh Planner
+    Object.assign(v, themeCssVars(theme));
     if (uiMode === "planner" && !dark) {
       v["--c-bg"] = rgbTriplet(PL.bg);
       v["--c-surface"] = rgbTriplet(PL.white);
@@ -72,9 +79,9 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
     }
     if (dark) Object.assign(v, lightRoute ? LIGHT_VARS : DARK_VARS);
     return vars(v);
-  }, [typeColors, workplaces, uiMode, dark, lightRoute]);
+  }, [typeColors, workplaces, uiMode, dark, lightRoute, theme]);
   return (
-    <View key={dark ? "dark" : "light"} style={[{ flex: 1 }, style]}>
+    <View key={`${dark ? "dark" : "light"}-${theme}`} style={[{ flex: 1 }, style]}>
       {children}
     </View>
   );

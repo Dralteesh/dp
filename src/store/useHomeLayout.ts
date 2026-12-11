@@ -95,6 +95,8 @@ type State = {
   cycleSpan: (id: BlockId) => void;
   cycleHeight: (id: BlockId) => void;
   toggleHidden: (id: BlockId) => void;
+  /** يستبدل الكتل كلها (نمط جاهز أو تراجع عنه)، مع تصحيح أي مجهول */
+  apply: (items: HomeItem[]) => void;
   reset: () => void;
 };
 
@@ -124,6 +126,7 @@ export const useHomeLayout = create<State>()(
         })),
       cycleHeight: (id) => set((s) => ({ items: patch(s.items, id, (i) => ({ ...i, height: HEIGHTS[(HEIGHTS.indexOf(i.height) + 1) % HEIGHTS.length] })) })),
       toggleHidden: (id) => set((s) => ({ items: patch(s.items, id, (i) => ({ ...i, hidden: !i.hidden })) })),
+      apply: (items) => set({ items: normalize(items) }),
       reset: () => set({ items: defaults() }),
     }),
     {

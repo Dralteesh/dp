@@ -9,7 +9,7 @@ export function SummaryRow({ todayCount, activeCount, totalDebt, currency }: { t
       <View className="flex-row gap-2.5 mb-4">
         {[
           { label: "مواعيد اليوم", value: String(todayCount), hex: TYPE_META.private.inkHex, soft: TYPE_META.private.soft },
-          { label: "قيد المعالجة", value: String(activeCount), hex: "#2563EB", soft: Clr.blueSoft },
+          { label: "قيد المعالجة", value: String(activeCount), hex: Clr.info, soft: Clr.blueSoft },
           { label: "ذمم المرضى", value: fmtMoneyP(totalDebt, currency), hex: Clr.bad, soft: Clr.badBg, small: true },
         ].map((c) => (
           <View key={c.label} className="flex-1 rounded-2xl p-3" style={{ backgroundColor: c.soft }}>

@@ -1,9 +1,10 @@
 import { patientMatches } from "@/lib/patientSearch";
+import { deleteWithUndo } from "@/lib/undoDelete";
 import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, Linking, View } from "react-native";
+import { Linking, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { DateField, TimeField } from "@/components/pickers";
@@ -214,10 +215,7 @@ export default function WaitlistScreen() {
                     hitSlop={8}
                     className="justify-center"
                     onPress={() =>
-                      Alert.alert("حذف", "حذف هذا السجل نهائيًا؟", [
-                        { text: "إلغاء", style: "cancel" },
-                        { text: "حذف", style: "destructive", onPress: () => removeWait(w.id) },
-                      ])
+                      deleteWithUndo(useExtras, "waitlist", w.id, () => removeWait(w.id), "حُذف من قائمة الانتظار")
                     }
                   >
                     <Ionicons name="trash-outline" size={18} color={Clr.faint} />

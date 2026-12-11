@@ -129,7 +129,7 @@ export default function PatientScreen() {
           {canPay && money.balance > 0 ? (
             <View className="flex-row items-center gap-2 mb-2">
               <View className="rounded-full px-3 py-1" style={{ backgroundColor: Clr.badBg }} accessibilityLabel={`على المريض ${fmtMoney(money.balance, currency)}`}>
-                <Text w="semi" className="text-xs" style={{ color: "#B91C1C" }}>
+                <Text w="semi" className="text-sm" style={{ color: Clr.badInk }}>
                   عليه {fmtMoney(money.balance, currency)}
                 </Text>
               </View>

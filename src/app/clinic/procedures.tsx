@@ -1,4 +1,6 @@
 import { toast } from "@/store/useToast";
+import { removeWithUndo } from "@/lib/undoDelete";
+import { restoreAt } from "@/lib/undoList";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
@@ -126,11 +128,15 @@ export default function ProceduresScreen() {
     save(next);
   };
 
-  const remove = (p: ProcedureDef) =>
-    Alert.alert("حذف الإجراء", `${p.name}\nلن تتأثر المواعيد والجلسات المسجّلة سابقًا.`, [
-      { text: "إلغاء", style: "cancel" },
-      { text: "حذف", style: "destructive", onPress: () => save(list.filter((x) => x.id !== p.id)) },
-    ]);
+  const remove = (p: ProcedureDef) => {
+    const index = list.findIndex((x) => x.id === p.id);
+    if (index < 0) return;
+    removeWithUndo(
+      `حُذف الإجراء «${p.name}»`,
+      () => save(list.filter((x) => x.id !== p.id)),
+      () => save(restoreAt(useSettings.getState().procedures ?? [], p, index)),
+    );
+  };
 
   const restore = () =>
     Alert.alert("استعادة الافتراضي", "ستعود القائمة للإجراءات العشرة الأولى وتُفقد تعديلاتك.", [

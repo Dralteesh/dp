@@ -61,10 +61,10 @@ export function PaymentsSection({ patient, money, currency, sessions, payments, 
         <Chip label="الأقساط" icon="calendar-outline" color={TYPE_META.private.hex} onPress={() => router.push({ pathname: "/clinic/installments", params: { patientId: patient.id } })} />
       </View>
       <View className="rounded-2xl p-4 mb-3" style={{ backgroundColor: money.balance > 0 ? Clr.badBg : Clr.goodBg }}>
-        <Text className="text-sm" style={{ color: money.balance > 0 ? Clr.bad : "#14532D" }}>
+        <Text className="text-sm" style={{ color: money.balance > 0 ? Clr.bad : Clr.goodInk }}>
           {money.balance > 0 ? "المتبقي على المريض" : "الحساب مسدّد"}
         </Text>
-        <Text w="bold" className="text-2xl" style={{ color: money.balance > 0 ? Clr.bad : "#14532D" }}>
+        <Text w="bold" className="text-2xl" style={{ color: money.balance > 0 ? Clr.bad : Clr.goodInk }}>
           {fmtMoney(Math.max(0, money.balance), currency)}
         </Text>
       </View>

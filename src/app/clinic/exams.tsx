@@ -1,7 +1,8 @@
 import { Clr } from "@/design/ui";
+import { deleteWithUndo } from "@/lib/undoDelete";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Button } from "@/components/ui/Button";
@@ -100,10 +101,7 @@ function ExamsScreen() {
                 <Pressable
                   hitSlop={8}
                   onPress={() =>
-                    Alert.alert("حذف", "حذف هذا الفحص؟", [
-                      { text: "إلغاء", style: "cancel" },
-                      { text: "حذف", style: "destructive", onPress: () => removeExam(e.id) },
-                    ])
+                    deleteWithUndo(useExtras, "dentalExams", e.id, () => removeExam(e.id), "حُذف الفحص")
                   }
                 >
                   <Ionicons name="trash-outline" size={18} color={Clr.faint} />

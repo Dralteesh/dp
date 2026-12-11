@@ -65,7 +65,7 @@ export function PlanSummaryCard({ patient, bal, fin, plansTotal, currency }: Pro
           </View>
         ))}
       </View>
-      {fin.credit > 0 ? <Text className="text-xs mt-2" style={{ color: "#166534" }}>رصيد دائن غير موزَّع على الخطط: {fmtMoneyP(fin.credit, currency)}</Text> : null}
+      {fin.credit > 0 ? <Text className="text-sm mt-2" style={{ color: Clr.goodInk }}>رصيد دائن غير موزَّع على الخطط: {fmtMoneyP(fin.credit, currency)}</Text> : null}
       <View className="flex-row flex-wrap gap-2 mt-3">
         <Button small label="كشف حساب PDF" icon="document-text-outline" variant="soft" type="private" disabled={pdfBusy} onPress={shareStatement} />
         {bal.balance > 0 ? <Button small label="تذكير واتساب بالمتبقي" icon="logo-whatsapp" variant="soft" onPress={remindWhatsapp} /> : null}

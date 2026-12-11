@@ -42,7 +42,7 @@ export function FreeSlotBanner({ appt }: { appt: Appointment }) {
   return (
     <>
       <View className="flex-row items-center gap-2 mt-3 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2">
-        <Ionicons name="hourglass" size={16} color="#B45309" />
+        <Ionicons name="hourglass" size={16} color={Clr.warnInk} />
         <Text className="flex-1 text-sm" style={{ color: Clr.warnInk }}>
           وقت شاغر • {list.length} في قائمة الانتظار يناسبهم
         </Text>

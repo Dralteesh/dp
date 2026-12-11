@@ -16,7 +16,7 @@ export function AlertFlagPicker({ value, onChange }: { value: AlertFlag[]; onCha
             key={f}
             label={ALERT_META[f].label}
             selected={value.includes(f)}
-            color={ALERT_META[f].level === "high" ? Clr.bad : "#D97706"}
+            color={ALERT_META[f].level === "high" ? Clr.bad : Clr.warn}
             onPress={() => toggle(f)}
           />
         ))}

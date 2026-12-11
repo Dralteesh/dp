@@ -64,7 +64,7 @@ export function DayTab({ date, onDate, today, dayAppts, byId, clashes, apptDays,
     <View className="mt-4">
       {clashes.length ? (
         <View className="rounded-2xl p-3 mb-3" style={{ backgroundColor: Clr.tint("#FEF2F2"), borderWidth: 1, borderColor: Clr.tint("#FECACA") }}>
-          <Text w="semi" style={{ color: "#B91C1C" }}>
+          <Text w="semi" style={{ color: Clr.badInk }}>
             تعارض حجز ({clashes.length})
           </Text>
           {clashes.slice(0, 3).map((c, i) => (

@@ -90,8 +90,8 @@ export function PhotosSection({ patient, sessions, canWrite }: Props) {
       </Card>
 
       {backupDue ? (
-        <Pressable onPress={() => router.push("/security" as never)} className="mt-3 flex-row items-center gap-3 rounded-2xl p-3" style={{ backgroundColor: "#FEF3C7" }}>
-          <Ionicons name="alert-circle-outline" size={22} color="#B45309" />
+        <Pressable onPress={() => router.push("/security" as never)} className="mt-3 flex-row items-center gap-3 rounded-2xl p-3" style={{ backgroundColor: Clr.warnBg }}>
+          <Ionicons name="alert-circle-outline" size={22} color={Clr.warnInk} />
           <View className="flex-1">
             <Text w="semi">الصور بحاجة لنسخة احتياطية</Text>
             <Text className="text-xs text-muted">{lastBackup ? "مرّ أكثر من 14 يومًا أو أُضيفت صور جديدة بعد آخر نسخة." : "لم تُحفظ نسخة للصور بعد."} اضغط للانتقال إلى «الأمان».</Text>

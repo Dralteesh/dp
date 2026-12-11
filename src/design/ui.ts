@@ -1,5 +1,6 @@
 import { mix } from "@/lib/color";
 import { isDark } from "@/lib/themeMode";
+import { themeColor, type ThemeKey } from "@/lib/themePalettes";
 
 /**
  * قيم التصميم الموحّدة للواجهة (مصدر واحد للزوايا والمسافات والظلال والحركة).
@@ -29,6 +30,8 @@ export const UI = {
  * ملاحظة: white ثابت دائمًا (نص/أيقونة فوق لون مُلوَّن)؛ للخلفيات استعمل surface.
  */
 const pick = (l: string, d: string) => (isDark() ? d : l);
+/** كـ pick لكن النهاري يتبع ثيم الألوان المختار (5.8) إن كان للمفتاح قيمة فيه */
+const pickT = (k: ThemeKey, l: string, d: string) => (isDark() ? d : themeColor(k) ?? l);
 export const Clr = {
   // ثابتة
   white: "#FFFFFF",
@@ -36,21 +39,21 @@ export const Clr = {
   // قابلة للانقلاب في الوضع الليلي
   /** خلفية فاتحة مكتوبة يدويًا: تبقى كما هي نهارًا، وتُعتَّم بصبغتها ليلًا */
   tint: (hex: string) => (isDark() ? mix(hex, "#141B29", 0.82) : hex),
-  get page() { return pick("#F4F4F4", "#0E131C"); },
-  get surface() { return pick("#FFFFFF", "#1A2233"); },
-  get surface2() { return pick("#F8FAFC", "#1E2636"); },
+  get page() { return pickT("page", "#F4F4F4", "#0E131C"); },
+  get surface() { return pickT("surface", "#FFFFFF", "#1A2233"); },
+  get surface2() { return pickT("surface2", "#F8FAFC", "#1E2636"); },
   get bgSoft() { return pick("#F1F5F9", "#222B3C"); },
-  get line() { return pick("#E3E6EB", "#2C3648"); },
+  get line() { return pickT("line", "#E3E6EB", "#2C3648"); },
   get line2() { return pick("#CBD5E1", "#3A465C"); },
   get line3() { return pick("#E2E8F0", "#2E384C"); },
-  get ink() { return pick("#0F172A", "#E6EBF5"); },
+  get ink() { return pickT("ink", "#0F172A", "#E6EBF5"); },
   get ink2() { return pick("#1E293B", "#E2E8F0"); },
   get text2() { return pick("#334155", "#CBD5E1"); },
   get soft() { return pick("#475569", "#B4BFD1"); },
-  get mute() { return pick("#64748B", "#9AA7BC"); },
+  get mute() { return pickT("mute", "#64748B", "#9AA7BC"); },
   get mute2() { return pick("#6B7280", "#9AA7BC"); },
   get faint() { return pick("#6B7A90", "#8996AC"); },
-  get accent() { return pick("#0E6FA5", "#38A5E0"); },
+  get accent() { return pickT("accent", "#0E6FA5", "#38A5E0"); },
   get accentBg() { return pick("#EEF2FF", "#232B4A"); },
   get bad() { return pick("#DC2626", "#F87171"); },
   get badBg() { return pick("#FEE2E2", "#3B1C1F"); },
@@ -59,6 +62,13 @@ export const Clr = {
   get warnInk() { return pick("#92400E", "#F5C26B"); },
   get warnBg() { return pick("#FEF3C7", "#3A2E14"); },
   get privSoft() { return pick("#D6EBF7", "#17303F"); },
+  get goodInk() { return pick("#14532D", "#86EFAC"); },
+  get badInk() { return pick("#991B1B", "#FCA5A5"); },
+  get infoInk() { return pick("#1E3A8A", "#93C5FD"); },
+  get info() { return pick("#2563EB", "#60A5FA"); },
+  get warn() { return pick("#B45309", "#F5B041"); },
+  get purple() { return pick("#7C3AED", "#A78BFA"); },
+  get teal() { return pick("#0F766E", "#2DD4BF"); },
   get blueSoft() { return pick("#DBEAFE", "#1C2B4A"); },
 };
 

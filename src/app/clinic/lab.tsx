@@ -1,8 +1,9 @@
 import { toast } from "@/store/useToast";
+import { deleteWithUndo } from "@/lib/undoDelete";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, Linking, View } from "react-native";
+import { Linking, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { DateField } from "@/components/pickers";
@@ -147,7 +148,7 @@ export default function LabScreen() {
                     </Text>
                   </View>
                   <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: late ? Clr.badBg : Clr.bgSoft }}>
-                    <Text w="semi" className="text-xs" style={{ color: late ? "#991B1B" : Clr.soft }}>
+                    <Text w="semi" className="text-sm" style={{ color: late ? Clr.badInk : Clr.soft }}>
                       {late ? "متأخر" : STATUS[o.status]}
                     </Text>
                   </View>
@@ -165,10 +166,7 @@ export default function LabScreen() {
                     hitSlop={8}
                     className="justify-center"
                     onPress={() =>
-                      Alert.alert("حذف", "حذف هذا الطلب؟", [
-                        { text: "إلغاء", style: "cancel" },
-                        { text: "حذف", style: "destructive", onPress: () => removeLab(o.id) },
-                      ])
+                      deleteWithUndo(useExtras, "labOrders", o.id, () => removeLab(o.id), "حُذف طلب المختبر")
                     }
                   >
                     <Ionicons name="trash-outline" size={18} color={Clr.faint} />

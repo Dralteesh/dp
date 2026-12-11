@@ -168,6 +168,13 @@ jobs:
       - name: Patient search test
         run: npx --yes tsx scripts/test-patient-search.ts
 
+      # تفضيلات الواجهة: الأنماط والكثافة وبطاقات العيادة
+      - name: UI prefs test
+        run: npx --yes tsx scripts/test-ui-prefs.ts
+
+      - name: Undo list test
+        run: npx --yes tsx scripts/test-undo-list.ts
+
       # بيانات المرضى عبر التخزين المشفّر فقط: يفشل إن ظهر AsyncStorage مباشر في العيادة
       - name: Storage guard
         run: bash scripts/check-storage.sh

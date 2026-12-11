@@ -31,10 +31,10 @@ const KIND_LABEL: Record<StockMoveKind, string> = { in: "وارد", out: "صرف
 
 const state = (i: InventoryItem): { label: string; color: string; bg: string } =>
   i.quantity <= 0
-    ? { label: "نفد", color: "#991B1B", bg: Clr.badBg }
+    ? { label: "نفد", color: Clr.badInk, bg: Clr.badBg }
     : i.quantity <= i.minQuantity
       ? { label: "منخفض", color: Clr.warnInk, bg: Clr.warnBg }
-      : { label: "متوفر", color: "#166534", bg: Clr.goodBg };
+      : { label: "متوفر", color: Clr.goodInk, bg: Clr.goodBg };
 
 export default function InventoryScreen() {
   useTheme();

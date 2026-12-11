@@ -82,6 +82,7 @@ export default function SettingsScreen() {
         <SettingsLink icon="cash-outline" title="دخلي الشهري" hint="الراتب والدوامات والمناوبات وصافي العيادة" href="/income" />
         <SettingsLink icon="calendar-number-outline" title="جدولة الدوامات" hint="املأ الشهر بالدوامات والمناوبات بضغطة" href="/shifts-bulk" />
         <SettingsLink icon="briefcase-outline" title="أماكن العمل" hint="أنواع الدوام والمناوبة، الألوان، الأماكن الافتراضية" href="/workplaces" />
+        <SettingsLink icon="options-outline" title="شكل التطبيق" hint="أنماط جاهزة حسب التخصص، الصفحة الأولى، الكثافة، بطاقات العيادة" href="/ui-prefs" />
         <SettingsLink icon="color-palette-outline" title="المظهر والشعارات" hint="ألوان الأنواع، اسم التطبيق وشعار العيادة" href="/appearance" />
         <SettingsLink icon="images-outline" title="شعارات العيادة في الخط الزمني" hint="بدّل شعار كل إجراء: جاهز أو صورة من المعرض" href="/appearance" />
         <SettingsLink icon="cloud-outline" title="الحساب والمزامنة" hint="نسخ احتياطي سحابي ومزامنة بين الأجهزة" href="/account" />

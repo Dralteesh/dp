@@ -2,6 +2,7 @@ import { usePlanner } from "@/store/usePlanner";
 import { usePlaces } from "@/store/usePlaces";
 import { useToast } from "@/store/useToast";
 import { warn } from "@/lib/haptics";
+import { restoreAt } from "@/lib/undoList";
 
 /** حذف فوري مع إشعار «تراجع» (بدل مربع حوار تأكيد): استعادة العنصر نفسه بمعرّفه */
 export function deleteTaskWithUndo(id: string) {
@@ -53,7 +54,7 @@ export function deleteTrackWithUndo(id: string) {
 }
 
 /**
- * حذف عنصر من مصفوفة داخل متجر zustand مع إشعار «تراجع» يعيده بمعرّفه.
+ * حذف عنصر من مصفوفة داخل متجر zustand مع إشعار «تراجع» يعيده إلى مكانه الأصلي.
  * `removeFn` هو دالة الحذف الأصلية للمتجر (لتبقى أي آثار جانبية لها).
  */
 export function deleteWithUndo<S>(
@@ -64,8 +65,9 @@ export function deleteWithUndo<S>(
   message: string,
 ) {
   const list = store.getState()[key] as unknown as { id: string }[];
-  const item = list.find((x) => x.id === id);
-  if (!item) return;
+  const index = list.findIndex((x) => x.id === id);
+  if (index < 0) return;
+  const item = list[index];
   removeFn();
   warn();
   useToast.getState().show(message, {
@@ -75,8 +77,16 @@ export function deleteWithUndo<S>(
       onPress: () =>
         store.setState((s) => {
           const cur = s[key] as unknown as { id: string }[];
-          return (cur.some((x) => x.id === id) ? {} : { [key]: [item, ...cur] }) as Partial<S>;
+          const next = restoreAt(cur, item, index);
+          return (next === cur ? {} : { [key]: next }) as Partial<S>;
         }),
     },
   });
+}
+
+/** للحالات الخاصة (عنصر داخل كائن أو إعداد): نفّذ الحذف، وقدّم دالة تعيد الحال كما كان. */
+export function removeWithUndo(message: string, remove: () => void, restore: () => void) {
+  remove();
+  warn();
+  useToast.getState().show(message, { tone: "warn", action: { label: "تراجع", onPress: restore } });
 }

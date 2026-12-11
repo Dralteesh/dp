@@ -26,6 +26,7 @@ import { useClinicTools } from "@/store/useClinicTools";
 import { MoneyAddSheet } from "@/components/clinic/MoneyAddSheet";
 import { EditMoneySheet, type MoneyTarget } from "@/components/clinic/EditMoneySheet";
 import { useSettings } from "@/store/useSettings";
+import { useUiPrefs } from "@/store/useUiPrefs";
 import { NextApptCard } from "@/components/clinic/hub/NextApptCard";
 import { SummaryRow } from "@/components/clinic/hub/SummaryRow";
 import { DayTab } from "@/components/clinic/hub/DayTab";
@@ -48,7 +49,8 @@ export default function ClinicScreen() {
   const sessions = useClinic((s) => s.sessions);
   const payments = useClinic((s) => s.payments);
 
-  const [tab, setTab] = useState<Tab>("day");
+  const cardPrefs = useUiPrefs((s) => s.clinicCards);
+  const [tab, setTab] = useState<Tab>(() => useUiPrefs.getState().clinicTab);
   // الأدوار: المساعد يقرأ فقط (الخادم يرفض كتابته)، ولا يرى المالية. تُخفى الأزرار التي لا تنفع دوره
   const { can } = useRole();
   const rwAppt = can("clinic_appointments", true);
@@ -175,9 +177,11 @@ export default function ClinicScreen() {
           <Ionicons name="chevron-back" size={18} color="#92400E" />
         </Pressable>
       ) : null}
-      {nextAppt ? <NextApptCard appt={nextAppt} name={byId.get(nextAppt.patientId)?.name ?? "مريض"} /> : null}
-
-      <SummaryRow todayCount={todayCount} activeCount={activeCount} totalDebt={totalDebt} currency={currency} />
+      {cardPrefs.map((c) => {
+        if (c.hidden) return null;
+        if (c.id === "next") return nextAppt ? <NextApptCard key="next" appt={nextAppt} name={byId.get(nextAppt.patientId)?.name ?? "مريض"} /> : null;
+        return <SummaryRow key="summary" todayCount={todayCount} activeCount={activeCount} totalDebt={totalDebt} currency={currency} />;
+      })}
 
       <Segmented
         value={tab}

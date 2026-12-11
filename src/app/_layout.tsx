@@ -32,6 +32,7 @@ import { useIsDark } from "@/hooks/useIsDark";
 import { getAlarmModule } from "@/lib/alarm";
 import { handlePrayerResponse } from "@/lib/notifications";
 import { useHydrated } from "@/lib/hydration";
+import { useUiPrefs } from "@/store/useUiPrefs";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { runClinicLinkMigration } from "@/lib/migrateClinic";
 import { setupRTL } from "@/lib/rtl";
@@ -65,7 +66,7 @@ export default function RootLayout() {
   }, [dark]);
   const planner = uiMode === "planner" || pathname.startsWith("/planner");
   const [fontsLoaded] = useFonts({ Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, AmiriQuran_400Regular });
-  const hydrated = useHydrated([usePlanner, useClinic, useSettings, useAlarms, useDevice, usePrayerLog, useExtras, useCountdowns]);
+  const hydrated = useHydrated([usePlanner, useClinic, useSettings, useAlarms, useDevice, usePrayerLog, useExtras, useCountdowns, useUiPrefs]);
   const ready = fontsLoaded && hydrated;
 
   // عند أول فتح: الواجهة الكلاسيكية هي الافتراضية، والجديدة خيار بديل (من الإعدادات أو زر التبديل)

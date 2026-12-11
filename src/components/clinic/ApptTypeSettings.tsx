@@ -152,7 +152,7 @@ export function ApptTypeSettings({ patient, types, detected, extra, onExtra, onP
           {myLabs.length ? (
             myLabs.map((l) => (
               <View key={l.id} className="flex-row items-center gap-2 mb-1">
-                <Ionicons name={l.status === "received" ? "checkmark-circle" : "time-outline"} size={18} color={l.status === "received" ? Clr.good : "#D97706"} />
+                <Ionicons name={l.status === "received" ? "checkmark-circle" : "time-outline"} size={18} color={l.status === "received" ? Clr.good : Clr.warn} />
                 <Text className="text-sm flex-1">
                   {l.work}
                   {l.tooth ? ` • سن ${l.tooth}` : ""} — {l.status === "received" ? "وصل" : "عند المخبر"}
