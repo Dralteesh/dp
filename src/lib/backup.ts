@@ -1,7 +1,7 @@
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
-import { decryptBackupText, encryptBackupText, isEncryptedBackupText } from "@/lib/cryptoText";
+import { decryptBackupText, encryptBackupText, isEncryptedBackupText, reencryptBackupText } from "@/lib/cryptoText";
 import { flushSecure, secureStateStorage } from "@/lib/secureStore";
 import { CLINIC_KEYS, EXTRAS_KEYS, PLANNER_KEYS, makeBackup, parseBackup, type Backup } from "@/lib/backupFormat";
 import { DEFAULT_SETTINGS, useSettings } from "@/store/useSettings";
@@ -43,6 +43,23 @@ export async function exportBackup(password?: string): Promise<string | null> {
     return null;
   } finally {
     // لا نترك نسخة بيانات المرضى في الكاش بعد المشاركة
+    await FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
+  }
+}
+
+/** يغيّر كلمة مرور نسخة مشفّرة مُختارة ويشاركها بالكلمة الجديدة (الملف القديم يبقى كما هو عند صاحبه) */
+export async function rotateBackupPassword(fileText: string, oldPw: string, newPw: string): Promise<string | null> {
+  const r = reencryptBackupText(fileText, oldPw, newPw);
+  if (!r.ok) return r.error;
+  const d = new Date();
+  const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const uri = `${FileSystem.cacheDirectory}DentistPlanner-${stamp}.enc.json`;
+  await FileSystem.writeAsStringAsync(uri, r.text);
+  try {
+    if (!(await Sharing.isAvailableAsync())) return "المشاركة غير متاحة على هذا الجهاز.";
+    await Sharing.shareAsync(uri, { mimeType: "application/json", dialogTitle: "حفظ النسخة بكلمة المرور الجديدة" });
+    return null;
+  } finally {
     await FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
   }
 }

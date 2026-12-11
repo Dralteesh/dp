@@ -14,7 +14,7 @@ M._load = function (req: string, ...rest: any[]) {
   if (req === "expo-crypto") return { getRandomBytes: (n: number) => new Uint8Array(n).map((_, i) => (i + 1 + counter * 7) & 255) };
   return origLoad.call(this, req, ...rest);
 };
-const { encryptBackupText, decryptBackupText, isEncryptedBackupText } = require("../src/lib/cryptoText");
+const { encryptBackupText, decryptBackupText, isEncryptedBackupText, reencryptBackupText } = require("../src/lib/cryptoText");
 const { seal, open, isSealed, VAULT_PREFIX } = require("../src/lib/vault");
 
 let failed = 0;
@@ -111,6 +111,24 @@ const B_FROZEN =
   eq("نسخة: ملف مجمّد قديم يُفتح", r.ok ? r.plain : r, 'نسخة قديمة ✓ {"a":1}');
   counter = 0;
   eq("نسخة: الإنتاج الحالي (بعشوائية ثابتة) يطابق المجمّد حرفيًا", encryptBackupText('نسخة قديمة ✓ {"a":1}', "كلمة-سر-123"), B_FROZEN);
+}
+{
+  // تدوير كلمة المرور: الجديدة تفتح، القديمة لا تفتح، والمحتوى نفسه، والملح/iv جديدان
+  const plain = '{"patients":["أحمد 🦷"]}';
+  const old = encryptBackupText(plain, "كلمة-قديمة-123");
+  counter = 5;
+  const r = reencryptBackupText(old, "كلمة-قديمة-123", "كلمة-جديدة-456");
+  eq("تدوير: ينجح", r.ok, true);
+  if (r.ok) {
+    const n = decryptBackupText(r.text, "كلمة-جديدة-456");
+    eq("تدوير: الجديدة تفتح المحتوى نفسه", n.ok ? n.plain : n, plain);
+    eq("تدوير: القديمة لا تفتح الملف الجديد", decryptBackupText(r.text, "كلمة-قديمة-123").ok, false);
+    eq("تدوير: الملف القديم يبقى يُفتح بقديمته", decryptBackupText(old, "كلمة-قديمة-123").ok, true);
+    eq("تدوير: ملح وiv جديدان", [JSON.parse(r.text).salt !== JSON.parse(old).salt, JSON.parse(r.text).iv !== JSON.parse(old).iv], [true, true]);
+  }
+  eq("تدوير: كلمة قديمة خاطئة تُرفض", reencryptBackupText(old, "خاطئة-خاطئة", "كلمة-جديدة-456").ok, false);
+  eq("تدوير: جديدة قصيرة تُرفض", reencryptBackupText(old, "كلمة-قديمة-123", "قصيرة").ok, false);
+  eq("تدوير: جديدة مطابقة للقديمة تُرفض", reencryptBackupText(old, "كلمة-قديمة-123", "كلمة-قديمة-123").ok, false);
 }
 
 console.log(failed ? `\n${failed} فشل` : "\nكل اختبارات التشفير نجحت");

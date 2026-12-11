@@ -6,12 +6,11 @@ import { SectionHeader } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { Text } from "@/components/ui/Text";
 import { currentPhotoScope, deleteAllPhotoFiles, deletePhotos, exportPhotoBackup, importPhotoBackup } from "@/lib/patientPhotos";
-import { fmtBytes, orphanPhotos, photoStats } from "@/lib/photoModel";
+import { fmtBytes, orphanPhotos, photoBackupStale, photoStats } from "@/lib/photoModel";
 import { useClinic } from "@/store/useClinic";
 import { useDevice } from "@/store/useDevice";
 import { usePatientPhotos } from "@/store/usePatientPhotos";
 
-const DAY = 86_400_000;
 
 /** نسخة الصور المستقلة: أجزاء مشفّرة بكلمة مرور في مجلد تختاره، تُستعاد بالدمج. وإدارة التخزين (يتيمة/حذف الكل) */
 export function PhotoBackupCard() {
@@ -25,7 +24,7 @@ export function PhotoBackupCard() {
   const stats = photoStats(photos);
   const orphans = useMemo(() => orphanPhotos(photos, new Set(patients.map((p) => p.id)), currentPhotoScope()), [photos, patients]);
   const unsaved = photos.filter((p) => !last || p.createdAt > last).length;
-  const stale = !!stats.count && (!last || Date.now() - last > 14 * DAY || unsaved > 0);
+  const stale = photoBackupStale(photos, last, Date.now());
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);

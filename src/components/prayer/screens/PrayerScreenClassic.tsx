@@ -10,6 +10,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { SceneDisc, SceneFront, SceneGlow, SceneRing } from "@/components/prayer/PrayerScene";
 import { CrossSky, Fade } from "@/components/prayer/SkyFx";
 import { WeatherBehind, WeatherFront } from "@/components/prayer/WeatherSky";
+import { AdhanDua, inAdhanWindow } from "@/components/prayer/AdhanDua";
 import { PrayerToolsSheet } from "@/components/prayer/PrayerToolsSheet";
 import { StarField } from "@/components/prayer/StarField";
 import { Text } from "@/components/ui/Text";
@@ -419,6 +420,8 @@ export function PrayerScreenClassic() {
           panelBody
         )}
       </View>
+      {/* دعاء الشخصية في أول 10 دقائق بعد الأذان، تحت الأزرار العلوية (وعلى الجهة المقابلة للوحة في الأفقي) */}
+      {isToday && inAdhanWindow(next, now) ? <AdhanDua width={64} style={land ? { start: 16 + side, end: undefined, top: insets.top + 64 } : { end: 16 + side, top: insets.top + 64 }} /> : null}
       <PrayerToolsSheet visible={toolsOpen} onClose={() => setToolsOpen(false)} />
     </View>
   );

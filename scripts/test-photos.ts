@@ -101,6 +101,47 @@ const p2 = part({ part: 2, of: 2, photos: [entry("b"), entry("c")] });
 const mp = pb.mergePlan(new Set(["a"]), [p1, p2]);
 eq("mergePlan: يتخطّى الموجود والمكرر", [mp.add.map((e) => e.meta.id), mp.skipped], [["b", "c"], 2]);
 eq("mergePlan: لا يغيّر مجموعة الموجود", (() => { const ex = new Set(["a"]); pb.mergePlan(ex, [p1]); return ex.size; })(), 1);
+// ── جودة الصورة حسب النوع + تذكير النسخة ──
+eq("photoQuality: الأشعة أعلى دقة وجودة", [pm.photoQuality("xray").side > pm.photoQuality("before").side, pm.photoQuality("xray").quality > pm.photoQuality("before").quality], [true, true]);
+eq("photoQuality: غير الأشعة بالقيم القديمة", ["before", "after", "other"].map((k) => pm.photoQuality(k as never)), Array(3).fill({ side: pm.PHOTO_MAX_SIDE, quality: 0.72 }));
+{
+  const DAY = 86_400_000;
+  const now = 100 * DAY;
+  eq("photoBackupStale: لا صور ← لا تذكير", pm.photoBackupStale([], undefined, now), false);
+  eq("photoBackupStale: صور بلا نسخة ← تذكير", pm.photoBackupStale([{ createdAt: 1 }], undefined, now), true);
+  eq("photoBackupStale: نسخة حديثة وكل الصور قبلها ← لا", pm.photoBackupStale([{ createdAt: 80 * DAY }], 90 * DAY, now), false);
+  eq("photoBackupStale: صورة بعد آخر نسخة ← تذكير", pm.photoBackupStale([{ createdAt: 95 * DAY }], 90 * DAY, now), true);
+  eq("photoBackupStale: نسخة أقدم من 14 يومًا ← تذكير", pm.photoBackupStale([{ createdAt: 10 * DAY }], 80 * DAY, now), true);
+  eq("photoBackupStale: 14 يومًا بالضبط ← لا", pm.photoBackupStale([{ createdAt: 10 * DAY }], 86 * DAY, now), false);
+}
+// ── تدوير وقصّ ──
+eq("rotatedDims: 90/270 تبدّل", [pm.rotatedDims(400, 300, 0), pm.rotatedDims(400, 300, 90), pm.rotatedDims(400, 300, 180), pm.rotatedDims(400, 300, 270)], [{ w: 400, h: 300 }, { w: 300, h: 400 }, { w: 400, h: 300 }, { w: 300, h: 400 }]);
+eq("cropRect: none ← null", pm.cropRect(400, 300, "none"), null);
+eq("cropRect: مربع من أفقية", pm.cropRect(400, 300, "square"), { originX: 50, originY: 0, width: 300, height: 300 });
+eq("cropRect: مربع من عمودية", pm.cropRect(300, 400, "square"), { originX: 0, originY: 50, width: 300, height: 300 });
+eq("cropRect: 4:3 من 16:9 تقصّ العرض", pm.cropRect(1600, 900, "4:3"), { originX: 200, originY: 0, width: 1200, height: 900 });
+eq("cropRect: 4:3 من أفقية 4:3 كاملة", pm.cropRect(400, 300, "4:3"), { originX: 0, originY: 0, width: 400, height: 300 });
+eq("cropRect: 4:3 لعمودية تصير 3:4", pm.cropRect(300, 400, "4:3"), { originX: 0, originY: 0, width: 300, height: 400 });
+{
+  let ok = true;
+  for (const [w, h] of [[1000, 1], [1, 1000], [4000, 3000], [3000, 4000], [7, 5]]) for (const c of ["square", "4:3"] as const) {
+    const r = pm.cropRect(w, h, c)!;
+    if (r.originX < 0 || r.originY < 0 || r.originX + r.width > w || r.originY + r.height > h || r.width < 1 || r.height < 1) ok = false;
+  }
+  eq("cropRect: لا يخرج عن حدود الصورة (حالات حدّية)", ok, true);
+}
+// ── قصّ حر بالنِّسَب ──
+eq("rectFromFrac: نصف الوسط", pm.rectFromFrac({ x: 0.25, y: 0.25, w: 0.5, h: 0.5 }, 400, 300), { originX: 100, originY: 75, width: 200, height: 150 });
+eq("rectFromFrac: الصورة كلها", pm.rectFromFrac({ x: 0, y: 0, w: 1, h: 1 }, 400, 300), { originX: 0, originY: 0, width: 400, height: 300 });
+{
+  let ok = true;
+  const cases = [{ x: -1, y: -1, w: 9, h: 9 }, { x: 0.9, y: 0.9, w: 0.5, h: 0.5 }, { x: 1, y: 1, w: 0, h: 0 }, { x: NaN, y: 0.5, w: NaN, h: 2 }, { x: 0.999, y: 0.999, w: 0.001, h: 0.001 }];
+  for (const [w, h] of [[400, 300], [1, 1], [3, 7], [4000, 3000]]) for (const f of cases) {
+    const r = pm.rectFromFrac(f, w, h);
+    if (r.originX < 0 || r.originY < 0 || r.originX + r.width > w || r.originY + r.height > h || r.width < 1 || r.height < 1) ok = false;
+  }
+  eq("rectFromFrac: لا يخرج عن الحدود أبدًا (قيم متطرفة/NaN)", ok, true);
+}
 
 console.log(failed ? `\n✗ فشل ${failed}` : "\n✓ كل اختبارات الصور نجحت");
 process.exit(failed ? 1 : 0);

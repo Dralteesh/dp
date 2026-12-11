@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { View, type ViewStyle } from "react-native";
 import { CharacterDua } from "@/components/brand/CharacterDua";
 import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import type { PrayerKey } from "@/types";
@@ -12,12 +12,12 @@ export function inAdhanWindow(next: { key: PrayerKey; previous: Date }, now: Dat
   return dt >= 0 && dt < WINDOW_MS;
 }
 
-/** الشخصية تدعو في زاوية بطاقة الصلاة بعد الأذان مباشرة */
-export function AdhanDua({ compact }: { compact?: boolean }) {
+/** الشخصية تدعو بعد الأذان مباشرة: في زاوية بطاقة الصلاة، أو (بـ`style`) تحت ترويسة شاشة الصلاة الكاملة */
+export function AdhanDua({ compact, style, width }: { compact?: boolean; style?: ViewStyle; width?: number }) {
   if (!SHOW_MASCOTS) return null;
   return (
-    <View pointerEvents="none" style={{ position: "absolute", end: 10, top: 8 }}>
-      <CharacterDua width={compact ? 44 : 54} />
+    <View pointerEvents="none" style={[{ position: "absolute", end: 10, top: 8 }, style]}>
+      <CharacterDua width={width ?? (compact ? 44 : 54)} />
     </View>
   );
 }

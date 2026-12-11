@@ -9,7 +9,7 @@ import { Chip } from "@/components/ui/Chip";
 import { LOCK_DELAYS, normalizeLockDelay } from "@/lib/lockPolicy";
 import { SectionHeader } from "@/components/ui/EmptyState";
 import { Text } from "@/components/ui/Text";
-import { applyBackup, decryptPicked, exportBackup, pickBackup } from "@/lib/backup";
+import { applyBackup, decryptPicked, exportBackup, pickBackup, rotateBackupPassword } from "@/lib/backup";
 import { Field } from "@/components/ui/Field";
 import { PhotoBackupCard } from "@/components/settings/PhotoBackupCard";
 import type { Backup } from "@/lib/backupFormat";
@@ -35,6 +35,7 @@ export function SecurityContent() {
   const [pw, setPw] = useState("");
   const [encText, setEncText] = useState<string | null>(null);
   const [restorePw, setRestorePw] = useState("");
+  const [newPw, setNewPw] = useState("");
 
   const toggleLock = async (v: boolean) => {
     if (!v) return setDevice({ lockEnabled: false });
@@ -125,6 +126,24 @@ export function SecurityContent() {
       const res = decryptPicked(encText, restorePw);
       if (res.error || !res.backup) return Alert.alert("تعذّر فك التشفير", res.error ?? "تعذّرت قراءة الملف.");
       confirmRestore(res.backup);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const doRotate = async () => {
+    if (!encText || !restorePw || !newPw) return;
+    setBusy(true);
+    try {
+      await new Promise((r) => setTimeout(r, 60));
+      const err = await rotateBackupPassword(encText, restorePw, newPw);
+      if (err) return Alert.alert("تعذّر تغيير الكلمة", err);
+      toast("حُفظت النسخة بالكلمة الجديدة. احذف الملف القديم.", "success");
+      setEncText(null);
+      setRestorePw("");
+      setNewPw("");
+    } catch (e) {
+      Alert.alert("تعذّر تغيير الكلمة", String((e as Error)?.message ?? e));
     } finally {
       setBusy(false);
     }
@@ -223,12 +242,25 @@ export function SecurityContent() {
             />
             <View className="gap-2">
               <Button label={busy ? "..." : "فك التشفير"} icon="lock-open" type="private" onPress={doDecrypt} disabled={busy || !restorePw} />
+            </View>
+            <Text className="text-xs text-muted mt-3 mb-1">أو غيّر كلمة مرور هذه النسخة (تدوير المفتاح) بدل الاستعادة:</Text>
+            <Field
+              label="كلمة المرور الجديدة (8 أحرف فأكثر)"
+              value={newPw}
+              onChangeText={setNewPw}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <View className="gap-2">
+              <Button label={busy ? "..." : "تغيير كلمة المرور وحفظ"} icon="key" variant="soft" onPress={doRotate} disabled={busy || !restorePw || newPw.length < 8} />
               <Button
                 label="إلغاء"
                 variant="soft"
                 onPress={() => {
                   setEncText(null);
                   setRestorePw("");
+                  setNewPw("");
                 }}
                 disabled={busy}
               />

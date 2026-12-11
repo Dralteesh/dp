@@ -70,3 +70,12 @@ export function decryptBackupText(fileText: string, password: string): { ok: tru
     return { ok: false, error: "تعذّر فك التشفير." };
   }
 }
+
+/** يعيد تشفير نسخة مشفّرة بكلمة مرور جديدة (ملح وiv جديدان). لا يمسّ الملف الأصلي. */
+export function reencryptBackupText(fileText: string, oldPassword: string, newPassword: string): { ok: true; text: string } | { ok: false; error: string } {
+  if (newPassword.length < 8) return { ok: false, error: "كلمة المرور الجديدة 8 أحرف فأكثر." };
+  if (newPassword === oldPassword) return { ok: false, error: "الكلمة الجديدة مطابقة للقديمة." };
+  const dec = decryptBackupText(fileText, oldPassword);
+  if (!dec.ok) return dec;
+  return { ok: true, text: encryptBackupText(dec.plain, newPassword) };
+}

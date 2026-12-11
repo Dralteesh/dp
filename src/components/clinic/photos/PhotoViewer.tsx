@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Modal, ScrollView, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Alert, Modal, View, useWindowDimensions } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,13 +9,15 @@ import { Pressable } from "@/components/ui/Press";
 import { Sheet } from "@/components/ui/Sheet";
 import { Text } from "@/components/ui/Text";
 import { PhotoThumb } from "@/components/clinic/photos/PhotoThumb";
+import { ZoomView } from "@/components/clinic/photos/ZoomView";
 import { fmtDateLong } from "@/lib/dates";
-import { readPhotoUri } from "@/lib/patientPhotos";
+import { readPhotoUri, sharePhoto } from "@/lib/patientPhotos";
 import { photoKindLabel, type PatientPhoto } from "@/lib/photoModel";
+import { toast } from "@/store/useToast";
 import type { ClinicSession } from "@/types";
 
 /** صورة كاملة مفكوكة التشفير: تُحمَّل عند الظهور */
-function FullImage({ photo }: { photo: PatientPhoto }) {
+function FullImage({ photo, zoom }: { photo: PatientPhoto; zoom?: boolean }) {
   const [uri, setUri] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     let alive = true;
@@ -26,7 +29,22 @@ function FullImage({ photo }: { photo: PatientPhoto }) {
   }, [photo.id]);
   if (uri === undefined) return <ActivityIndicator color="#fff" />;
   if (uri === null) return <Text style={{ color: "#fff" }}>تعذّر فتح الصورة (الملف مفقود أو تالف).</Text>;
-  return <Image source={{ uri }} style={{ width: "100%", height: "100%" }} contentFit="contain" />;
+  const img = <Image source={{ uri }} style={{ width: "100%", height: "100%" }} contentFit="contain" />;
+  return zoom ? <ZoomView key={photo.id}>{img}</ZoomView> : img;
+}
+
+/** مشاركة صورة واحدة: تأكيد أولًا لأن الملف المرسَل غير مشفّر */
+function confirmShare(photo: PatientPhoto) {
+  Alert.alert("مشاركة الصورة", "ستُرسل الصورة غير مشفّرة إلى التطبيق الذي تختاره (واتساب، بريد...). تأكد من موافقة المريض.", [
+    { text: "إلغاء", style: "cancel" },
+    {
+      text: "مشاركة",
+      onPress: async () => {
+        const err = await sharePhoto(photo.id);
+        if (err) toast(err, "warn");
+      },
+    },
+  ]);
 }
 
 const darkBtn = { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" } as const;
@@ -62,12 +80,12 @@ export function PhotoViewer({ list, index, sessions, canWrite, onIndex, onCompar
   const at = index ?? 0;
   return (
     <Modal visible={!!photo} animationType="fade" onRequestClose={() => onIndex(null)} statusBarTranslucent>
-      <View style={{ flex: 1, backgroundColor: "#000" }}>
+      <GestureHandlerRootView style={{ flex: 1, backgroundColor: "#000" }}>
         {photo ? (
           <>
             <TopBar title={`${photoKindLabel(photo.kind)} · ${fmtDateLong(photo.takenAt)}`} onClose={() => onIndex(null)} />
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <FullImage photo={photo} />
+              <FullImage photo={photo} zoom />
             </View>
             <View style={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 12, paddingTop: 8, gap: 10 }}>
               <Text style={{ color: "#cbd5e1" }} numberOfLines={3}>
@@ -85,6 +103,9 @@ export function PhotoViewer({ list, index, sessions, canWrite, onIndex, onCompar
                 <Pressable onPress={() => onCompare(photo)} accessibilityLabel="مقارنة" style={darkBtn}>
                   <Ionicons name="git-compare-outline" size={22} color="#fff" />
                 </Pressable>
+                <Pressable onPress={() => confirmShare(photo)} accessibilityLabel="مشاركة" style={darkBtn}>
+                  <Ionicons name="share-outline" size={22} color="#fff" />
+                </Pressable>
                 {canWrite ? (
                   <>
                     <Pressable onPress={() => onEdit(photo)} accessibilityLabel="تعديل الوصف" style={darkBtn}>
@@ -99,7 +120,7 @@ export function PhotoViewer({ list, index, sessions, canWrite, onIndex, onCompar
             </View>
           </>
         ) : null}
-      </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

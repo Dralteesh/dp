@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Alert, View } from "react-native";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Clr } from "@/design/ui";
 import { Button } from "@/components/ui/Button";
@@ -11,8 +12,9 @@ import { PhotoThumb } from "@/components/clinic/photos/PhotoThumb";
 import { PhotoCompare, PhotoViewer } from "@/components/clinic/photos/PhotoViewer";
 import { fmtDateLong } from "@/lib/dates";
 import { deletePhoto, pickPhoto } from "@/lib/patientPhotos";
-import { PHOTO_KINDS, filterByKind, fmtBytes, groupByDate, pairBeforeAfter, photoStats, photosOf, suggestPartner, type PatientPhoto, type PhotoKind } from "@/lib/photoModel";
+import { PHOTO_KINDS, filterByKind, fmtBytes, groupByDate, pairBeforeAfter, photoBackupStale, photoStats, photosOf, suggestPartner, type PatientPhoto, type PhotoKind } from "@/lib/photoModel";
 import { toast } from "@/store/useToast";
+import { useDevice } from "@/store/useDevice";
 import { usePatientPhotos } from "@/store/usePatientPhotos";
 import type { ClinicSession, Patient } from "@/types";
 
@@ -27,6 +29,9 @@ export function PhotosSection({ patient, sessions, canWrite }: Props) {
   const groups = useMemo(() => groupByDate(shown), [shown]);
   const pairs = useMemo(() => pairBeforeAfter(mine), [mine]);
   const stats = photoStats(all, patient.id);
+  const router = useRouter();
+  const lastBackup = useDevice((s) => s.lastPhotoBackupAt);
+  const backupDue = photoBackupStale(all, lastBackup, Date.now());
 
   const [width, setWidth] = useState(0);
   const cell = width > 0 ? Math.floor((width - 16) / 3) : 100;
@@ -83,6 +88,16 @@ export function PhotosSection({ patient, sessions, canWrite }: Props) {
           </View>
         ) : null}
       </Card>
+
+      {backupDue ? (
+        <Pressable onPress={() => router.push("/security" as never)} className="mt-3 flex-row items-center gap-3 rounded-2xl p-3" style={{ backgroundColor: "#FEF3C7" }}>
+          <Ionicons name="alert-circle-outline" size={22} color="#B45309" />
+          <View className="flex-1">
+            <Text w="semi">الصور بحاجة لنسخة احتياطية</Text>
+            <Text className="text-xs text-muted">{lastBackup ? "مرّ أكثر من 14 يومًا أو أُضيفت صور جديدة بعد آخر نسخة." : "لم تُحفظ نسخة للصور بعد."} اضغط للانتقال إلى «الأمان».</Text>
+          </View>
+        </Pressable>
+      ) : null}
 
       {pairs.length ? (
         <Pressable onPress={() => setPair([pairs[0].before, pairs[0].after])} className="mt-3 flex-row items-center gap-3 rounded-2xl p-3" style={{ backgroundColor: Clr.accentBg }}>

@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PrayerToolsSheet } from "@/components/prayer/PrayerToolsSheet";
 import { PrayerPanel } from "@/components/prayer/scenic/PrayerPanel";
 import { SceneLayers } from "@/components/prayer/scenic/SceneLayers";
+import { AdhanDua, inAdhanWindow } from "@/components/prayer/AdhanDua";
 import { ScenicHeader } from "@/components/prayer/scenic/ScenicHeader";
 import { WeatherBadge } from "@/components/prayer/scenic/WeatherBadge";
 import { PRAYER_THEMES_2, skyKey2 } from "@/constants/prayerThemes2";
@@ -190,6 +191,8 @@ export function PrayerScreenScenic() {
       >
         <PrayerPanel iso={iso} setIso={setIso} isToday={isToday} times={times} next={next} now={now} theme={theme} land={land} />
       </View>
+      {/* دعاء الشخصية في أول 10 دقائق بعد الأذان، تحت الأزرار العلوية (وعلى الجهة المقابلة للوحة في الأفقي) */}
+      {isToday && inAdhanWindow(next, now) ? <AdhanDua width={64} style={land ? { start: 16 + side, end: undefined, top: insets.top + 64 } : { end: 16 + side, top: insets.top + 64 }} /> : null}
       <PrayerToolsSheet visible={toolsOpen} onClose={() => setToolsOpen(false)} />
     </View>
   );

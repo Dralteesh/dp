@@ -2,10 +2,11 @@ import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
+import * as Sharing from "expo-sharing";
 import { AppState } from "react-native";
 import { useOrg } from "@/lib/clinicOrg";
 import { uid } from "@/lib/id";
-import { LOCAL_SCOPE, PHOTO_MAX_SIDE, PHOTO_THUMB_SIDE, cleanPhotoMeta, isSafePhotoId, type PatientPhoto, type PhotoKind } from "@/lib/photoModel";
+import { LOCAL_SCOPE, PHOTO_THUMB_SIDE, cleanPhotoMeta, cropRect, photoQuality, rectFromFrac, rotatedDims, type PhotoCrop, type PhotoCropRect, type PhotoRotation, isSafePhotoId, type PatientPhoto, type PhotoKind } from "@/lib/photoModel";
 import { PHOTO_BACKUP_APP, PHOTO_BACKUP_VERSION, checkComplete, mergePlan, openPart, partFileName, planParts, sealPart, type PhotoPart, type PhotoPartEntry } from "@/lib/photoBackup";
 import { openWithDeviceKey, sealWithDeviceKey } from "@/lib/secureStore";
 import { useDevice } from "@/store/useDevice";
@@ -102,6 +103,18 @@ async function shrink(uri: string, w: number, h: number, side: number, quality: 
   return ImageManipulator.manipulateAsync(uri, actions, { compress: quality, format: ImageManipulator.SaveFormat.JPEG, base64: true });
 }
 
+/** تدوير/قصّ مركزي قبل الحفظ: يُنتج ملفًا مؤقتًا جديدًا من الأصل (بلا فقد تراكمي). الأصل لا يُمسّ؛ على المستدعي حذف الناتج */
+export async function editPending(src: { uri: string; width: number; height: number }, rot: PhotoRotation, crop: PhotoCrop | PhotoCropRect): Promise<{ uri: string; width: number; height: number; temp: boolean }> {
+  const actions: ImageManipulator.Action[] = [];
+  if (rot) actions.push({ rotate: rot });
+  const d = rotatedDims(src.width, src.height, rot);
+  const rect = typeof crop === "string" ? cropRect(d.w, d.h, crop) : rectFromFrac(crop, d.w, d.h);
+  if (rect) actions.push({ crop: rect });
+  if (!actions.length) return { ...src, temp: false };
+  const r = await ImageManipulator.manipulateAsync(src.uri, actions, { compress: 1, format: ImageManipulator.SaveFormat.JPEG });
+  return { uri: r.uri, width: r.width, height: r.height, temp: true };
+}
+
 export type NewPhoto = { patientId: string; kind: PhotoKind; takenAt: string; sessionId?: string; tooth?: string; caption?: string };
 
 /** يصغّر الصورة ويشفّرها ويحفظها ويسجّل وصفها. يرمي رسالة عربية واضحة عند الفشل (ولا يُبقي ملفات ناقصة) */
@@ -110,7 +123,8 @@ export async function savePhoto(src: { uri: string; width: number; height: numbe
   let full: ImageManipulator.ImageResult | undefined;
   let thumb: ImageManipulator.ImageResult | undefined;
   try {
-    full = await shrink(src.uri, src.width, src.height, PHOTO_MAX_SIDE, 0.72);
+    const q = photoQuality(meta.kind);
+    full = await shrink(src.uri, src.width, src.height, q.side, q.quality);
     if (!full.base64) throw new Error("no base64");
     thumb = await shrink(full.uri, full.width, full.height, PHOTO_THUMB_SIDE, 0.6);
     if (!thumb.base64) throw new Error("no base64");
@@ -147,6 +161,27 @@ export async function savePhoto(src: { uri: string; width: number; height: numbe
   } finally {
     // لا نترك نسخًا غير مشفّرة في الكاش: مخرجات المعالج، ولقطة الكاميرا المؤقتة
     for (const u of [full?.uri, thumb?.uri, src.temp ? src.uri : undefined]) if (u) await FileSystem.deleteAsync(u, { idempotent: true }).catch(() => undefined);
+  }
+}
+
+/**
+ * يشارك صورة واحدة (واتساب، بريد...). تُفكّ وتُكتب مؤقتًا في كاش التطبيق ثم تُحذف بعد المشاركة؛
+ * الواجهة تطلب تأكيدًا قبل الاستدعاء لأن الملف المشارَك غير مشفّر. يعيد رسالة خطأ أو null عند النجاح.
+ */
+export async function sharePhoto(id: string): Promise<string | null> {
+  if (!isSafePhotoId(id)) return "صورة غير صالحة.";
+  let uri: string | undefined;
+  try {
+    if (!(await Sharing.isAvailableAsync())) return "المشاركة غير متاحة على هذا الجهاز.";
+    const b64 = await openWithDeviceKey(await FileSystem.readAsStringAsync(fullPath(id)));
+    uri = `${FileSystem.cacheDirectory}share-${id}.jpg`;
+    await FileSystem.writeAsStringAsync(uri, b64, { encoding: FileSystem.EncodingType.Base64 });
+    await Sharing.shareAsync(uri, { mimeType: "image/jpeg", dialogTitle: "مشاركة الصورة" });
+    return null;
+  } catch {
+    return "تعذّرت مشاركة الصورة (الملف مفقود أو تالف).";
+  } finally {
+    if (uri) await FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
   }
 }
 

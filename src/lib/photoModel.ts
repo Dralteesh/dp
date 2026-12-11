@@ -18,6 +18,23 @@ export const photoKindLabel = (k: PhotoKind): string => PHOTO_KINDS.find((x) => 
 export const PHOTO_MAX_SIDE = 1600;
 export const PHOTO_THUMB_SIDE = 256;
 
+/** الأشعة تحتاج دقة أعلى من صور الفم والوجه (تفاصيل الجذور والعظم) فلا تُضغط بنفس القدر */
+export const XRAY_MAX_SIDE = 2400;
+
+/** أبعاد وجودة حفظ الصورة حسب نوعها */
+export function photoQuality(kind: PhotoKind): { side: number; quality: number } {
+  return kind === "xray" ? { side: XRAY_MAX_SIDE, quality: 0.85 } : { side: PHOTO_MAX_SIDE, quality: 0.72 };
+}
+
+const PHOTO_BACKUP_EVERY_DAYS = 14;
+
+/** هل يلزم تذكير بنسخة الصور؟ صور موجودة وآخر نسخة قديمة (أكثر من 14 يومًا) أو توجد صور أحدث منها */
+export function photoBackupStale(photos: { createdAt: number }[], lastBackupAt: number | undefined, now: number): boolean {
+  if (!photos.length) return false;
+  if (!lastBackupAt) return true;
+  return now - lastBackupAt > PHOTO_BACKUP_EVERY_DAYS * 86_400_000 || photos.some((p) => p.createdAt > lastBackupAt);
+}
+
 export type PatientPhoto = {
   id: string;
   patientId: string;
@@ -125,4 +142,42 @@ export function cleanPhotoMeta(p: Pick<PatientPhoto, "tooth" | "caption">): Pick
   const tooth = p.tooth?.trim().slice(0, 6) || undefined;
   const caption = p.caption?.trim().slice(0, 200) || undefined;
   return { tooth, caption };
+}
+
+export type PhotoCrop = "none" | "square" | "4:3";
+export type PhotoRotation = 0 | 90 | 180 | 270;
+
+/** أبعاد الصورة بعد التدوير (90/270 تبدّل الطول والعرض) */
+export function rotatedDims(w: number, h: number, rot: PhotoRotation): { w: number; h: number } {
+  return rot === 90 || rot === 270 ? { w: h, h: w } : { w, h };
+}
+
+/**
+ * قصّ مركزي بنسبة ثابتة: يأخذ أكبر مستطيل بهذه النسبة داخل الصورة (النسبة عرض÷ارتفاع للصورة الأفقية؛
+ * للصورة العمودية تُقلب النسبة 4:3 إلى 3:4 كي لا يُقتطع منها كثيرًا). none ← null.
+ */
+export function cropRect(w: number, h: number, crop: PhotoCrop): { originX: number; originY: number; width: number; height: number } | null {
+  if (crop === "none" || w <= 0 || h <= 0) return null;
+  const ratio = crop === "square" ? 1 : w >= h ? 4 / 3 : 3 / 4;
+  let cw = w;
+  let ch = Math.round(w / ratio);
+  if (ch > h) {
+    ch = h;
+    cw = Math.round(h * ratio);
+  }
+  cw = Math.min(cw, w);
+  return { originX: Math.floor((w - cw) / 2), originY: Math.floor((h - ch) / 2), width: cw, height: ch };
+}
+
+/** مستطيل قصّ حر كنِسَب من الصورة بعد التدوير (0..1)، فلا يتأثر بالدقة */
+export type PhotoCropRect = { x: number; y: number; w: number; h: number };
+
+/** يحوّل نِسَب القصّ إلى بكسلات صحيحة داخل حدود الصورة (لا يخرج عنها ولا يقل عن بكسل) */
+export function rectFromFrac(f: PhotoCropRect, w: number, h: number): { originX: number; originY: number; width: number; height: number } {
+  const c = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
+  const originX = Math.min(w - 1, Math.floor(c(f.x) * w));
+  const originY = Math.min(h - 1, Math.floor(c(f.y) * h));
+  const width = Math.max(1, Math.min(w - originX, Math.round(c(f.w) * w)));
+  const height = Math.max(1, Math.min(h - originY, Math.round(c(f.h) * h)));
+  return { originX, originY, width, height };
 }
