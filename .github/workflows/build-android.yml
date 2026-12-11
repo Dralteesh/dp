@@ -165,6 +165,9 @@ jobs:
       - name: Photos test
         run: npx --yes tsx scripts/test-photos.ts
 
+      - name: Patient search test
+        run: npx --yes tsx scripts/test-patient-search.ts
+
       # بيانات المرضى عبر التخزين المشفّر فقط: يفشل إن ظهر AsyncStorage مباشر في العيادة
       - name: Storage guard
         run: bash scripts/check-storage.sh

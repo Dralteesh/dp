@@ -12,7 +12,7 @@ export function ProcedureSection({ existing, procedure, setProcedure, setDuratio
   const router = useRouter();
   const procedures = useProcedures();
   return (
-    <Section title="٢. نوع الإجراء" badge={procedure.trim() || "لم يُحدَّد"} defaultOpen={!existing || !procedure.trim()}>
+    <Section title="نوع الإجراء" badge={procedure.trim() || "لم يُحدَّد"} defaultOpen={!existing || !procedure.trim()}>
       <FieldRow label="الإجراء">
         <View className="flex-row flex-wrap gap-2">
           {procedures.map((p) => (

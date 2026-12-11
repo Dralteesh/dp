@@ -1,3 +1,4 @@
+import { patientMatches } from "@/lib/patientSearch";
 import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
@@ -380,7 +381,7 @@ export default function FollowupsScreen() {
           <View>
             <Field value={rq} onChangeText={setRq} placeholder="ابحث بالاسم أو الهاتف" />
             {patients
-              .filter((p) => !rq.trim() || p.name.includes(rq.trim()) || (p.phone ?? "").includes(rq.trim()))
+              .filter((p) => patientMatches(p, rq))
               .slice(0, 12)
               .map((p) => (
                 <Pressable key={p.id} onPress={() => setRuleFor(p)} className="flex-row items-center gap-3 py-2 border-b border-line">

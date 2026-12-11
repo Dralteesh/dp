@@ -1,3 +1,4 @@
+import { patientMatches } from "@/lib/patientSearch";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
@@ -15,7 +16,7 @@ export function PatientPick({ value, onChange }: { value?: string; onChange: (id
   const green = TYPE_META.private.hex;
   const cur = patients.find((p) => p.id === value);
   const matches = useMemo(
-    () => patients.filter((p) => !q.trim() || p.name.includes(q.trim()) || (p.phone ?? "").includes(q.trim())).slice(0, 20),
+    () => patients.filter((p) => patientMatches(p, q)).slice(0, 20),
     [patients, q],
   );
   return (

@@ -3,7 +3,7 @@ import { toast } from "@/store/useToast";
 import { withAccess } from "@/hooks/useRole";
 import { useTheme } from "@/hooks/useTheme";
 import { useMemo, useState } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Card } from "@/components/ui/Card";
 import { useEndoPlanPrompt } from "@/components/clinic/PlanWizard";
@@ -290,6 +290,11 @@ function AppointmentFormScreen() {
 
       {patient ? <PatientStatusHeader patientId={patient.id} /> : null}
 
+      <View className="mt-3">
+        <ProcedureSection existing={!!existing} procedure={procedure} setProcedure={setProcedure} setDuration={setDuration} />
+        <WhenSection existing={!!existing} tried={tried} date={date} setDate={setDate} startTime={startTime} setStartTime={setStartTime} endTime={endTime} duration={duration} setDuration={setDuration} />
+      </View>
+
       {patient ? (
         <ApptTypeSettings
           patient={patient}
@@ -310,15 +315,14 @@ function AppointmentFormScreen() {
       ) : (
         <Card className="mt-3">
           <Text w="bold" className="mb-1">
-            ١. المخطط السني
+            الأسنان
           </Text>
-          <Text className="text-xs text-muted">اختر المريض أولًا ليظهر مخطط أسنانه؛ ثم حدّد السن ونوع الإجراء وخطة العلاج.</Text>
+          <Text className="text-xs text-muted">اختر المريض أولًا ليظهر مخطط أسنانه وخطة علاجه.</Text>
         </Card>
       )}
 
-      <ProcedureSection existing={!!existing} procedure={procedure} setProcedure={setProcedure} setDuration={setDuration} />
-
-      {patient ? (
+      {/* تظهر الخطة حين يكون فيها ما يُعرض: أسنان محددة أو بنود مرتبطة أو مفتوحة */}
+      {patient && (teeth.length || linked.length || opens.length) ? (
         <ApptPlanSection
           procedure={procOf()}
           teeth={teeth}
@@ -335,8 +339,6 @@ function AppointmentFormScreen() {
           currency={currency}
         />
       ) : null}
-
-      <WhenSection existing={!!existing} tried={tried} date={date} setDate={setDate} startTime={startTime} setStartTime={setStartTime} endTime={endTime} duration={duration} setDuration={setDuration} />
 
       <NotesSection existing={!!existing} notes={notes} setNotes={setNotes} status={status} setStatus={setStatus} />
 

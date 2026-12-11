@@ -54,7 +54,7 @@ export function ApptPlanSection({ procedure, teeth, opens, linked, onToggleItem,
   return (
     <Card className="mt-3">
       <Text w="bold" className="mb-1">
-        ٣. خطة العلاج والتكلفة
+        خطة العلاج والتكلفة
       </Text>
 
       {willCreate.length ? (

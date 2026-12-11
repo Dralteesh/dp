@@ -1,4 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { patientMatches } from "@/lib/patientSearch";
 import type { Patient } from "@/types";
 
 export type PFilter = "active" | "finished" | "all";
@@ -16,8 +17,7 @@ export function usePatientList(patients: Patient[]) {
     const q = deferredQuery.trim();
     return patients.filter((p) => {
       if (pFilter !== "all" && p.status !== pFilter) return false;
-      if (!q) return true;
-      return p.name.includes(q) || (p.phone ?? "").includes(q) || (p.tags ?? []).some((t) => t.includes(q));
+      return patientMatches(p, q);
     });
   }, [patients, deferredQuery, pFilter]);
   useEffect(() => setShown(PAGE), [deferredQuery, pFilter]);

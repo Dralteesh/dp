@@ -6,7 +6,7 @@ import { MoneyField, useMoneyInput } from "@/components/MoneyField";
 import { TodayMascot, type TodayMood } from "@/components/clinic/TodayMascot";
 import { MedicalAlertBar } from "@/components/clinic/MedicalAlertBar";
 import { VisitSheet, visitNeedsSheet } from "@/components/clinic/VisitSheet";
-import { Button } from "@/components/ui/Button";
+import { Button, IconButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Screen } from "@/components/ui/Screen";
@@ -49,6 +49,7 @@ export default function TodayScreen() {
 
   const [visitFor, setVisitFor] = useState<string | null>(null);
   const [payFor, setPayFor] = useState<string | null>(null);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
   const money = useMoneyInput();
 
   const list = useMemo(
@@ -110,6 +111,29 @@ export default function TodayScreen() {
     toast("سُجّلت الدفعة", "success");
   };
 
+  const openPay = (id: string) => {
+    money.reset();
+    setPayFor(id);
+  };
+
+  /** إجراءات الموعد حسب حالته وصلاحية المستخدم: `primary` زر البطاقة، والباقي في نافذة «المزيد» */
+  const actionsFor = (a: (typeof list)[number]) => {
+    const p = byId.get(a.patientId);
+    const open = a.status === "scheduled" || a.status === "arrived";
+    const owes = patientBalance(a.patientId, sessions, payments).balance > 0;
+    const arrive = canAppt && a.status === "scheduled" ? { label: "وصل", icon: "log-in-outline" as const, run: () => setStatus(a.id, "arrived") } : null;
+    const done = canAppt && open ? { label: "إنهاء", icon: "checkmark-done" as const, run: () => finish(a.id) } : null;
+    const noShow = canAppt && open ? { label: "لم يحضر", icon: "close-circle-outline" as const, run: () => setStatus(a.id, "no_show") } : null;
+    const payAct = canPay ? { label: "دفع", icon: "cash-outline" as const, run: () => openPay(a.id) } : null;
+    const call = p?.phone ? { label: "اتصال", icon: "call-outline" as const, run: () => Linking.openURL(`tel:${p.phone}`) } : null;
+    const file = p ? { label: "الملف", icon: "person-outline" as const, run: () => router.push({ pathname: "/clinic/patient/[id]", params: { id: p.id } }) } : null;
+    const primary = arrive ?? done ?? (owes && (a.status === "done" || (open && !canAppt)) ? payAct : null) ?? file;
+    const rest = [arrive, done, noShow, payAct, call, file].filter((x) => x !== null && x !== primary);
+    return { primary, rest: rest as NonNullable<typeof primary>[] };
+  };
+
+  const menuAppt = list.find((a) => a.id === menuFor);
+
   return (
     <Screen title="اليوم في العيادة" subtitle={`${doneCount}/${list.length} منتهٍ • متوقع ${fmtMoney(expected, currency)}`} back>
       {canAppt ? (
@@ -135,6 +159,7 @@ export default function TodayScreen() {
             const callAct: SwipeAction | undefined = p?.phone
               ? { label: "اتصال", icon: "call-outline", color: Clr.accent, onPress: () => Linking.openURL(`tel:${p.phone}`) }
               : undefined;
+            const { primary, rest } = actionsFor(a);
             return (
               <View key={a.id} className="mb-3">
               <SwipeRow left={nextStep} right={callAct}>
@@ -171,19 +196,11 @@ export default function TodayScreen() {
                     {costOf(a.planItemIds) ? ` • تكلفة اليوم ${fmtMoney(costOf(a.planItemIds), currency)}` : ""}
                   </Text>
                 ) : null}
-                <View className="flex-row flex-wrap gap-2 mt-3">
-                  {canAppt && a.status === "scheduled" ? <Chip label="وصل" icon="log-in-outline" color={STATUS_META.arrived.hex} onPress={() => setStatus(a.id, "arrived")} /> : null}
-                  {canAppt && (a.status === "scheduled" || a.status === "arrived") ? (
-                    <>
-                      <Chip label="إنهاء" icon="checkmark-done" color={STATUS_META.done.hex} selected onPress={() => finish(a.id)} />
-                      <Chip label="لم يحضر" onPress={() => setStatus(a.id, "no_show")} />
-                    </>
-                  ) : null}
-                  {canPay ? <Chip label="دفع" icon="cash-outline" color={green} onPress={() => { money.reset(); setPayFor(a.id); }} /> : null}
-                  {p?.phone ? (
-                    <Chip label="اتصال" icon="call-outline" onPress={() => Linking.openURL(`tel:${p.phone}`)} />
-                  ) : null}
-                  {p ? <Chip label="الملف" icon="person-outline" onPress={() => router.push({ pathname: "/clinic/patient/[id]", params: { id: p.id } })} /> : null}
+                <View className="flex-row items-center gap-2 mt-3">
+                  <View className="flex-1">
+                    {primary ? <Button small label={primary.label} icon={primary.icon} type="private" onPress={primary.run} /> : null}
+                  </View>
+                  {rest.length ? <IconButton icon="ellipsis-horizontal" label={`إجراءات أخرى: ${p?.name ?? "مريض"}`} onPress={() => setMenuFor(a.id)} /> : null}
                 </View>
               </Card>
               </SwipeRow>
@@ -219,6 +236,24 @@ export default function TodayScreen() {
         </View>
       ) : null}
 
+      <Sheet visible={!!menuAppt} onClose={() => setMenuFor(null)} title={menuAppt ? byId.get(menuAppt.patientId)?.name ?? "الموعد" : ""}>
+        <View className="gap-2">
+          {menuAppt
+            ? actionsFor(menuAppt).rest.map((x) => (
+                <Button
+                  key={x.label}
+                  label={x.label}
+                  icon={x.icon}
+                  variant="soft"
+                  onPress={() => {
+                    setMenuFor(null);
+                    x.run();
+                  }}
+                />
+              ))
+            : null}
+        </View>
+      </Sheet>
       <VisitSheet apptId={visitFor} onClose={() => setVisitFor(null)} />
       <Sheet visible={!!payFor} onClose={() => setPayFor(null)} title="دفعة">
         <MoneyField label="المبلغ" m={money} autoFocus />

@@ -177,7 +177,11 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
         </ScrollView>
       </View>
 
-      <Text style={{ textAlign: "center", color: "#9A9A9A", fontSize: 11, marginTop: 4 }}>اضغط مطوّلًا على رقم اليوم لتعديل أوقات المواعيد</Text>
+      {rw ? (
+        <Pressable onPress={() => setEditOpen(true)} style={{ alignSelf: "center", minHeight: 44, justifyContent: "center", paddingHorizontal: 16 }}>
+          <Text w="semi" style={{ color: DS.accent, fontSize: 13 }}>تعديل أوقات المواعيد</Text>
+        </Pressable>
+      ) : null}
 
       <Sheet visible={editOpen} onClose={() => setEditOpen(false)} title={fromISO(date).toLocaleDateString("ar", { weekday: "long", day: "numeric", month: "long" })}>
       <View style={{ backgroundColor: "#fff", borderRadius: DS.rCard, borderWidth: 1, borderColor: Clr.line, padding: 10, marginTop: 0 }}>
@@ -208,7 +212,7 @@ export function DaySchedule({ date, onDate, today, appts, patients, input, dotDa
             ))}
           </View>
         </View>
-        {appts.length === 0 ? <Text style={{ textAlign: "center", color: Clr.mute2, fontSize: 12, marginTop: 8 }}>لا مواعيد في هذا اليوم</Text> : <Text style={{ textAlign: "center", color: "#9A9A9A", fontSize: 11, marginTop: 8 }}>اسحب المقبض ⠿ لتغيير الوقت • اضغط مطوّلًا على الموعد لإجراءاته</Text>}
+        {appts.length === 0 ? <Text style={{ textAlign: "center", color: Clr.mute2, fontSize: 12, marginTop: 8 }}>لا مواعيد في هذا اليوم</Text> : <Text style={{ textAlign: "center", color: "#9A9A9A", fontSize: 11, marginTop: 8 }}>اسحب المقبض ⠿ لتغيير الوقت • زر ⋯ لإجراءات الموعد</Text>}
       </View>
       </Sheet>
 
@@ -314,6 +318,11 @@ function ApptCard({ a, patient, yOf, clash, onDrop, onOpen, onMenu, onSuggest }:
             <Text w="semi" style={{ fontSize: 10, color: st.hex }}>{st.label}</Text>
           </View>
         </View>
+        {onMenu ? (
+          <Pressable onPress={onMenu} accessibilityLabel="إجراءات الموعد" style={{ width: 36, alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name="ellipsis-vertical" size={18} color={COL.onSolid} />
+          </Pressable>
+        ) : null}
       </View>
     </Animated.View>
   );

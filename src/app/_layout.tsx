@@ -44,6 +44,9 @@ import { usePrayerLog } from "@/store/usePrayerLog";
 import { usePlanner } from "@/store/usePlanner";
 import { useSettings } from "@/store/useSettings";
 
+// أي عطل في رسم شاشة يظهر معه زر «إعادة المحاولة» (واجهة Planner لها حارسها الخاص)
+export { CrashScreen as ErrorBoundary } from "@/components/CrashScreen";
+
 SplashScreen.preventAutoHideAsync();
 
 // يجب أن يُنفَّذ قبل أول رسم للواجهة

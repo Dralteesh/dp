@@ -1,6 +1,6 @@
 import { Pressable } from "@/components/ui/Press";
 import type { ReactNode } from "react";
-import { type StyleProp, type ViewStyle } from "react-native";
+import { type AccessibilityActionEvent, type AccessibilityActionInfo, type StyleProp, type ViewStyle } from "react-native";
 import { tap } from "@/lib/haptics";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
@@ -18,6 +18,8 @@ type Props = {
   haptic?: boolean;
   accessibilityLabel?: string;
   accessibilityRole?: "button" | "link" | "tab" | "none";
+  accessibilityActions?: readonly AccessibilityActionInfo[];
+  onAccessibilityAction?: (e: AccessibilityActionEvent) => void;
 };
 
 /** ضغطة تفاعلية: يتقلّص العنصر قليلًا عند اللمس */
@@ -32,6 +34,8 @@ export function PressableScale({
   haptic,
   accessibilityLabel,
   accessibilityRole = "button",
+  accessibilityActions,
+  onAccessibilityAction,
 }: Props) {
   const scale = useSharedValue(1);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -42,6 +46,8 @@ export function PressableScale({
       disabled={disabled}
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
       accessibilityState={{ disabled: !!disabled }}
       onPress={
         onPress && haptic

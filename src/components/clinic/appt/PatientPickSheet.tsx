@@ -1,3 +1,4 @@
+import { patientMatches } from "@/lib/patientSearch";
 import { Pressable } from "@/components/ui/Press";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useMemo, useState } from "react";
@@ -14,7 +15,7 @@ export function PatientPickSheet({ visible, onClose, patientId, onPick }: { visi
   const patients = useClinic((s) => s.patients);
   const [q, setQ] = useState("");
   const list = useMemo(
-    () => patients.filter((p) => !q.trim() || p.name.includes(q.trim()) || (p.phone ?? "").includes(q.trim())),
+    () => patients.filter((p) => patientMatches(p, q)),
     [patients, q],
   );
   return (

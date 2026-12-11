@@ -1,3 +1,4 @@
+import { patientMatches } from "@/lib/patientSearch";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
 import { FlatList, Image, ScrollView, TextInput, View } from "react-native";
@@ -23,10 +24,9 @@ export default function PlannerPatients() {
   const [onlyActive, setOnlyActive] = useState(false);
 
   const list = useMemo(() => {
-    const t = q.trim().toLowerCase();
     return patients
       .filter((p) => (onlyActive ? p.status === "active" : true))
-      .filter((p) => !t || p.name.toLowerCase().includes(t) || (p.phone ?? "").includes(t) || (p.fileNumber ?? "").includes(t))
+      .filter((p) => patientMatches(p, q))
       .sort((a, b) => a.name.localeCompare(b.name, "ar"));
   }, [patients, q, onlyActive]);
 

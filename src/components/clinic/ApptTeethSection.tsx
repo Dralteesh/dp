@@ -3,7 +3,7 @@ import { Pressable } from "@/components/ui/Press";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Odontogram } from "@/components/Odontogram";
-import { Card } from "@/components/ui/Card";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { TOOTH_STATUS } from "@/constants/clinic";
 import { TYPE_META } from "@/constants/shiftTypes";
@@ -34,10 +34,8 @@ export function ApptTeethSection({ patient, teeth, onToggleTooth, opens, linked,
   const last = teeth[teeth.length - 1];
 
   return (
-    <Card className="mt-3">
-      <Text w="bold" className="mb-2">
-        ١. اختر الأسنان من المخطط
-      </Text>
+    <View className="mt-3">
+    <Section title="الأسنان" badge={teeth.length ? `سن ${teeth.join("،")}` : "لم تُحدَّد (اضغط للمخطط)"} defaultOpen={teeth.length > 0}>
       <Odontogram
         teeth={patient.teeth}
         selected={last}
@@ -103,6 +101,7 @@ export function ApptTeethSection({ patient, teeth, onToggleTooth, opens, linked,
           })}
         </View>
       ) : null}
-    </Card>
+    </Section>
+    </View>
   );
 }

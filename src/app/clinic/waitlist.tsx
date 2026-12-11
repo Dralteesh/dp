@@ -1,3 +1,4 @@
+import { patientMatches } from "@/lib/patientSearch";
 import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
@@ -77,7 +78,7 @@ export default function WaitlistScreen() {
     [waitlist, tab],
   );
   const matches = useMemo(
-    () => patients.filter((p) => !q.trim() || p.name.includes(q.trim()) || (p.phone ?? "").includes(q.trim())).slice(0, 30),
+    () => patients.filter((p) => patientMatches(p, q)).slice(0, 30),
     [patients, q],
   );
 
