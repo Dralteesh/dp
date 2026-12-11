@@ -4,4 +4,4 @@ import type { useRole } from "@/hooks/useRole";
 /** رصيد المريض: المستحق والمدفوع والمتبقي */
 export type PatientMoney = ReturnType<typeof patientBalance>;
 export type CanFn = ReturnType<typeof useRole>["can"];
-export type PatientSection = "overview" | "teeth" | "sessions" | "payments";
+export type PatientSection = "overview" | "teeth" | "photos" | "sessions" | "payments";

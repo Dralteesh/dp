@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { secureStateStorage, flushSecure } from "@/lib/secureStore";
 import { mergeItems, stable } from "@/lib/syncMerge";
 import { listSlice, type Slice } from "@/lib/listSlice";
-import { planPull, planPush, sendRows } from "@/lib/syncPlan";
+import { planPull, planPush, sendRows, type PullRow } from "@/lib/syncPlan";
 import { useOrg } from "@/lib/clinicOrg";
 import { omitClinic, pickClinic } from "@/lib/clinicSettings";
 import { canAccess } from "@/lib/permissions";
@@ -65,7 +65,7 @@ const quranSlice = singletonSlice(
     const q = useQuranPrefs.getState();
     return { fontSize: q.fontSize, paper: q.paper, tajweed: q.tajweed, lastPage: q.lastPage, bookmarks: q.bookmarks };
   },
-  (patch) => useQuranPrefs.setState(patch as any),
+  (patch) => useQuranPrefs.setState(patch as never),
 );
 
 /** المدن والوحدات والتنبيهات (دون موضع المدينة الحالية والتخزين المؤقت) */
@@ -78,7 +78,7 @@ const weatherSlice = singletonSlice(
   (patch) =>
     useWeather.setState((s) => {
       const cities = Array.isArray(patch.cities) && patch.cities.length ? patch.cities : s.cities;
-      return { ...(patch as any), cities, index: Math.min(s.index, cities.length - 1) };
+      return { ...(patch as Partial<ReturnType<typeof useWeather.getState>>), cities, index: Math.min(s.index, cities.length - 1) };
     }),
 );
 
@@ -89,7 +89,7 @@ const settingsSlice: Slice = {
   table: "user_settings",
   singleton: true,
   get: () => {
-    const s = useSettings.getState() as any;
+    const s = useSettings.getState() as unknown as Record<string, unknown>;
     const data: Item = { id: "main" };
     for (const k of SETTINGS_KEYS) data[k] = s[k];
     return [data];
@@ -99,7 +99,7 @@ const settingsSlice: Slice = {
     if (!row) return;
     const { id: _id, ...patch } = row;
     // صفوف قديمة (قبل 0017) تحوي حقول العيادة: نتجاهلها، المرجع الآن clinic_settings
-    useSettings.setState(omitClinic(patch) as any);
+    useSettings.setState(omitClinic(patch) as never);
   },
 };
 
@@ -112,8 +112,8 @@ const activeRole = () => useOrg.getState().active()?.role ?? null;
 const clinicSettingsSlice: Slice = {
   ...singletonSlice(
     "clinic_settings",
-    () => pickClinic(useSettings.getState() as any),
-    (patch) => useSettings.setState(pickClinic(patch) as any),
+    () => pickClinic(useSettings.getState() as never),
+    (patch) => useSettings.setState(pickClinic(patch) as never),
   ),
   cloudWins: () => !canAccess(activeRole(), "clinic_settings", true),
   canPush: () => canAccess(activeRole(), "clinic_settings", true),
@@ -229,6 +229,8 @@ export function wipeLocal() {
   useSettings.getState().reset();
   useSleep.setState({ logs: [] });
   usePrayerLog.setState({ done: {} });
+  // صور المرضى محلية فقط (لا سحابة): عند تبديل الحساب تُحذف مع بقية بيانات الجهاز (خصوصية الحساب السابق)
+  void import("@/lib/patientPhotos").then((m) => m.deleteAllPhotoFiles());
 }
 
 /** جدول لم يُنشأ بعد في قاعدة البيانات (ترحيل لم يُنفَّذ): نتخطاه بدل إيقاف كل المزامنة */
@@ -244,7 +246,7 @@ async function pull(userId: string, snap: Snap, clinicId: string | null) {
     if (clinicScoped && !clinicId) continue;
     const key = skey(slice, clinicId);
     const last = pullMap[key] ?? "1970-01-01T00:00:00Z";
-    const rows: { id: string; data: Item; deleted: boolean; updated_at: string }[] = [];
+    const rows: PullRow[] = [];
     let missing = false;
     for (let from = 0; ; from += 1000) {
       let q = supabase.from(slice.table).select("id,data,deleted,updated_at");
@@ -260,7 +262,7 @@ async function pull(userId: string, snap: Snap, clinicId: string | null) {
         }
         throw error;
       }
-      rows.push(...(data as any));
+      rows.push(...((data ?? []) as PullRow[]));
       if (!data || data.length < 1000) break;
     }
     if (missing || !rows.length) continue;
@@ -344,7 +346,7 @@ export async function forgetClinicLocal(userId: string, clinicId: string) {
   useExtras.getState().resetAll();
   useSyncConflicts.getState().dropScope(clinicId);
   // إعدادات العيادة (الاسم، الشعار، الدوام، العملة...) تخص العيادة السابقة: تُمسح لتحلّ محلها قيم العيادة الجديدة
-  useSettings.setState(pickClinic(DEFAULT_SETTINGS) as any);
+  useSettings.setState(pickClinic(DEFAULT_SETTINGS) as never);
   const snap = await readJSON<Snap>(K.snap(userId), {}, true);
   const pm = await readJSON<PullMap>(K.pull(userId), {});
   for (const k of Object.keys(snap)) if (k.endsWith(`@${clinicId}`)) delete snap[k];

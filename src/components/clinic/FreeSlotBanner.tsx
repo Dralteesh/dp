@@ -9,11 +9,12 @@ import { useRole } from "@/hooks/useRole";
 import { Text } from "@/components/ui/Text";
 import { combine, toISO } from "@/lib/dates";
 import { whatsappLink } from "@/lib/phone";
-import { PART_LABEL, slotCandidates, slotMessage } from "@/lib/waitlist";
+import { PART_LABEL, slotCandidates } from "@/lib/waitlist";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
 import type { Appointment } from "@/types";
+import { waText } from "@/lib/waText";
 
 /**
  * يظهر تحت موعد ملغى/مؤجل قادم إن كان في قائمة الانتظار من يناسبه هذا الوقت،
@@ -69,7 +70,7 @@ export function FreeSlotBanner({ appt }: { appt: Appointment }) {
                     small
                     onPress={() => {
                       setWaitStatus(entry.id, "notified");
-                      Linking.openURL(whatsappLink(patient.phone!, slotMessage(patient.name, appt.date, appt.startTime, clinicName)));
+                      Linking.openURL(whatsappLink(patient.phone!, waText("slot", { name: patient.name, date: appt.date, time: appt.startTime, clinic: clinicName })));
                     }}
                   />
                 </View>

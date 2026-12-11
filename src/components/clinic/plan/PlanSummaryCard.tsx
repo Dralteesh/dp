@@ -15,6 +15,7 @@ import { useSettings } from "@/store/useSettings";
 import { notify } from "./notify";
 import type { PatientFin, PatientMoney } from "./types";
 import type { Patient } from "@/types";
+import { waText } from "@/lib/waText";
 
 type Props = { patient: Patient; bal: PatientMoney; fin: PatientFin; plansTotal: number; currency: string };
 
@@ -28,7 +29,7 @@ export function PlanSummaryCard({ patient, bal, fin, plansTotal, currency }: Pro
 
   const remindWhatsapp = () => {
     if (!patient.phone) return notify("أضف رقم المريض من ملفه.");
-    const txt = `السلام عليكم ${patient.name}، المتبقي لك من حساب العلاج ${fmtMoney(bal.balance, currency)}${clinicName ? ` لدى ${clinicName}` : ""}. شكرًا لك.`;
+    const txt = waText("balance", { name: patient.name, amount: fmtMoney(bal.balance, currency), clinic: clinicName });
     Linking.openURL(whatsappLink(patient.phone, txt));
   };
 

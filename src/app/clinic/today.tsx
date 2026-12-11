@@ -21,11 +21,11 @@ import { TYPE_META } from "@/constants/shiftTypes";
 import { itemTeeth } from "@/lib/clinicLink";
 import { addDays, fmtTime, toISO, toMinutes } from "@/lib/dates";
 import { whatsappLink } from "@/lib/phone";
-import { confirmMessage } from "@/lib/waitlist";
 import { fmtMoney } from "@/lib/format";
 import { itemNet } from "@/lib/planFinance";
 import { patientBalance, useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
+import { waText } from "@/lib/waText";
 
 /** شاشة اليوم: مرضى اليوم بالترتيب، لكلٍّ أسنانه وإجراؤه وتنبيهاته ورصيده، وأزرار وصل ← إنهاء ← دفع */
 export default function TodayScreen() {
@@ -208,7 +208,7 @@ export default function TodayScreen() {
                     <Text className="text-xs text-muted">{fmtTime(a.startTime)} • {a.procedure}</Text>
                   </View>
                   {p?.phone ? (
-                    <Chip label="واتساب" icon="logo-whatsapp" color={Clr.good} onPress={() => Linking.openURL(whatsappLink(p.phone!, confirmMessage(p.name, a.date, a.startTime, clinicName)))} />
+                    <Chip label="واتساب" icon="logo-whatsapp" color={Clr.good} onPress={() => Linking.openURL(whatsappLink(p.phone!, waText("confirm", { name: p.name, date: a.date, time: a.startTime, clinic: clinicName })))} />
                   ) : (
                     <Text className="text-xs text-muted">لا رقم</Text>
                   )}

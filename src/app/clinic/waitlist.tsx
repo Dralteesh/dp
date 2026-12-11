@@ -30,6 +30,7 @@ import type { PartOfDay, WaitEntry } from "@/types/extras";
 import { useProcedures } from "@/hooks/useProcedures";
 import { NeedsList } from "@/components/clinic/NeedsList";
 import { useNeeds } from "@/hooks/useNeeds";
+import { waText } from "@/lib/waText";
 
 const PARTS: PartOfDay[] = ["any", "morning", "afternoon", "evening"];
 const STATUS_LABEL: Record<WaitEntry["status"], string> = {
@@ -198,7 +199,7 @@ export default function WaitlistScreen() {
                           onPress={() => {
                             setWaitStatus(w.id, "notified");
                             Linking.openURL(
-                              whatsappLink(p.phone!, `السلام عليكم ${p.name}، عند توفّر موعد أبكر${clinicName ? ` في ${clinicName}` : ""} سنتواصل معك إن شاء الله.`),
+                              whatsappLink(p.phone!, waText("waitlist", { name: p.name, clinic: clinicName })),
                             );
                           }}
                         />

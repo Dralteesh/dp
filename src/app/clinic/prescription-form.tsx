@@ -2,7 +2,7 @@ import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { DateField } from "@/components/pickers";
@@ -17,7 +17,7 @@ import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useTheme } from "@/hooks/useTheme";
 import { todayISO } from "@/lib/dates";
-import { drugWarnings, patientFlags } from "@/lib/alerts";
+import { drugAllergyConflicts, drugWarnings, patientFlags } from "@/lib/alerts";
 import { dosageText } from "@/lib/dosage";
 import { useClinic } from "@/store/useClinic";
 import type { PrescriptionLine } from "@/types";
@@ -54,8 +54,20 @@ function PrescriptionForm() {
       toast("أضف دواءً واحدًا على الأقل", "warn");
       return;
     }
-    addPrescription({ patientId: patient.id, date, lines: clean, notes: notes.trim() || undefined });
-    router.back();
+    const commit = () => {
+      addPrescription({ patientId: patient.id, date, lines: clean, notes: notes.trim() || undefined });
+      router.back();
+    };
+    // تعارض حساسية مباشر: لا نحفظ بصمت، بل بتأكيد صريح من الطبيب
+    const hits = clean.flatMap((l) => drugAllergyConflicts(patientFlags(patient), l.drug).map((w) => `${l.drug}: ${w}`));
+    if (hits.length) {
+      Alert.alert("تحذير حساسية", `${hits.join("\n")}\n\nهل تريد حفظ الوصفة رغم ذلك؟`, [
+        { text: "رجوع", style: "cancel" },
+        { text: "حفظ رغم التحذير", style: "destructive", onPress: commit },
+      ]);
+      return;
+    }
+    commit();
   };
 
   const green = TYPE_META.private.hex;

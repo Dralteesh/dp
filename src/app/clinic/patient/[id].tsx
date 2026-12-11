@@ -18,6 +18,7 @@ import { AddFileSheet } from "@/components/clinic/patient/AddFileSheet";
 import { OverviewSection } from "@/components/clinic/patient/OverviewSection";
 import { PaymentSheet } from "@/components/clinic/patient/PaymentSheet";
 import { PaymentsSection } from "@/components/clinic/patient/PaymentsSection";
+import { PhotosSection } from "@/components/clinic/patient/PhotosSection";
 import { SessionSheet } from "@/components/clinic/patient/SessionSheet";
 import { SessionsSection } from "@/components/clinic/patient/SessionsSection";
 import { TeethSection } from "@/components/clinic/patient/TeethSection";
@@ -55,6 +56,7 @@ export default function PatientScreen() {
   const sectionOptions: { value: Section; label: string }[] = [
     { value: "overview", label: "نظرة" },
     { value: "teeth", label: "الأسنان" },
+    ...(medical ? [{ value: "photos" as Section, label: "الصور" }] : []),
     ...(canSess ? [{ value: "sessions" as Section, label: "الجلسات" }] : []),
     ...(canPay ? [{ value: "payments" as Section, label: "الدفعات" }] : []),
   ];
@@ -229,6 +231,8 @@ export default function PatientScreen() {
           }}
         />
       )}
+
+      {section === "photos" && medical && <PhotosSection patient={patient} sessions={allSessions} canWrite={can("clinic_dental_exams", true)} />}
 
       {section === "sessions" && (
         <SessionsSection

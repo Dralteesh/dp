@@ -51,6 +51,8 @@ export type VisitPlan = {
 export function planVisit(state: VisitState, apptId: string, opt: VisitOptions, genId: () => string = uid, today: () => string = () => toISO(new Date())): VisitPlan | null {
   const appt = state.appointments.find((a) => a.id === apptId);
   if (!appt) return null;
+  // زيارة أُنهيت سابقًا (ضغطة مزدوجة مثلًا): لا شيء يتكرر، فالدفعة والجلسة والمراحل ليست آمنة التكرار
+  if (appt.visitDone) return null;
   const date = opt.date ?? appt.date ?? today();
 
   // 1) بنود الخطة: كل معرّف مرة واحدة، ولا يُنجَز ما أُنجز سابقًا

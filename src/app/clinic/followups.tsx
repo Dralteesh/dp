@@ -27,6 +27,7 @@ import { appointmentsOn, recallCandidates } from "@/lib/followups";
 import { whatsappLink } from "@/lib/phone";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
+import { waText } from "@/lib/waText";
 
 type Tab = "remind" | "recall" | "periodic";
 
@@ -116,7 +117,7 @@ export default function FollowupsScreen() {
     const a = appointments.find((x) => x.id === id);
     const p = a && pat(a.patientId);
     if (!a || !p?.phone) return;
-    const text = `السلام عليكم ${p.name}، تذكير بموعدك في العيادة ${fmtDateFull(a.date)} الساعة ${fmtTime(a.startTime)} (${a.procedure}). نرجو التأكيد. شكرًا${sign}.`;
+    const text = waText("reminder", { name: p.name, date: a.date, time: a.startTime, procedure: a.procedure, clinic: clinicName });
     updateAppointment(a.id, { remindedAt: Date.now() });
     open(whatsappLink(p.phone, text));
   };
@@ -124,7 +125,7 @@ export default function FollowupsScreen() {
   const sendRecall = (id: string) => {
     const p = pat(id);
     if (!p?.phone) return;
-    const text = `السلام عليكم ${p.name}، نطمئن عليك ونذكّرك أن موعد فحصك الدوري قد حان. يسعدنا ترتيب موعد يناسبك. شكرًا${sign}.`;
+    const text = waText("recall", { name: p.name, clinic: clinicName });
     updatePatient(p.id, { recalledAt: Date.now() });
     open(whatsappLink(p.phone, text));
   };

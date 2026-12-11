@@ -11,6 +11,7 @@ import { SectionHeader } from "@/components/ui/EmptyState";
 import { Text } from "@/components/ui/Text";
 import { applyBackup, decryptPicked, exportBackup, pickBackup } from "@/lib/backup";
 import { Field } from "@/components/ui/Field";
+import { PhotoBackupCard } from "@/components/settings/PhotoBackupCard";
 import type { Backup } from "@/lib/backupFormat";
 import { backupCounts } from "@/lib/backupFormat";
 import { useDevice } from "@/store/useDevice";
@@ -204,6 +205,8 @@ export function SecurityContent() {
           <Button label="استعادة من ملف" icon="cloud-upload" variant="soft" onPress={doRestore} disabled={busy} />
         </View>
       </Card>
+
+      <PhotoBackupCard />
 
       {encText ? (
         <>

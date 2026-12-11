@@ -27,6 +27,7 @@ let n = 0;
 const gen = () => `id${++n}`;
 const run = (st: VisitState, opt: Parameters<typeof planVisit>[2]) => planVisit(st, "a1", opt, gen, () => "2026-12-09");
 
+eq("زيارة منتهية سابقًا (visitDone) → null", planVisit(state({ appointments: [appt({ visitDone: true })] }), "a1", { itemIds: ["i1"], payment: { amount: 5 } }, gen), null);
 eq("موعد غير موجود → null", planVisit(state(), "zz", { itemIds: [] }, gen), null);
 
 const p1 = run(state(), { itemIds: ["i1", "i2"] })!;

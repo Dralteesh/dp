@@ -63,8 +63,12 @@ export function patientFlags(p: Pick<Patient, "alertFlags" | "medicalAlerts">): 
   );
 }
 
-const PENICILLIN = /اموكسي|اوغمنتين|اوغمانتين|بنسلين|امبيسلين|كلافوكس|كلاموكس|ampicillin|amoxi|augmentin|penicillin|clavulan/;
-const NSAID = /ايبوبروفين|بروفين|ديكلوفيناك|فولتارين|اسبرين|نابروكسين|ناربوكسين|كيتورولاك|ibuprofen|brufen|diclofenac|voltaren|aspirin|naproxen|ketorolac|مضاد التهاب/;
+const PENICILLIN = /اموكسي|اوغمنتين|اوغمانتين|بنسلين|امبيسلين|كلافوكس|كلاموكس|كلوكساسيلين|فلوكلوكساسيلين|ampicillin|amoxi|augmentin|penicillin|clavulan|cloxacillin/;
+/** السيفالوسبورينات: تحسّس تصالبي نادر مع البنسلين (تنبيه لا منع) */
+const CEPHALOSPORIN = /سيفالكسين|سيفاليكسين|سيفكسيم|سيفترياكسون|سيفوروكسيم|سيفادروكسيل|سيفاكلور|سيفبودوكسيم|cephalexin|cefalexin|cefixime|ceftriaxone|cefuroxime|cefadroxil|cefaclor|cefpodoxime/;
+/** المخدّرات الموضعية (للحساسية من البنج) */
+const LOCAL_ANESTHETIC = /ليدوكاين|ليدوكائين|ليدوكايين|لينوكايين|ارتيكاين|ميبيفاكايين|بوبيفاكايين|lidocaine|lignocaine|articaine|mepivacaine|bupivacaine|prilocaine/;
+const NSAID = /ايبوبروفين|بروفين|ديكلوفيناك|فولتارين|كاتافلام|اسبرين|نابروكسين|ناربوكسين|كيتورولاك|كيتوبروفين|مفيناميك|بونستان|سيليبرا|سيليكوكسيب|ارككسيا|ايتوريكوكسيب|بيروكسيكام|اندوميثاسين|ibuprofen|brufen|diclofenac|voltaren|cataflam|aspirin|naproxen|ketorolac|ketoprofen|mefenamic|ponstan|celecoxib|etoricoxib|piroxicam|indomethacin|مضاد التهاب/;
 const PREGNANCY_RISK = /تتراسيكلين|دوكسيسيكلين|ميترونيدازول|فلاجيل|سيبروفلوكساسين|كلاريثروميسين|tetracycline|doxycycline|metronidazole|flagyl|ciprofloxacin|clarithro|ibuprofen|ايبوبروفين|ديكلوفيناك|diclofenac/;
 
 /** تحذيرات عند وصف دواء لمريض لديه تنبيهات. مساعدة للتذكير فقط ولا تغني عن تقديرك. */
@@ -78,7 +82,21 @@ export function drugWarnings(flags: AlertFlag[], drugName: string): string[] {
   if (f.has("anticoagulant") && NSAID.test(d)) out.push("يتناول مميّعًا للدم: مضادات الالتهاب ترفع خطر النزف.");
   if (f.has("kidney") && NSAID.test(d)) out.push("مرض كلوي: تجنّب مضادات الالتهاب أو راجع الجرعة.");
   if (f.has("asthma") && NSAID.test(d)) out.push("ربو: الأسبرين ومضادات الالتهاب قد تحرّض نوبة.");
+  if (f.has("penicillin_allergy") && CEPHALOSPORIN.test(d)) out.push("حساسية بنسلين: السيفالوسبورينات قد تُحدث تحسّسًا تصالبيًا نادرًا، تحقّق من نوع التحسّس.");
+  if (f.has("anesthesia_allergy") && LOCAL_ANESTHETIC.test(d)) out.push("حساسية بنج: هذا الدواء مخدّر موضعي.");
   if (f.has("pregnant") && PREGNANCY_RISK.test(d)) out.push("حمل/إرضاع: تحقّق من أمان هذا الدواء.");
+  return out;
+}
+
+/** تعارض حساسية مباشر (لا تصالبي ولا حمل/كلية): يستحق تأكيدًا صريحًا قبل حفظ الوصفة */
+export function drugAllergyConflicts(flags: AlertFlag[], drugName: string): string[] {
+  const d = norm(drugName);
+  if (!d.trim()) return [];
+  const f = new Set(flags);
+  const out: string[] = [];
+  if (f.has("penicillin_allergy") && PENICILLIN.test(d)) out.push("حساسية بنسلين");
+  if (f.has("nsaid_allergy") && NSAID.test(d)) out.push("حساسية مضادات الالتهاب/الأسبرين");
+  if (f.has("anesthesia_allergy") && LOCAL_ANESTHETIC.test(d)) out.push("حساسية بنج");
   return out;
 }
 

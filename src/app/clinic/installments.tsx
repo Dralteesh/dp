@@ -26,6 +26,7 @@ import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
 import type { InstallPlan, InstallmentItem } from "@/types/extras";
 import { withAccess } from "@/hooks/useRole";
+import { waText } from "@/lib/waText";
 
 /** يقسّم المبلغ إلى n دفعات شهرية؛ الأخيرة تأخذ فرق التقريب */
 export function buildItems(total: number, n: number, firstDue: string): InstallmentItem[] {
@@ -184,7 +185,7 @@ function InstallmentsScreen() {
                     color={Clr.good}
                     onPress={() =>
                       Linking.openURL(
-                        whatsappLink(pt.phone!, `السلام عليكم ${pt.name}، تذكير بقسط مستحق بقيمة ${fmtMoney(late.reduce((a, i) => a + i.amount, 0), currency)}${clinicName ? ` لدى ${clinicName}` : ""}. شكرًا لك.`),
+                        whatsappLink(pt.phone!, waText("installment", { name: pt.name, amount: fmtMoney(late.reduce((a, i) => a + i.amount, 0), currency), clinic: clinicName })),
                       )
                     }
                   />

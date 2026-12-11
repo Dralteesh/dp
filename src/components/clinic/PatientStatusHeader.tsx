@@ -13,6 +13,7 @@ import { fmtMoney } from "@/lib/format";
 import { PATIENT_TYPES } from "@/lib/patientType";
 import { patientBalance, useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
+import { waText } from "@/lib/waText";
 
 /** «الحالة الآن» لمريض: الموعد القادم، المتبقي من الخطة، الرصيد، والأنواع الفعّالة — شريط واحد يربط الأقسام */
 export function PatientStatusHeader({ patientId }: { patientId: string }) {
@@ -64,7 +65,7 @@ export function PatientStatusHeader({ patientId }: { patientId: string }) {
             icon="logo-whatsapp"
             color={Clr.good}
             onPress={() =>
-              Linking.openURL(whatsappLink(patient.phone!, `السلام عليكم ${patient.name}، المتبقي لك من حساب العلاج ${fmtMoney(bal.balance, currency)}${clinicName ? ` لدى ${clinicName}` : ""}. شكرًا لك.`))
+              Linking.openURL(whatsappLink(patient.phone!, waText("balance", { name: patient.name, amount: fmtMoney(bal.balance, currency), clinic: clinicName })))
             }
           />
         </View>

@@ -1,3 +1,4 @@
+import { renderWa } from "@/lib/waTemplates";
 import { fmtDateFull, fmtTime, toMinutes } from "@/lib/dates";
 import type { Patient } from "@/types";
 import type { PartOfDay, WaitEntry } from "@/types/extras";
@@ -45,10 +46,8 @@ export function slotCandidates(
   return out.sort((a, b) => a.entry.createdAt - b.entry.createdAt);
 }
 
-export function slotMessage(patientName: string, date: string, startTime: string, clinicName?: string): string {
-  return `السلام عليكم ${patientName}، توفّر موعد${clinicName ? ` في ${clinicName}` : ""} ${fmtDateFull(date)} الساعة ${fmtTime(
-    startTime,
-  )}. هل يناسبك؟ نرجو الرد بالتأكيد ليُحجز لك.`;
+export function slotMessage(patientName: string, date: string, startTime: string, clinicName?: string, overrides?: Partial<Record<string, string>>): string {
+  return renderWa("slot", overrides, { name: patientName, date, time: startTime, clinic: clinicName });
 }
 
 /** هل ينتظر المدخل يومًا بعينه (تاريخ محدد أو ضمن نطاقه)؟ المدخل بلا تاريخ لا يُعدّ لليوم بالذات */
@@ -79,8 +78,6 @@ export function waitersForDay(
 }
 
 /** رسالة تأكيد موعد (تُرسل قبل يوم) */
-export function confirmMessage(patientName: string, date: string, startTime: string, clinicName?: string): string {
-  return `السلام عليكم ${patientName}، نذكّرك بموعدك${clinicName ? ` في ${clinicName}` : ""} ${fmtDateFull(date)} الساعة ${fmtTime(
-    startTime,
-  )}. نرجو تأكيد حضورك بالرد على هذه الرسالة.`;
+export function confirmMessage(patientName: string, date: string, startTime: string, clinicName?: string, overrides?: Partial<Record<string, string>>): string {
+  return renderWa("confirm", overrides, { name: patientName, date, time: startTime, clinic: clinicName });
 }

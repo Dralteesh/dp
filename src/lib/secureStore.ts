@@ -158,3 +158,19 @@ export const secureStateStorage = {
 
 /** يفرّغ الكتابات المؤجَّلة الآن (قبل التصدير أو الاستعادة) */
 export const flushSecure = flush;
+
+/**
+ * تشفير/فك نص بمفتاح الجهاز (Keystore) لملفات كبيرة مثل صور المرضى.
+ * يرمي إن تعذّر المفتاح: لا نحفظ صورة بلا تشفير أبدًا (بخلاف نصوص الحالة التي تُكتب خامًا ثم تُعاد مشفّرة).
+ */
+export async function sealWithDeviceKey(plain: string): Promise<string> {
+  const m = await getMaster(true);
+  if (!m) throw new Error("device key unavailable");
+  return seal(plain, m, hex(Crypto.getRandomBytes(16)));
+}
+
+export async function openWithDeviceKey(sealed: string): Promise<string> {
+  const m = await getMaster(false);
+  if (!m) throw new Error("device key unavailable");
+  return open(sealed, m);
+}

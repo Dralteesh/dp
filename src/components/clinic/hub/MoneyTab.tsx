@@ -15,6 +15,7 @@ import { PrivacyToggle } from "@/components/clinic/PrivacyToggle";
 import { GoalBar } from "@/components/clinic/GoalBar";
 import { type MoneyTarget } from "@/components/clinic/EditMoneySheet";
 import { type Patient } from "@/types";
+import { waText } from "@/lib/waText";
 
 type Props = {
   byId: Map<string, Patient>;
@@ -88,7 +89,7 @@ export function MoneyTab({ byId, balances, totalDebt, currency, onPay, onEditMon
                   Linking.openURL(
                     whatsappLink(
                       d.patient.phone!,
-                      `السلام عليكم ${d.patient.name}، تذكير بالمبلغ المتبقي في حسابكم ${fmtMoneyP(d.balance, currency)}. شكرًا لكم.`,
+                      waText("balance", { name: d.patient.name, amount: fmtMoneyP(d.balance, currency) }),
                     ),
                   )
                 }

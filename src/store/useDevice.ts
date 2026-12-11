@@ -6,6 +6,8 @@ import { storage } from "@/lib/storage";
 type DeviceState = {
   lockEnabled: boolean;
   lastBackupAt?: number;
+  /** آخر نسخة صور مستقلة ناجحة (lib/patientPhotos.ts) */
+  lastPhotoBackupAt?: number;
   /** وضع الخصوصية: إخفاء الأرقام المالية في الرئيسية والمالية والخطط (لهذا الجهاز فقط) */
   hideMoney?: boolean;
   /** منع لقطات الشاشة في شاشات العيادة والمال (الافتراضي: مفعّل) */
@@ -14,7 +16,7 @@ type DeviceState = {
   hideClinicOnLock?: boolean;
   /** مدة الغياب بالثواني قبل أن يُطلب القفل ثانية (0 = فورًا). الافتراضي 30 */
   lockDelaySec?: number;
-  set: (patch: Partial<Pick<DeviceState, "lockEnabled" | "lockDelaySec" | "lastBackupAt" | "hideMoney" | "secureScreens" | "hideClinicOnLock">>) => void;
+  set: (patch: Partial<Pick<DeviceState, "lockEnabled" | "lockDelaySec" | "lastBackupAt" | "lastPhotoBackupAt" | "hideMoney" | "secureScreens" | "hideClinicOnLock">>) => void;
 };
 
 export const useDevice = create<DeviceState>()(
@@ -26,7 +28,7 @@ export const useDevice = create<DeviceState>()(
     {
       name: "dp.device.v1",
       storage,
-      partialize: (s) => ({ lockEnabled: s.lockEnabled, lockDelaySec: s.lockDelaySec, lastBackupAt: s.lastBackupAt, hideMoney: s.hideMoney, secureScreens: s.secureScreens, hideClinicOnLock: s.hideClinicOnLock }),
+      partialize: (s) => ({ lockEnabled: s.lockEnabled, lockDelaySec: s.lockDelaySec, lastBackupAt: s.lastBackupAt, lastPhotoBackupAt: s.lastPhotoBackupAt, hideMoney: s.hideMoney, secureScreens: s.secureScreens, hideClinicOnLock: s.hideClinicOnLock }),
     },
   ),
 );

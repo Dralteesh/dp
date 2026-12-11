@@ -4,7 +4,7 @@
  * أي فشل يوقف البناء.
  */
 import { mergeItems, stable } from "../src/lib/syncMerge";
-import { BACKUP_APP, BACKUP_VERSION, backupCounts, makeBackup, parseBackup } from "../src/lib/backupFormat";
+import { BACKUP_APP, BACKUP_VERSION, backupCounts, makeBackup, migrateBackup, parseBackup } from "../src/lib/backupFormat";
 import { friendlyAuthError } from "../src/lib/authErrors";
 
 let failed = 0;
@@ -106,6 +106,21 @@ eq("دخول: كلمة ضعيفة", friendlyAuthError({ message: "Password is to
 eq("دخول: بريد غير صالح", friendlyAuthError({ message: "Unable to validate email address: invalid format" }).includes("صيغة البريد"), true);
 eq("دخول: undefined لا يكسر", friendlyAuthError(undefined), "تعذّر إتمام العملية. حاول مجددًا.");
 eq("دخول: نص عادي", friendlyAuthError("boom"), "تعذّر إتمام العملية. حاول مجددًا.");
+
+// ترحيل إصدارات النسخة الاحتياطية (السجل فارغ الآن؛ نختبر الآلية بترحيلات تجريبية)
+{
+  const raw = { app: BACKUP_APP, version: 1, data: { x: 1 } };
+  eq("ترحيل: الإصدار الحالي لا يتغيّر", migrateBackup(raw, 1, {}), raw);
+  const m = {
+    1: (r: any) => ({ ...r, data: { ...r.data, a: true } }),
+    2: (r: any) => ({ ...r, data: { ...r.data, b: true } }),
+  };
+  eq("ترحيل: خطوتان بالترتيب ويرفع version", migrateBackup(raw, 3, m), { app: BACKUP_APP, version: 3, data: { x: 1, a: true, b: true } });
+  eq("ترحيل: الأصل لا يُعدَّل", raw, { app: BACKUP_APP, version: 1, data: { x: 1 } });
+  eq("ترحيل: خطوة ناقصة ← null", migrateBackup(raw, 3, { 1: m[1] }), null);
+  eq("استعادة: إصدار 0 يُرفض", parseBackup(JSON.stringify({ app: BACKUP_APP, version: 0, data: {} })).ok, false);
+  eq("استعادة: إصدار كسري يُرفض", parseBackup(JSON.stringify({ app: BACKUP_APP, version: 0.5, data: {} })).ok, false);
+}
 
 if (failed) {
   console.log(`\n${failed} اختبار فشل`);

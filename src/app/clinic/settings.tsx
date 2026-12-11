@@ -61,6 +61,11 @@ export default function ClinicSettingsScreen() {
         </FieldRow>
       </Card>
 
+      <SectionHeader title="رسائل المرضى" />
+      <Card>
+        <SettingsLink icon="logo-whatsapp" title="قوالب رسائل واتساب" hint="تذكير الموعد، التأكيد، المتبقي، الأقساط، الاستدعاء..." href="/wa-templates" last />
+      </Card>
+
       <SectionHeader title="البيانات" />
       <Card>
         <SettingsLink icon="download-outline" title="استيراد ملف JSON" hint="من البرنامج السابق: معاينة ثم دمج دون حذف بياناتك" href="/clinic/import" last />

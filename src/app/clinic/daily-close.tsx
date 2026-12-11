@@ -17,6 +17,7 @@ import { fmtMoney } from "@/lib/format";
 import { whatsappLink } from "@/lib/phone";
 import { patientBalance, useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
+import { waText } from "@/lib/waText";
 
 /** الإغلاق اليومي: المقبوض، الذمم الجديدة، المواعيد، ومن زارنا اليوم وبقي عليه رصيد */
 function DailyCloseScreen() {
@@ -107,7 +108,7 @@ function DailyCloseScreen() {
                   <IconButton
                     icon="logo-whatsapp"
                     label="تذكير واتساب بالمتبقي"
-                    onPress={() => Linking.openURL(whatsappLink(p.phone!, `السلام عليكم ${p.name}، المتبقي لك من حساب العلاج ${fmtMoney(o.bal, currency)}${clinicName ? ` لدى ${clinicName}` : ""}. شكرًا لك.`))}
+                    onPress={() => Linking.openURL(whatsappLink(p.phone!, waText("balance", { name: p.name, amount: fmtMoney(o.bal, currency), clinic: clinicName })))}
                   />
                 ) : null}
               </View>

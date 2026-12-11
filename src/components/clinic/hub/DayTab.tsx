@@ -20,6 +20,7 @@ import { useClinic } from "@/store/useClinic";
 import { type Appointment, type AppointmentStatus, type Patient } from "@/types";
 import type { DoubleBooking } from "@/lib/conflicts";
 import type { NeedRow } from "@/lib/needs";
+import { waText } from "@/lib/waText";
 
 type Props = {
   date: string;
@@ -47,9 +48,7 @@ export function DayTab({ date, onDate, today, dayAppts, byId, clashes, apptDays,
 
   const remind = (a: Appointment, p?: Patient) => {
     if (!p?.phone) return;
-    const text = `السلام عليكم ${p.name}، تذكير بموعدك في العيادة ${fmtDateFull(a.date)} الساعة ${fmtTime(
-      a.startTime,
-    )} (${a.procedure}). نرجو التأكيد. شكرًا.`;
+    const text = waText("reminder", { name: p.name, date: a.date, time: a.startTime, procedure: a.procedure });
     Linking.openURL(whatsappLink(p.phone, text));
   };
 

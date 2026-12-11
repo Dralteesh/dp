@@ -29,11 +29,11 @@
 **أُنجز (2026-12-10، بعد `npm install --no-package-lock`):** شُغّل `tsc` الكامل لأول مرة: 53 خطأ ← 10. أُصلحت كلها دون تغيير سلوك: `cloudSync.ts` (32: أنواع `singletonSlice`، وإزالة `as any` من `listSlice(...)` فاشتغل الاستنتاج)، `DateField` غير القابل للمسح (4 شاشات)، `FardKey`، `toast "ok"`←`"success"` (كان نوعًا غير موجود)، `patient-docs`. **ثم أُصلح الباقي (10 ← 0):** `TimeGrid` (`hourFormat` خاصية `CalendarBody` لا المزوّد، وقيمتها الافتراضية نفسها فحُذفت)، الودجتات (`flex` على `TextWidget` و`marginStart` غير مدعومتين في المكتبة فكانتا تُهملان أصلًا؛ حُذفتا بلا أثر وقت التشغيل، **ولن يتمدد النص ولن يظهر الهامش حتى تُعالَج لاحقًا بـ`marginLeft/Right`**)، و`JSX` العام لـ`vendor` عبر `src/types/jsx-global.d.ts` بلا لمس vendor. الآن `npx tsc --noEmit` = 0 أخطاء. **بقي:** تحويل `scripts/check-types.sh` ليفشل عند أي خطأ (قرارك: قد يوقف بناء APK عند اختلاف نسخ الحزم). **تنبيه:** `package-lock.json` غير متزامن مع `package.json` (`npm ci` يفشل: crypto-js وexpo-crypto وغيرها غير موجودة فيه)؛ CI يستعمل `npm install` فلا يظهر.
 
 **المتبقي:**
-1. ~~تشغيل `npx tsc --noEmit` وإصلاح الأخطاء كلها~~ **أُنجز**؛ المتبقي تحويل `scripts/check-types.sh` ليفشل عند أي خطأ (حاليًا يفشل عند أخطاء قاتلة فقط).
+1. ~~تشغيل `npx tsc --noEmit` وإصلاح الأخطاء كلها~~ **أُنجز**، و`scripts/check-types.sh` يفشل الآن عند أي خطأ (الخطوة في CI ما زالت `continue-on-error`: احذفه حين تخضرّ).
 2. `src/lib/cloudSync.ts` (~30 موضع `as any`): نمط `listSlice("t", useX as any, "key" as any)`. الحل: جعل `listSlice` عامًّا بنوع المتجر (`StoreApi<S>`) و`key: keyof S` دون تحويلات، وإن تعذّر فنوع واحد مشترك `StoreLike` يُعرَّف مرة واحدة. تحقق بـ tsc ثم بتشغيل التطبيق ومزامنة جدولين على الأقل.
-3. `as any` في فك AES: **أُزيل من `cryptoText.ts` و`vault.ts`** (النسخ المجمّدة ما زالت تُفتح)؛ **المتبقي** `countdown/backup.ts` (نفس التعبير حرفيًا؛ لا يُختبر مباشرة لاعتماده على expo). كان البديل المطبوع `CryptoJS.lib.CipherParams.create({ ciphertext })`. **لا تغيّره قبل كتابة اختبار تشفير/فك تشفير ذهابًا وإيابًا** (والتأكد من فك ملفات قديمة)، فخطأ هنا يعني نسخًا احتياطية لا تُفتح.
-4. `rows.push(...(data as any))` في `cloudSync.ts` (~سطر 271): نوع الصف من Supabase.
-5. اختبارات ناقصة مقترحة (`conflicts` و`permissions` أُنجزا): `visitPlan` مع المخازن (مع mock لـ SecureStore)، `closedDays` و`autoSlot` (يقرآن `useSettings`/`Alert` فيلزم mock لـ `react-native` و`@/store/useSettings`).
+3. `as any` في فك AES: **أُزيل من `cryptoText.ts` و`vault.ts`** (النسخ المجمّدة ما زالت تُفتح)؛ **المتبقي** `countdown/backup.ts` (نفس التعبير حرفيًا). كان البديل المطبوع `CryptoJS.lib.CipherParams.create({ ciphertext })`. **أُنجز الاختبار** `scripts/test-countdown-backup.ts` (ذهاب وإياب، رفض التعديل/الكلمة الخاطئة، ملف مجمّد مولَّد بـ node:crypto، `applyDecrypted`؛ بوحدات expo وهمية) ومربوط بـ CI وبـ `npm test`. **الخطوة التالية:** بعد أن ينجح في CI، أزل `as any` (استبدله بـ `CipherParams.create`) وأعد التشغيل؛ لم يُشغَّل الاختبار بعد (لا `crypto-js` في بيئة الكتابة).
+4. ~~`rows.push(...(data as any))` في `cloudSync.ts`~~ **أُنجز:** صار `rows: PullRow[]` و`(data ?? []) as PullRow[]` (النوع من `syncPlan.ts`). لم يُشغَّل `tsc` ولا الجهاز.
+5. ~~اختبارات ناقصة~~ **أُنجزت كلها:** `scripts/test-slot-closed.ts` (28 فحصًا لـ`autoSlot` و`closedDays` بمحاكاة `useSettings`/`Alert`، تحت 4 نطاقات زمنية)، و`scripts/test-visit-stores.ts` (`completeVisit` على متاجر zustand الحقيقية بتخزين في الذاكرة: الرصيد والجلسات والدفعات والمراحل). كشف الثاني ثغرة: إنهاء زيارة منتهية مرة ثانية (ضغطة مزدوجة على «تأكيد») كان يكرّر الدفعة والجلسة والمراحل؛ أُضيف حارس `visitDone` في `planVisit` (يعيد null فتكون النتيجة صفرية) وفحص في `test-visit.ts`.
 6. `src/lib/countdown/entitlements.ts`: `TODO(RevenueCat)` ما زال مفتوحًا.
 
 **معيار الإنجاز:** `npm run typecheck` بلا أخطاء، و`npm test` أخضر، و`npx expo export --platform android` ينجح.
@@ -115,6 +115,9 @@
 
 لا تبدأ بشيء هنا دون طلب صريح من المستخدم. **قدّم اقتراحًا مكتوبًا أولًا ولا تنفّذ قبل موافقته** (قراره السابق: «لا تقرر شيئًا بنفسك» في دفعات العيادة). مصادر أفكار: `ARCHITECTURE-CLINIC.md`, `CHARACTER-AR.md`, `COUNTDOWNS-AR.md`, `MULTIUSER-AR.md`.
 
+
+
+**أُنجز (بموافقة المستخدم):** قوالب رسائل واتساب (`waTemplates.ts`، `/wa-templates`) وتقوية تحذير الحساسية بالوصفة (`drugAllergyConflicts`). المرشّح التالي (لم يُوافَق): معرض صور المريض (قبل/بعد والأشعة) مشفّرًا على الجهاز.
 ---
 
 ## 6) الأمان (بيانات المرضى)
@@ -127,6 +130,12 @@
 3. سياسات RLS: ~~مراجعتها جدولًا جدولًا~~ **روجعت على القاعدة الحية (Alteesh، 2026-12-10):** 25 جدول عيادة كلها RLS مفعّل، وكل سياسة SELECT/INSERT/UPDATE/DELETE تمرّ عبر `private.clinic_can(clinic_id, الجدول, كتابة؟)`؛ `clinic_audit` و`clinic_invites` للمالك فقط (SELECT)، و`clinic_members` للأعضاء (SELECT) وتُعدَّل عبر RPC فقط، ولا صلاحيات ولا سياسات لـ `anon`. قوائم الجداول في `clinic_can` الحية مطابقة لترحيل 0017. **المتبقي:** اختبار آلي يجرّب الوصول بدور غير مصرّح على القاعدة (يحتاج مفاتيح/مستخدمين تجريبيين، لا يُشغَّل في CI الحالي).
 4. ~~منع لقطات الشاشة~~ **أُنجز:** `components/ScreenGuard.tsx` (`expo-screen-capture`) يفعّل FLAG_SECURE في مسارات `/clinic*` و`/income`، ومفتاح إيقافه في «الأمان» (`secureScreens`، الافتراضي مفعّل). إشعارات العيادة (موعد/ذمة) على قناة `clinic_private` مخفية على القفل (`hideClinicOnLock`، الافتراضي مفعّل).
 5. سجل التدقيق: ~~التأكد من تغطيته~~ **روجع (2026-12-10):** 21 جدول بيانات لكل منها trigger تدقيق؛ `clinic_audit` له سياسة SELECT للمالك فقط بلا INSERT/UPDATE/DELETE فلا يُحذف ولا يُزوَّر من الواجهة. **كان غير مُدقَّق:** `clinic_settings` و`clinic_members`/`clinic_invites`. كُتب لها ترحيل `0020_audit_settings_members_invites.sql` (مشغّلات تدقيق؛ الإعدادات بلا محتوى، والدعوة بأول 3 خانات من الرمز) وفُحص تجريبيًا على القاعدة داخل عملية تُلغى (ظهر سجل للدعوة وللإعدادات). **طُبّق على القاعدة الحية (Alteesh، 2026-12-10)** وفُحصت المشغّلات الثلاثة ودالة `audit_membership`: موجودة ومفعّلة. التسميات العربية للسجل أُضيفت في `clinicOrg.ts`.
-6. تدوير مفاتيح التشفير وصيغة نسخ احتياطية مشفّرة مع رقم إصدار (`BACKUP_VERSION`) وترحيل بين الإصدارات. **أُنجز منه:** حارس التغطية `scripts/test-backup-coverage.ts`، وسجلات النوم صارت ضمن النسخة (حقل `data.sleep` اختياري). **أُنجز أيضًا:** `scripts/test-crypto.ts` (60 فحصًا: ذهاب وإياب لـ`vault` و`cryptoText` بنصوص عربية/إيموجي/حدود الكتلة، رفض كلمة/مفتاح خاطئ وأي تعديل في ct/iv/salt/mac/iter، نسختان **مجمّدتان** قديمتان تُفتحان وتطابقان الإنتاج حرفيًا، وتحقق مستقل بـ`node:crypto`). مربوط بـ CI وبـ `npm test`. **المتبقي:** تدوير المفاتيح وترحيل الإصدارات (`BACKUP_VERSION`).
+6. تدوير مفاتيح التشفير وصيغة نسخ احتياطية مشفّرة مع رقم إصدار (`BACKUP_VERSION`) وترحيل بين الإصدارات. **أُنجز منه:** حارس التغطية `scripts/test-backup-coverage.ts`، وسجلات النوم صارت ضمن النسخة (حقل `data.sleep` اختياري). **أُنجز أيضًا:** `scripts/test-crypto.ts` (60 فحصًا: ذهاب وإياب لـ`vault` و`cryptoText` بنصوص عربية/إيموجي/حدود الكتلة، رفض كلمة/مفتاح خاطئ وأي تعديل في ct/iv/salt/mac/iter، نسختان **مجمّدتان** قديمتان تُفتحان وتطابقان الإنتاج حرفيًا، وتحقق مستقل بـ`node:crypto`). مربوط بـ CI وبـ `npm test`. **أُنجز أيضًا:** آلية ترحيل الإصدارات في `backupFormat.ts` (`MIGRATIONS` فارغ الآن + `migrateBackup`؛ إصدار <1 أو كسري يُرفض) واختبارها في `test-sync-backup.ts`. **المتبقي:** تدوير المفاتيح (تغيير كلمة مرور النسخة/رفع التكرارات).
 
 **معيار الإنجاز:** مصفوفة الصلاحيات مختبَرة، وRLS مختبَرة، ولا بيانات حساسة خارج التخزين المشفّر.
+
+
+## صور المريض (أُنجز، مرحلة 1)
+- ~~معرض صور في ملف المريض مرتبط بالجلسة اختياريًا مع مقارنة قبل/بعد~~ **أُنجز:** `PhotosSection` + `lib/photoModel.ts` + `lib/patientPhotos.ts`.
+- ~~نسخة احتياطية مستقلة للصور~~ **أُنجز:** `lib/photoBackup.ts` + «الأمان» ← «نسخة الصور».
+- **التالي (اختياري):** تكبير بالقرص، مشاركة صورة مفردة (بتأكيد)، نسخ صور دوري بتذكير، تقليل حجم الصورة حسب النوع (أشعة بدقة أعلى).

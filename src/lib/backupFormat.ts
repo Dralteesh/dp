@@ -66,6 +66,24 @@ export function makeBackup(
   };
 }
 
+/**
+ * ترحيل الإصدارات: `MIGRATIONS[n]` يحوّل نسخة خام من الإصدار n إلى n+1 (على الكائن الخام قبل التحقق).
+ * عند رفع `BACKUP_VERSION` أضف الدالة هنا واختبرها بملف مجمّد من الإصدار القديم في `test-sync-backup.ts`.
+ * فارغ الآن (الإصدار 1 الوحيد).
+ */
+export const MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {};
+
+/** يرفع نسخة خام قديمة إلى `target` خطوة خطوة؛ يعيد null إن غاب ترحيل لخطوة */
+export function migrateBackup(raw: Record<string, unknown>, target = BACKUP_VERSION, migrations = MIGRATIONS): Record<string, unknown> | null {
+  let cur = raw;
+  for (let v = cur.version as number; v < target; v++) {
+    const step = migrations[v];
+    if (!step) return null;
+    cur = { ...step(cur), version: v + 1 };
+  }
+  return cur;
+}
+
 /** يحلّل نص ملف ويتحقق منه. يعيد النسخة المنظّفة أو رسالة خطأ. */
 export function parseBackup(text: string): { ok: true; backup: Backup } | { ok: false; error: string } {
   let raw: unknown;
@@ -77,9 +95,12 @@ export function parseBackup(text: string): { ok: true; backup: Backup } | { ok: 
   if (!isObj(raw) || raw.app !== BACKUP_APP) return { ok: false, error: "هذا الملف ليس نسخة من Dentist Planner." };
   if (typeof raw.version !== "number" || raw.version > BACKUP_VERSION)
     return { ok: false, error: "النسخة أحدث من هذا التطبيق. حدّث التطبيق أولًا." };
-  const d = raw.data;
+  if (!Number.isInteger(raw.version) || raw.version < 1) return { ok: false, error: "إصدار النسخة غير معروف." };
+  const mig = migrateBackup(raw);
+  if (!mig) return { ok: false, error: "إصدار النسخة قديم ولا يمكن ترحيله." };
+  const d = mig.data;
   if (!isObj(d) || !isObj(d.planner) || !isObj(d.clinic)) return { ok: false, error: "بنية الملف ناقصة." };
-  const at = new Date(String(raw.exportedAt));
+  const at = new Date(String(mig.exportedAt));
   return {
     ok: true,
     backup: makeBackup(d.planner, d.clinic, d.alarms, isObj(d.settings) ? d.settings : {}, isObj(d.extras) ? d.extras : {}, isNaN(at.getTime()) ? new Date(0) : at, d.sleep),

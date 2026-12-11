@@ -121,6 +121,10 @@ jobs:
       - name: Backup coverage test
         run: npx --yes tsx scripts/test-backup-coverage.ts
 
+      # قوالب واتساب (النص الافتراضي مطابق للقديم) وتحذيرات الحساسية للأدوية
+      - name: WhatsApp templates and allergy tests
+        run: npx --yes tsx scripts/test-wa-templates.ts
+
       # كل شاشة عيادة محروسة بالدور (withAccess) أو مستثناة عمدًا
       - name: Screen guards test
         run: npx --yes tsx scripts/test-screen-guards.ts
@@ -137,12 +141,33 @@ jobs:
       - name: Crypto round-trip test
         run: npx --yes tsx scripts/test-crypto.ts
 
+      # نسخ العدّادات المشفّرة (dp-countdowns): ذهاب وإياب + ملف مجمّد؛ يحمي أي تعديل على فك AES
+      - name: Countdown backup crypto test
+        run: npx --yes tsx scripts/test-countdown-backup.ts
+
+      # أقرب وقت فارغ للمواعيد التلقائية + تأكيد الأيام المغلقة ماليًا
+      - name: Auto-slot and closed-days test
+        run: npx --yes tsx scripts/test-slot-closed.ts
+
+      # completeVisit على المتاجر الحقيقية (تخزين في الذاكرة): الرصيد والجلسات والدفعات والمراحل وعدم التكرار
+      - name: Visit on real stores test
+        run: npx --yes tsx scripts/test-visit-stores.ts
+
+      # تشفير النسخ ذهابًا وإيابًا + متجه ذهبي: ملفات المستخدمين القديمة يجب أن تبقى تُفتح
+      - name: Crypto text test
+        run: npx --yes tsx scripts/test-crypto-text.ts
+
+      # صور المرضى: النموذج والمقارنة ونسخة الصور المستقلة (تقسيم/تشفير/تحقق/دمج)
+      - name: Photos test
+        run: npx --yes tsx scripts/test-photos.ts
+
       # بيانات المرضى عبر التخزين المشفّر فقط: يفشل إن ظهر AsyncStorage مباشر في العيادة
       - name: Storage guard
         run: bash scripts/check-storage.sh
 
-      # تحذير مبكر بأخطاء قاتلة (تعريف مكرّر/اسم غير معرّف) دون إيقاف البناء؛ بوّابة النجاح الفعلية هي Check JS bundle
-      - name: Check types (fatal only)
+      # يفشل عند أي خطأ أنواع لكنه لا يوقف البناء بعد (continue-on-error)؛ بوّابة النجاح الفعلية هي Check JS bundle.
+      # حين تظهر هذه الخطوة خضراء في سجل البناء احذف continue-on-error لتصير بوّابة حقيقية.
+      - name: Check types (any error)
         continue-on-error: true
         run: bash scripts/check-types.sh
 
