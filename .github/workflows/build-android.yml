@@ -157,6 +157,10 @@ jobs:
       - name: Crypto text test
         run: npx --yes tsx scripts/test-crypto-text.ts
 
+      # ملف قديم بجانب مجلد جديد بنفس الاسم = التطبيق يستورد القديم (الرفع بالـzip لا يحذف)
+      - name: Shadowed modules guard
+        run: npx --yes tsx scripts/test-no-shadowed-modules.ts
+
       # صور المرضى: النموذج والمقارنة ونسخة الصور المستقلة (تقسيم/تشفير/تحقق/دمج)
       - name: Photos test
         run: npx --yes tsx scripts/test-photos.ts
