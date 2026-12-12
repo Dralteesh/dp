@@ -21,7 +21,7 @@ import { useRole } from "@/hooks/useRole";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { itemTeeth } from "@/lib/clinicLink";
 import { chairMinutes, fmtChair, isInChair } from "@/lib/chairTime";
-import { useNow } from "@/hooks/useNow";
+import { useChairNow } from "@/hooks/useChairNow";
 import { actWithUndo } from "@/lib/undoDelete";
 import { addDays, fmtTime, toISO, toMinutes } from "@/lib/dates";
 import { whatsappLink } from "@/lib/phone";
@@ -81,7 +81,7 @@ export default function TodayScreen() {
   /** أول موعد لم ينتهِ: يُعلَّم «التالي» ليعرف الطبيب أين وصل */
   const nextId = list.find((a) => a.status !== "done")?.id;
   const inChair = list.filter(isInChair);
-  const now = useNow(inChair.length > 0);
+  const now = useChairNow(inChair.length > 0);
   const teethOf = (a: (typeof list)[number]) => {
     const items = plans.flatMap((pl) => pl.items).filter((i) => a.planItemIds?.includes(i.id));
     return [...new Set(a.teeth?.length ? a.teeth : items.flatMap(itemTeeth))];
