@@ -175,6 +175,15 @@ jobs:
       - name: Undo list test
         run: npx --yes tsx scripts/test-undo-list.ts
 
+      - name: Appointment links test
+        run: npx --yes tsx scripts/test-appt-links.ts
+
+      - name: Chair timer test
+        run: npx --yes tsx scripts/test-chair-time.ts
+
+      - name: Templates test
+        run: npx --yes tsx scripts/test-templates.ts
+
       # بيانات المرضى عبر التخزين المشفّر فقط: يفشل إن ظهر AsyncStorage مباشر في العيادة
       - name: Storage guard
         run: bash scripts/check-storage.sh

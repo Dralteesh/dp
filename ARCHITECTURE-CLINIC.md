@@ -26,7 +26,7 @@
 | النوع | أهم الحقول |
 |---|---|
 | `Patient` | `id, name, phone, birthYear, status, teeth (حالة كل سن FDI), toothMarks, bridges, dentition, types (يدويًا), alerts, followUps?: FollowUpRule[]` |
-| `Appointment` | `patientId, date (YYYY-MM-DD), startTime, durationMin, procedure, status, notes, **planItemIds?**, **teeth?**, **extra?: ApptExtra**, **visitDone?**` |
+| `Appointment` | `patientId, date (YYYY-MM-DD), startTime, durationMin, procedure, status, notes, **planItemIds?**, **teeth?**, **extra?: ApptExtra**, **visitDone?**, **startedAt?/endedAt?** (مؤقت الجلسة؛ `lib/chairTime.ts`) |
 | `TreatmentPlan` | `patientId, title, items: PlanItem[]` |
 | `PlanItem` | `procedure, tooth? (قديم، نص), **teeth?: string[]**, cost, **discount?, discountNote?**, done, sessionId?, **dueOn?**, **flow?: {id, step}**` |
 | `Expense` / `InstallPlan` | `Expense.planId?` (مصروف على خطة)، `InstallPlan.treatmentPlanId?` (تقسيط خطة علاج) |
@@ -63,6 +63,9 @@
 - `clinic/appointment-form.tsx`: **نموذج الموعد (قلب الربط)**: المريض ← `PatientStatusHeader` ← `ApptTypeSettings` ← `ApptTeethSection` ← معاينة «سيُضاف للخطة» ← الوقت/الإجراء. عند الحفظ: ينشئ بنود الخطة (سنّ لكل بند، السعر من قائمة الأسعار، دون تكرار بند مفتوح مطابق)، ويربطها بالموعد، ويحذّر من تعارض الوقت وتركيب تاج قبل وصول المخبر. حالة خاصة: إجراء عصب بلا خطة عصب ← يعمل معالج `PlanWizard` ثم يُربط الموعد ببند العصب.
 - `clinic/waitlist.tsx`: تبويب «يحتاجون موعدًا» (`useNeeds`) + «منتهية».
 - `clinic/followups.tsx`: تبويبات «متابعة دورية» (المستحقة/كل القواعد/اقتراحات)، «تذكير»، «استدعاء».
+- **قوالب الجلسات والوصفات** (`lib/templates.ts` نقية، `clinic/templates.tsx`): قوالب شخصية للطبيب في الإعدادات (`sessionTemplates`/`rxTemplates`، تُزامَن مع `user_settings` تلقائيًا لأنها ليست من `CLINIC_SETTING_KEYS`). تُنشأ بزر «حفظ كقالب» في `SessionSheet` و`prescription-form`. تطبيق القالب يملأ الحقول فقط، فتبقى الوصفة تمرّ على فحص الحساسية. لا محتوى طبي جاهز.
+- **«بدأ العلاج»** (`lib/chairTime.ts` نقية + `ChairNow` + `today.tsx`): لا حالة موعد جديدة؛ «على الكرسي» = `arrived` + `startedAt` ولم تُنجَز الزيارة. فكل ما يقرأ `arrived` (الإحصاءات، «يحتاجون موعدًا»، الأجهزة القديمة) لا يتأثر. `endedAt` يُختم في المخزن (`withChairStamp` داخل `updateAppointment`/`setAppointmentStatus`) فيشمل `completeVisit`.
+- `clinic/link-appts.tsx` **(جديد)**: اقتراح ربط المواعيد القادمة غير المربوطة ببنود الخطة المفتوحة (`lib/apptLinks.ts`: دوال نقية؛ `exact` بنفس الإجراء والسن، و`likely` حين بند واحد مطابق وبلا أسنان). لا ربط تلقائي؛ يعدّل `planItemIds` فقط ومعه «تراجع». ينبّه إليه `LinkApptsHint` في «يحتاجون موعدًا».
 - `clinic/plan.tsx`: الخطة؛ إضافة بند باختيار الأسنان من المخطط (بند لكل سن)، زر حجز لكل بند.
 - `clinic/patient/[id].tsx`: ملف المريض؛ `PatientStatusHeader` وزر «احجز موعدًا لبنود الخطة».
 - الباقي: `ortho`, `lab`, `prices`, `invoices`, `installments`, `perio`, `exams`, `consents`, `inventory`, `expenses`, `reports`, `insights`, `sterilization`, `drugs`, `prescription-form`, `patient-form`, `patient-docs`, `procedures`, `import`.
@@ -93,7 +96,7 @@
 ## 10) أوامر وملاحظات
 - التحقق: `npx tsc --noEmit` ثم `npx expo export --platform android` (الدفع إلى `main` يبني APK عبر GitHub Actions).
 - اختبار المنطق النقي: ملفات `lib/clinicLink|workflows|needs|periodic` لا تستورد React أو المخازن.
-- أفكار لاحقة: ربط مواعيد قديمة ببنودها، تكرار متابعة تلقائي بعد الإنهاء، حالة «بدأ» للموعد.
+- أفكار لاحقة: تكرار متابعة تلقائي بعد الإنهاء.
 
 ## 11) مالية خطط العلاج (`src/lib/planFinance.ts` — نقي)
 - **الصافي** `itemNet = cost − discount`؛ إنجاز البند ينشئ جلسة بالصافي (فيبقى `patientBalance` صحيحًا).
@@ -144,3 +147,7 @@
 - **نسخة الصور المستقلة (`lib/photoBackup.ts` + `exportPhotoBackup/importPhotoBackup` في `patientPhotos.ts`):** من «الأمان» ← «نسخة الصور». تُقسَّم الصور إلى أجزاء (≈4MB خام لكل جزء)، كل جزء ملف `dp-photos-<تاريخ>-partNofM.dpphotos` مشفّر بكلمة مرور المستخدم بصيغة `cryptoText` نفسها (تعمل على أي هاتف)، يُكتب في مجلد يختاره (Storage Access Framework). الاستعادة تدمج ولا تستبدل (بمعرّف الصورة)، تتجاهل الصور الفاسدة وتحصيها، وتنبّه للأجزاء الناقصة وتمنع خلط عمليتي تصدير.
 - **دورة الحياة:** تبديل الحساب (`wipeLocal`) يحذف كل الصور (خصوصية). تبديل العيادة لا يحذفها (غير قابلة للاسترجاع من السحابة)، وكل صورة تحمل `scope` (معرّف العيادة) فلا تُعدّ «يتيمة» إلا صور النطاق الحالي التي لا مريض لها. حذف مريض لا يحذف صوره (حذفه قابل للتراجع)؛ تُنظَّف يدويًا من الإعدادات. «حذف كل الصور» متاح مع تنبيه إن وُجدت صور غير محفوظة في نسخة.
 - **ما لم يُنفَّذ:** رفع الصور للسحابة، نسخ صور تلقائي. الاختبار: `scripts/test-photos.ts` (النموذج والتقسيم والتشفير والتحقق والدمج). طبقة الملفات والواجهة تحتاج تجربة على جهاز.
+
+## رابط المريض (4.5)
+المريض ← `public-page/index.html` ← الدالتان العامتان `appt_link_get/appt_link_respond` ← جدول `clinic_appt_links` (لقطة: اسم العيادة، الاسم الأول، التاريخ، الوقت، هاتف العيادة + الرد). الطبيب: `useApptLinks` (`load` يقرأ الجدول، `create` يستدعي `create_appt_link`) و`lib/patientLink.ts` (الرسالة، الحالة، الانتهاء). الإلغاء تلقائي بمشغّل `private.revoke_appt_links` على `clinic_appointments`. الواجهة في `clinic/followups.tsx`. لا خصوصية تتسرب: لا إجراء ولا مال ولا اسم عائلة في اللقطة.
+

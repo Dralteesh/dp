@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { startPatch, withChairStamp } from "@/lib/chairTime";
 import { persist } from "zustand/middleware";
 import { uid } from "@/lib/id";
 import { itemNet } from "@/lib/planFinance";
@@ -48,6 +49,8 @@ type ClinicState = {
   addAppointment: (a: NewAppointment) => string;
   updateAppointment: (id: string, patch: Partial<Appointment>) => void;
   setAppointmentStatus: (id: string, status: AppointmentStatus) => void;
+  /** «بدأ العلاج»: وصل + بدء مؤقت الجلسة (انظر lib/chairTime.ts) */
+  startAppointment: (id: string) => void;
   removeAppointment: (id: string) => void;
 
   addSession: (s: NewSession) => void;
@@ -153,11 +156,18 @@ export const useClinic = create<ClinicState>()(
       },
       updateAppointment: (id, patch) =>
         set((s) => ({
-          appointments: s.appointments.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+          appointments: s.appointments.map((a) => (a.id === id ? { ...a, ...withChairStamp(a, patch, Date.now()) } : a)),
         })),
       setAppointmentStatus: (id, status) =>
         set((s) => ({
-          appointments: s.appointments.map((a) => (a.id === id ? { ...a, status } : a)),
+          appointments: s.appointments.map((a) => (a.id === id ? { ...a, ...withChairStamp(a, { status }, Date.now()) } : a)),
+        })),
+      startAppointment: (id) =>
+        set((s) => ({
+          appointments: s.appointments.map((a) => {
+            const p = a.id === id ? startPatch(a, Date.now()) : null;
+            return p ? { ...a, ...p } : a;
+          }),
         })),
       removeAppointment: (id) =>
         set((s) => ({ appointments: s.appointments.filter((a) => a.id !== id) })),

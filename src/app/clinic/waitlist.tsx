@@ -31,6 +31,7 @@ import { useSettings } from "@/store/useSettings";
 import type { PartOfDay, WaitEntry } from "@/types/extras";
 import { useProcedures } from "@/hooks/useProcedures";
 import { NeedsList } from "@/components/clinic/NeedsList";
+import { LinkApptsHint } from "@/components/clinic/LinkApptsHint";
 import { useNeeds } from "@/hooks/useNeeds";
 import { waText } from "@/lib/waText";
 
@@ -135,6 +136,7 @@ export default function WaitlistScreen() {
           <Text className="text-xs text-muted mb-3">
             كل من له بند خطة بلا موعد، أو تقويم مستحق، أو عمل مخبر وصل، أو سُجّل يدويًا. اضغط + لإضافة مريض يدويًا.
           </Text>
+          <LinkApptsHint />
           {needs.length === 0 ? (
             <EmptyState
               icon="checkmark-circle-outline"

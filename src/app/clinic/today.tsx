@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { MoneyField, useMoneyInput } from "@/components/MoneyField";
 import { TodayMascot, type TodayMood } from "@/components/clinic/TodayMascot";
 import { MedicalAlertBar } from "@/components/clinic/MedicalAlertBar";
+import { ChairNow } from "@/components/clinic/ChairNow";
 import { VisitSheet, visitNeedsSheet } from "@/components/clinic/VisitSheet";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -19,6 +20,9 @@ import { STATUS_META } from "@/constants/clinic";
 import { useRole } from "@/hooks/useRole";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { itemTeeth } from "@/lib/clinicLink";
+import { chairMinutes, fmtChair, isInChair } from "@/lib/chairTime";
+import { useNow } from "@/hooks/useNow";
+import { actWithUndo } from "@/lib/undoDelete";
 import { addDays, fmtTime, toISO, toMinutes } from "@/lib/dates";
 import { whatsappLink } from "@/lib/phone";
 import { fmtMoney } from "@/lib/format";
@@ -41,6 +45,8 @@ export default function TodayScreen() {
   const sessions = useClinic((s) => s.sessions);
   const payments = useClinic((s) => s.payments);
   const setStatus = useClinic((s) => s.setAppointmentStatus);
+  const startAppt = useClinic((s) => s.startAppointment);
+  const updateAppt = useClinic((s) => s.updateAppointment);
   const addPayment = useClinic((s) => s.addPayment);
   const clinicName = useSettings((s) => s.clinicName);
   const today = toISO(new Date());
@@ -74,6 +80,12 @@ export default function TodayScreen() {
   const doneCount = list.filter((a) => a.status === "done").length;
   /** أول موعد لم ينتهِ: يُعلَّم «التالي» ليعرف الطبيب أين وصل */
   const nextId = list.find((a) => a.status !== "done")?.id;
+  const inChair = list.filter(isInChair);
+  const now = useNow(inChair.length > 0);
+  const teethOf = (a: (typeof list)[number]) => {
+    const items = plans.flatMap((pl) => pl.items).filter((i) => a.planItemIds?.includes(i.id));
+    return [...new Set(a.teeth?.length ? a.teeth : items.flatMap(itemTeeth))];
+  };
 
   const firstAppt = list.find((a) => a.status === "scheduled" || a.status === "arrived");
   const mood: TodayMood | null =
@@ -94,6 +106,15 @@ export default function TodayScreen() {
       success();
       toast("تم إنهاء الزيارة", "success");
     }
+  };
+
+  /** «بدأ العلاج»: يبدأ المؤقت، ومعه «تراجع» إن كان بالغلط */
+  const start = (id: string) => {
+    const a = appointments.find((x) => x.id === id);
+    if (!a) return;
+    const prev = { status: a.status, startedAt: a.startedAt };
+    actWithUndo("بدأ العلاج", () => startAppt(id), () => updateAppt(id, prev));
+    success();
   };
 
   const pay = () => {
@@ -122,13 +143,14 @@ export default function TodayScreen() {
     const open = a.status === "scheduled" || a.status === "arrived";
     const owes = patientBalance(a.patientId, sessions, payments).balance > 0;
     const arrive = canAppt && a.status === "scheduled" ? { label: "وصل", icon: "log-in-outline" as const, run: () => setStatus(a.id, "arrived") } : null;
+    const begin = canAppt && a.status === "arrived" && !a.startedAt && !a.visitDone ? { label: "بدأ العلاج", icon: "play-outline" as const, run: () => start(a.id) } : null;
     const done = canAppt && open ? { label: "إنهاء", icon: "checkmark-done" as const, run: () => finish(a.id) } : null;
     const noShow = canAppt && open ? { label: "لم يحضر", icon: "close-circle-outline" as const, run: () => setStatus(a.id, "no_show") } : null;
     const payAct = canPay ? { label: "دفع", icon: "cash-outline" as const, run: () => openPay(a.id) } : null;
     const call = p?.phone ? { label: "اتصال", icon: "call-outline" as const, run: () => Linking.openURL(`tel:${p.phone}`) } : null;
     const file = p ? { label: "الملف", icon: "person-outline" as const, run: () => router.push({ pathname: "/clinic/patient/[id]", params: { id: p.id } }) } : null;
-    const primary = arrive ?? done ?? (owes && (a.status === "done" || (open && !canAppt)) ? payAct : null) ?? file;
-    const rest = [arrive, done, noShow, payAct, call, file].filter((x) => x !== null && x !== primary);
+    const primary = arrive ?? begin ?? done ?? (owes && (a.status === "done" || (open && !canAppt)) ? payAct : null) ?? file;
+    const rest = [arrive, begin, done, noShow, payAct, call, file].filter((x) => x !== null && x !== primary);
     return { primary, rest: rest as NonNullable<typeof primary>[] };
   };
 
@@ -141,6 +163,13 @@ export default function TodayScreen() {
       ) : null}
       <View className="mt-3">
         {mood ? <TodayMascot mood={mood} /> : null}
+        <ChairNow
+          rows={inChair.map((a) => ({ appt: a, patient: byId.get(a.patientId), teeth: teethOf(a) }))}
+          now={now}
+          canAppt={canAppt}
+          onFinish={finish}
+          onFile={(id) => router.push({ pathname: "/clinic/patient/[id]", params: { id } })}
+        />
         {list.length === 0 ? null : (
           list.map((a) => {
             const p = byId.get(a.patientId);
@@ -148,14 +177,18 @@ export default function TodayScreen() {
             const bal = patientBalance(a.patientId, sessions, payments).balance;
             const items = plans.flatMap((pl) => pl.items).filter((i) => a.planItemIds?.includes(i.id));
             const teeth = a.teeth?.length ? a.teeth : items.flatMap(itemTeeth);
+            const chair = isInChair(a);
+            const mins = chairMinutes(a, now);
             // سحب لليمين: الخطوة التالية (وصل ← إنهاء). سحب لليسار: اتصال بالمريض
             const nextStep: SwipeAction | undefined = !canAppt
               ? undefined
               : a.status === "scheduled"
                 ? { label: "وصل", icon: "log-in-outline", color: STATUS_META.arrived.hex, onPress: () => setStatus(a.id, "arrived") }
-                : a.status === "arrived"
-                  ? { label: "إنهاء", icon: "checkmark-done", color: STATUS_META.done.hex, onPress: () => finish(a.id) }
-                  : undefined;
+                : a.status === "arrived" && !a.startedAt && !a.visitDone
+                  ? { label: "بدأ", icon: "play-outline", color: STATUS_META.arrived.hex, onPress: () => start(a.id) }
+                  : a.status === "arrived"
+                    ? { label: "إنهاء", icon: "checkmark-done", color: STATUS_META.done.hex, onPress: () => finish(a.id) }
+                    : undefined;
             const callAct: SwipeAction | undefined = p?.phone
               ? { label: "اتصال", icon: "call-outline", color: Clr.accent, onPress: () => Linking.openURL(`tel:${p.phone}`) }
               : undefined;
@@ -173,6 +206,11 @@ export default function TodayScreen() {
                       {fmtTime(a.startTime)} • {a.procedure}
                       {teeth.length ? ` • سن ${[...new Set(teeth)].join("،")}` : ""}
                     </Text>
+                    {mins !== null && (chair || a.status === "done") ? (
+                      <Text className="text-xs text-muted">
+                        {chair ? `⏱ مضى ${fmtChair(mins)} من ${a.durationMin} د` : `استغرق ${fmtChair(mins)} (المحجوز ${a.durationMin} د)`}
+                      </Text>
+                    ) : null}
                   </View>
                   <View className="items-end gap-1">
                     {a.id === nextId ? (
@@ -184,7 +222,7 @@ export default function TodayScreen() {
                     ) : null}
                     <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: st.soft }}>
                       <Text w="semi" className="text-xs" style={{ color: st.hex }}>
-                        {st.label}
+                        {chair ? "على الكرسي" : st.label}
                       </Text>
                     </View>
                   </View>

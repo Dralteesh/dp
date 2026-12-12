@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { toast } from "@/store/useToast";
 import { TYPE_META } from "@/constants/shiftTypes";
@@ -13,6 +13,9 @@ import { Text } from "@/components/ui/Text";
 import { priceInBase } from "@/lib/currency";
 import { toISO } from "@/lib/dates";
 import { fmtMoney } from "@/lib/format";
+import { uid } from "@/lib/id";
+import { applySessionTemplate, sanitizeSessionTemplates, sessionTemplateFrom } from "@/lib/templates";
+import { actWithUndo } from "@/lib/undoDelete";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
@@ -42,6 +45,9 @@ export function SessionSheet({ patientId, visible, onClose, prefill }: Props) {
   /** ما يدفعه المريض الآن عند الجلسة (اختياري): الباقي يُدفع لاحقًا على دفعات أو بنهاية العمل */
   const sPaid = useMoneyInput();
   const [sNotes, setSNotes] = useState("");
+  const rawTpls = useSettings((s) => s.sessionTemplates);
+  const updateSettings = useSettings((s) => s.update);
+  const tpls = useMemo(() => sanitizeSessionTemplates(rawTpls), [rawTpls]);
 
   useEffect(() => {
     if (prefill.n > 0) setSTooth(prefill.tooth);
@@ -61,6 +67,29 @@ export function SessionSheet({ patientId, visible, onClose, prefill }: Props) {
       sMoney.setCur("base");
       sMoney.setText(v === null ? "" : String(v));
     }
+  };
+
+  /** تطبيق قالب: يضع الإجراء (ومعه سعره من قائمة الأسعار) ويُضيف الملاحظات تحت ما كُتب */
+  const applyTpl = (id: string) => {
+    const t = tpls.find((x) => x.id === id);
+    if (!t) return;
+    const r = applySessionTemplate({ procedure: sProc, notes: sNotes }, t);
+    if (r.procedure !== sProc) pickProcedure(r.procedure);
+    setSNotes(r.notes);
+  };
+
+  /** حفظ الملاحظات الحالية قالبًا بضغطة واحدة؛ يُعاد تسميته من «قوالب الجلسات والوصفات» */
+  const saveTpl = () => {
+    const t = sessionTemplateFrom(uid(), sProc, sNotes, tpls);
+    if (!t) {
+      toast("اكتب ملاحظات أولًا ليُحفظ قالب.", "warn");
+      return;
+    }
+    actWithUndo(
+      `حُفظ القالب «${t.name}»`,
+      () => updateSettings({ sessionTemplates: [...tpls, t] }),
+      () => updateSettings({ sessionTemplates: sanitizeSessionTemplates(useSettings.getState().sessionTemplates).filter((x) => x.id !== t.id) }),
+    );
   };
 
   const saveSession = () => {
@@ -128,7 +157,21 @@ export function SessionSheet({ patientId, visible, onClose, prefill }: Props) {
           المتبقي بعد هذه الجلسة: {fmtMoney(Math.max(0, sMoney.value - sPaid.value), currency)}
         </Text>
       ) : null}
+      {tpls.length > 0 ? (
+        <FieldRow label="قوالبي (اضغط لتعبئة الملاحظات)">
+          <View className="flex-row flex-wrap gap-2">
+            {tpls.map((t) => (
+              <Chip key={t.id} label={t.name} selected={false} color={TYPE_META.private.hex} onPress={() => applyTpl(t.id)} />
+            ))}
+          </View>
+        </FieldRow>
+      ) : null}
       <DictateField label="ملاحظات" value={sNotes} onChangeText={setSNotes} multiline />
+      {sNotes.trim() ? (
+        <View className="mb-3 self-start">
+          <Button small label="حفظ الملاحظات كقالب" icon="bookmark-outline" variant="soft" onPress={saveTpl} />
+        </View>
+      ) : null}
       <Button label="حفظ الجلسة" icon="checkmark" type="private" onPress={saveSession} />
     </Sheet>
   );

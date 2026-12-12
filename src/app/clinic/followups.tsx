@@ -4,7 +4,7 @@ import { restoreAt } from "@/lib/undoList";
 import { toast } from "@/store/useToast";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Linking, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Button } from "@/components/ui/Button";
@@ -31,6 +31,8 @@ import { whatsappLink } from "@/lib/phone";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
 import { waText } from "@/lib/waText";
+import { linkMessage, linkStatus } from "@/lib/patientLink";
+import { useApptLinks } from "@/store/useApptLinks";
 
 type Tab = "remind" | "recall" | "periodic";
 
@@ -46,6 +48,13 @@ export default function FollowupsScreen() {
   const updateAppointment = useClinic((s) => s.updateAppointment);
   const updatePatient = useClinic((s) => s.updatePatient);
   const clinicName = useSettings((s) => s.clinicName);
+  const clinicPhone = useSettings((s) => s.clinicPhone);
+  const links = useApptLinks((s) => s.links);
+  const loadLinks = useApptLinks((s) => s.load);
+  const createLink = useApptLinks((s) => s.create);
+  useEffect(() => {
+    loadLinks();
+  }, [loadLinks]);
 
   const router = useRouter();
   const plans = useClinic((s) => s.plans);
@@ -138,6 +147,18 @@ export default function FollowupsScreen() {
     const text = waText("reminder", { name: p.name, date: a.date, time: a.startTime, procedure: a.procedure, clinic: clinicName });
     updateAppointment(a.id, { remindedAt: Date.now() });
     open(whatsappLink(p.phone, text));
+  };
+
+  /** رابط للمريض: ينشئ الرابط على الخادم ثم يفتح واتساب برسالة فيها الرابط */
+  const sendLink = async (id: string) => {
+    const a = appointments.find((x) => x.id === id);
+    const p = a && pat(a.patientId);
+    if (!a || !p?.phone) return;
+    const url = await createLink(a, p, clinicName, clinicPhone);
+    if (!url) return toast("تعذّر إنشاء الرابط. يلزم إنترنت وحساب مسجَّل.", "warn");
+    updateAppointment(a.id, { remindedAt: Date.now() });
+    open(whatsappLink(p.phone, linkMessage({ name: p.name, clinic: clinicName, date: a.date, time: a.startTime, url })));
+    loadLinks();
   };
 
   const sendRecall = (id: string) => {
@@ -330,6 +351,23 @@ export default function FollowupsScreen() {
                         {fmtTime(a.startTime)} • {a.procedure}
                       </Text>
                       {!p?.phone ? <Text className="text-xs text-red-600">لا رقم هاتف</Text> : null}
+                      {(() => {
+                        const st = linkStatus(links[a.id]);
+                        if (st.kind === "none") return null;
+                        const label =
+                          st.kind === "confirmed"
+                            ? "أكّد حضوره ✓"
+                            : st.kind === "change"
+                              ? `طلب تغيير الموعد${st.detail ? `: ${st.detail}` : ""}`
+                              : st.kind === "revoked"
+                                ? "الرابط ملغى (تغيّر الموعد)"
+                                : "الرابط أُرسل، بانتظار رده";
+                        return (
+                          <Text className="text-xs mt-0.5" style={{ color: st.kind === "confirmed" ? green : st.kind === "change" ? Clr.warn : Clr.faint }}>
+                            {label}
+                          </Text>
+                        );
+                      })()}
                     </View>
                     {a.remindedAt ? (
                       <View className="flex-row items-center gap-1 me-2">
@@ -338,6 +376,17 @@ export default function FollowupsScreen() {
                           فُتحت المحادثة
                         </Text>
                       </View>
+                    ) : null}
+                    {canBook ? (
+                      <Pressable
+                        disabled={!p?.phone}
+                        onPress={() => sendLink(a.id)}
+                        accessibilityLabel="إرسال رابط للمريض"
+                        className="w-10 h-10 rounded-full items-center justify-center me-2"
+                        style={{ backgroundColor: p?.phone ? TYPE_META.private.soft : Clr.bgSoft }}
+                      >
+                        <Ionicons name="link" size={20} color={p?.phone ? green : Clr.faint} />
+                      </Pressable>
                     ) : null}
                     <Pressable
                       disabled={!p?.phone}

@@ -90,3 +90,9 @@ export function removeWithUndo(message: string, remove: () => void, restore: () 
   warn();
   useToast.getState().show(message, { tone: "warn", action: { label: "تراجع", onPress: restore } });
 }
+
+/** لتغيير ليس حذفًا (مثل ربط): نفّذه، وقدّم دالة تعيد الحال كما كان. إشعار نجاح بلا اهتزاز تحذير. */
+export function actWithUndo(message: string, run: () => void, undo: () => void) {
+  run();
+  useToast.getState().show(message, { tone: "success", action: { label: "تراجع", onPress: undo } });
+}

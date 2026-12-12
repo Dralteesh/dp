@@ -247,6 +247,10 @@ export type Appointment = {
   extra?: ApptExtra;
   /** اكتملت الزيارة عبر completeVisit (لمنع التنفيذ المزدوج) */
   visitDone?: boolean;
+  /** «بدأ العلاج»: لحظة بدء الجلسة على الكرسي (ms). الحالة تبقى «وصل» حتى الإنهاء */
+  startedAt?: number;
+  /** لحظة إنهاء الجلسة (ms)؛ تُختم تلقائيًا عند الانتقال إلى «منتهٍ» لموعد بدأ */
+  endedAt?: number;
 };
 
 /** جلسة علاجية مع تكلفتها */
@@ -342,6 +346,12 @@ export type Drug = {
 };
 
 export type PrescriptionLine = { drug: string; dosage: string };
+
+/** قالب ملاحظات جلسة جاهز (شخصي لكل طبيب، يُخزَّن في الإعدادات) */
+export type SessionTemplate = { id: string; name: string; procedure?: string; notes: string };
+
+/** قالب وصفة جاهز: أسطر أدوية وتعليمات (شخصي لكل طبيب) */
+export type RxTemplate = { id: string; name: string; lines: PrescriptionLine[]; notes?: string };
 
 /** وصفة واحدة بعدة أدوية */
 export type Prescription = {
@@ -538,6 +548,9 @@ export type Settings = {
   docSeq: Record<string, number>;
   /** قوالب رسائل واتساب المعدَّلة (المفتاح = معرّف القالب؛ الغائب = الافتراضي). شخصية لكل مستخدم */
   waTemplates: Partial<Record<string, string>>;
+  /** قوالب جلسات ووصفات الطبيب (4.4) */
+  sessionTemplates: SessionTemplate[];
+  rxTemplates: RxTemplate[];
   /** سعر الدولار بعملة العيادة (0 = غير مضبوط) */
   usdRate: number;
   /** أجر المناوبة/الدوام الواحد لكل نوع (بعملة العيادة) */

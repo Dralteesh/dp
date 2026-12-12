@@ -19,6 +19,10 @@ import { useTheme } from "@/hooks/useTheme";
 import { todayISO } from "@/lib/dates";
 import { drugAllergyConflicts, drugWarnings, patientFlags } from "@/lib/alerts";
 import { dosageText } from "@/lib/dosage";
+import { uid } from "@/lib/id";
+import { applyRxTemplate, rxTemplateFrom, sanitizeRxTemplates } from "@/lib/templates";
+import { actWithUndo } from "@/lib/undoDelete";
+import { useSettings } from "@/store/useSettings";
 import { useClinic } from "@/store/useClinic";
 import type { PrescriptionLine } from "@/types";
 import { withAccess } from "@/hooks/useRole";
@@ -36,6 +40,9 @@ function PrescriptionForm() {
   const [date, setDate] = useState(todayISO());
   const [lines, setLines] = useState<PrescriptionLine[]>([]);
   const [notes, setNotes] = useState("");
+  const rawTpls = useSettings((s) => s.rxTemplates);
+  const updateSettings = useSettings((s) => s.update);
+  const tpls = useMemo(() => sanitizeRxTemplates(rawTpls), [rawTpls]);
 
   if (!patient) {
     return (
@@ -47,6 +54,29 @@ function PrescriptionForm() {
 
   const setLine = (i: number, patch: Partial<PrescriptionLine>) =>
     setLines((ls) => ls.map((l, k) => (k === i ? { ...l, ...patch } : l)));
+
+  /** قالب: يضيف أدويته غير الموجودة ويدمج التعليمات. تمرّ الأسطر بعدها على فحص الحساسية كالمعتاد */
+  const applyTpl = (id: string) => {
+    const t = tpls.find((x) => x.id === id);
+    if (!t) return;
+    const r = applyRxTemplate({ lines, notes }, t);
+    setLines(r.lines);
+    setNotes(r.notes);
+    if (r.added === 0) toast("أدوية هذا القالب موجودة في الوصفة أصلًا", "info");
+  };
+
+  const saveTpl = () => {
+    const t = rxTemplateFrom(uid(), lines, notes, tpls);
+    if (!t) {
+      toast("أضف دواءً أولًا ليُحفظ قالب", "warn");
+      return;
+    }
+    actWithUndo(
+      `حُفظ القالب «${t.name}»`,
+      () => updateSettings({ rxTemplates: [...tpls, t] }),
+      () => updateSettings({ rxTemplates: sanitizeRxTemplates(useSettings.getState().rxTemplates).filter((x) => x.id !== t.id) }),
+    );
+  };
 
   const save = () => {
     const clean = lines.map((l) => ({ drug: l.drug.trim(), dosage: l.dosage.trim() })).filter((l) => l.drug);
@@ -90,6 +120,16 @@ function PrescriptionForm() {
       <DateField label="التاريخ" value={date} onChange={(v) => v && setDate(v)} />
       <WarningLines lines={warnings} />
 
+      {tpls.length > 0 ? (
+        <FieldRow label="قوالبي (اضغط لإضافة أدويتها)">
+          <View className="flex-row flex-wrap gap-2">
+            {tpls.map((t) => (
+              <Chip key={t.id} label={t.name} selected={false} color={green} onPress={() => applyTpl(t.id)} />
+            ))}
+          </View>
+        </FieldRow>
+      ) : null}
+
       {drugs.length > 0 ? (
         <FieldRow label="من دليل الأدوية (اضغط للإضافة)">
           <View className="flex-row flex-wrap gap-2">
@@ -129,6 +169,12 @@ function PrescriptionForm() {
         variant="outline"
         onPress={() => setLines((ls) => [...ls, { drug: "", dosage: "" }])}
       />
+
+      {lines.some((l) => l.drug.trim()) ? (
+        <View className="mt-2 self-start">
+          <Button small label="حفظ كقالب" icon="bookmark-outline" variant="soft" onPress={saveTpl} />
+        </View>
+      ) : null}
 
       <View className="mt-3">
         <Field label="تعليمات إضافية" value={notes} onChangeText={setNotes} multiline placeholder="مثال: غسول بعد الوجبات" />

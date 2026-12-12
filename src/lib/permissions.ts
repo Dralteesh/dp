@@ -37,6 +37,8 @@ export const PATH_TABLE: Record<string, string> = {
   "/clinic/invoices": "clinic_invoices",
   "/clinic/installments": "clinic_install_plans",
   "/clinic/link-payments": "clinic_payments",
+  "/clinic/link-appts": "clinic_appointments",
+  "/clinic/templates": "clinic_sessions",
   "/clinic/reports": "clinic_payments",
   "/clinic/daily-close": "clinic_payments",
 };

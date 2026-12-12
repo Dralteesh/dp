@@ -20,6 +20,8 @@ export const CLINIC_TOOLS: Tool[] = [
   { id: "search", label: "بحث شامل", icon: "search", path: "/clinic/search" },
   { id: "dailyclose", label: "الإغلاق اليومي", icon: "checkmark-done", path: "/clinic/daily-close" },
   { id: "linkpay", label: "ربط الدفعات بالخطط", icon: "git-merge", path: "/clinic/link-payments" },
+  { id: "linkappt", label: "ربط المواعيد بالخطة", icon: "link", path: "/clinic/link-appts" },
+  { id: "templates", label: "قوالب الجلسات والوصفات", icon: "bookmark", path: "/clinic/templates" },
   { id: "insights", label: "إحصاءات", icon: "pie-chart", path: "/clinic/insights" },
   { id: "lab", label: "المخبر", icon: "construct-outline", path: "/clinic/lab" },
   { id: "procedures", label: "تعديل الإجراءات", icon: "construct", path: "/clinic/procedures" },
