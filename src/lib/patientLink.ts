@@ -4,7 +4,7 @@
 import { fmtDateFull, fmtTime } from "@/lib/dates";
 
 /** عنوان صفحة المريض على Cloudflare Pages (انظر public-page/README-AR.md) */
-export const PATIENT_PAGE_URL = "https://dp-appt.pages.dev";
+export const PATIENT_PAGE_URL = "https://clinic.dr-alteesh.workers.dev";
 
 export type LinkResponse = "confirmed" | "change";
 
