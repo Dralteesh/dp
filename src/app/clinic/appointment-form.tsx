@@ -1,7 +1,9 @@
 import { success, warn } from "@/lib/haptics";
-import { deleteWithUndo } from "@/lib/undoDelete";
+import { VisitSheet, visitNeedsSheet } from "@/components/clinic/VisitSheet";
+import { deleteWithUndo, showApptUndo } from "@/lib/undoDelete";
 import { toast } from "@/store/useToast";
 import { withAccess } from "@/hooks/useRole";
+import { withDrawer } from "@/components/ui/DrawerFrame";
 import { useTheme } from "@/hooks/useTheme";
 import { useMemo, useState } from "react";
 import { Alert, View } from "react-native";
@@ -17,11 +19,12 @@ import { usePatientTypes } from "@/hooks/usePatientTypes";
 import { findOpenFor, isPlanProcedure, itemTeeth, openItems, priceForProcedure, type OpenItem } from "@/lib/clinicLink";
 import { hasOpenEndoPlan } from "@/lib/planWizard";
 import { isEndoProcedure } from "@/lib/patientType";
+import { parseExtraParam } from "@/lib/typeVisit";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useAgendaInput } from "@/hooks/useAgenda";
 import { findClashes } from "@/lib/conflicts";
-import { minutesToTime, toMinutes } from "@/lib/dates";
+import { minutesToTime, toMinutes, fmtDateShort, fmtTime } from "@/lib/dates";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
@@ -38,6 +41,7 @@ import { AdvanceSection } from "@/components/clinic/appt/AdvanceSection";
 import { useApptDraftSync } from "@/components/clinic/appt/useApptDraftSync";
 import { resolvePlanItems, addAdvancePayment } from "@/components/clinic/appt/planItems";
 import { apptWarnings } from "@/components/clinic/appt/warnings";
+import { healingConflicts } from "@/lib/healing";
 
 
 function AppointmentFormScreen() {
@@ -55,11 +59,16 @@ function AppointmentFormScreen() {
     planItemIds?: string;
     /** أسنان مفصولة بفواصل */
     teeth?: string;
+    /** إعدادات النمط (JSON) تُملأ مسبقًا، مثل المرحلة التالية المقترحة عند إنهاء الزيارة */
+    extra?: string;
+    /** ملاحظات الموعد تُملأ مسبقًا (مثل تذكير آخر زيارة تقويم) */
+    notes?: string;
   }>();
 
   const patients = useClinic((s) => s.patients);
   const appointments = useClinic((s) => s.appointments);
   const plans = useClinic((s) => s.plans);
+  const sessions = useClinic((s) => s.sessions);
   const addAppointment = useClinic((s) => s.addAppointment);
   const updateAppointment = useClinic((s) => s.updateAppointment);
   const removeAppointment = useClinic((s) => s.removeAppointment);
@@ -77,14 +86,15 @@ function AppointmentFormScreen() {
   const [startTime, setStartTime] = useState<string | undefined>(existing?.startTime ?? params.startTime);
   const [duration, setDuration] = useState(existing?.durationMin ?? 30);
   const [procedure, setProcedure] = useState(existing?.procedure ?? params.procedure ?? "كشف واستشارة");
-  const [notes, setNotes] = useState(existing?.notes ?? "");
+  const [notes, setNotes] = useState(existing?.notes ?? params.notes ?? "");
   const [status, setStatus] = useState<AppointmentStatus>(existing?.status ?? "scheduled");
+  const [finishing, setFinishing] = useState<{ id: string; leave: () => void } | null>(null);
   const [pickOpen, setPickOpen] = useState(false);
   // بعد أول محاولة حفظ ناقصة: نبرز الحقول الناقصة بإطار أحمر
   const [tried, setTried] = useState(false);
   const [teeth, setTeeth] = useState<string[]>(existing?.teeth ?? (params.teeth ? params.teeth.split(",").filter(Boolean) : []));
   const [linked, setLinked] = useState<string[]>(existing?.planItemIds ?? (params.planItemIds ? params.planItemIds.split(",").filter(Boolean) : []));
-  const [extra, setExtra] = useState<ApptExtra>(existing?.extra ?? {});
+  const [extra, setExtra] = useState<ApptExtra>(existing?.extra ?? parseExtraParam(params.extra));
   const currency = useSettings((s) => s.currency);
   /** الخطة المستهدفة للبنود الجديدة: معرّف خطة أو "new"؛ الافتراضي أحدث خطة للمريض */
   const [planChoice, setPlanChoice] = useState<string | undefined>();
@@ -96,7 +106,7 @@ function AppointmentFormScreen() {
   const clearDraft = useApptDraft((s) => s.clearDraft);
   useApptDraftSync({
     existing: !!existing,
-    plain: !existing && !params.patientId && !params.planItemIds && !params.teeth && !params.date && !params.procedure && !params.waitId,
+    plain: !existing && !params.patientId && !params.planItemIds && !params.teeth && !params.date && !params.procedure && !params.waitId && !params.extra && !params.notes,
     snapshot: { patientId, date, startTime, duration, procedure, notes, status, teeth, linked, extra, planChoice, costs },
     onRestore: (d) => {
       setPatientId(d.patientId);
@@ -144,7 +154,12 @@ function AppointmentFormScreen() {
     };
     let apptId: string;
     if (existing) {
-      updateAppointment(existing.id, { ...payload, status });
+      const leaving = (status === "cancelled" || status === "postponed") && existing.status !== status;
+      const snap = { id: existing.id, status: existing.status, startedAt: existing.startedAt, endedAt: existing.endedAt };
+      // B08: «تم» من هنا يمرّ بورقة الإنهاء مثل «اليوم»؛ الحالة لا تتغيّر حتى تأكيدها
+      const finishing = status === "done" && existing.status !== "done" && visitNeedsSheet({ ...payload, visitDone: existing.visitDone });
+      updateAppointment(existing.id, { ...payload, status: finishing ? existing.status : status });
+      if (leaving) showApptUndo(snap, status === "cancelled" ? "أُلغي الموعد" : "أُجِّل الموعد");
       apptId = existing.id;
     } else {
       apptId = addAppointment(payload);
@@ -156,8 +171,12 @@ function AppointmentFormScreen() {
       if (params.waitId) setWaitStatus(params.waitId, "booked");
     }
     // معالجة لبية بلا خطة مفتوحة: معالج الأسئلة يبني الخطة، ثم نربط الموعد بها ونرجع
-    if (changed && endoPrompt.check(payload.patientId, proc, teeth[0], () => { linkEndoAfterWizard(apptId, payload.patientId); router.back(); })) return;
-    router.back();
+    const leave = () => {
+      if (changed && endoPrompt.check(payload.patientId, proc, teeth[0], () => { linkEndoAfterWizard(apptId, payload.patientId); router.back(); })) return;
+      router.back();
+    };
+    if (existing && status === "done" && existing.status !== "done" && visitNeedsSheet({ ...payload, visitDone: existing.visitDone })) return setFinishing({ id: apptId, leave });
+    leave();
   };
 
   const { detected, types } = usePatientTypes(patientId);
@@ -211,14 +230,14 @@ function AppointmentFormScreen() {
     if (!date || !startTime) {
       setTried(true);
       warn();
-      toast("حدّد اليوم والوقت، أو احفظ المريض في قائمة الانتظار", "warn");
+      toast("حدّد اليوم والوقت، أو اضغط «يحتاج موعدًا»", "warn");
       return;
     }
     if (!existing && advance.value > 0 && !advance.result()) {
       toast("اكتب سعر الدولار ليُحسب مبلغ الدفعة.", "warn");
       return;
     }
-    const list = apptWarnings(findConflicts(), procOf(), patientId);
+    const list = apptWarnings(findConflicts(), procOf(), patientId, healingConflicts(plans, linked, date, sessions));
     const step = (i: number) => {
       if (i >= list.length) return doSave();
       const w = list[i];
@@ -235,7 +254,7 @@ function AppointmentFormScreen() {
     if (!patientId) {
       setTried(true);
       warn();
-      toast("اختر المريض لإضافته إلى قائمة الانتظار", "warn");
+      toast("اختر المريض لإضافته إلى «يحتاجون موعدًا»", "warn");
       return;
     }
     addWait({
@@ -247,7 +266,7 @@ function AppointmentFormScreen() {
       notes: notes.trim() || undefined,
     });
     success();
-    toast("أُضيف لقائمة الانتظار", "success");
+    toast("أُضيف إلى «يحتاجون موعدًا»", "success");
     router.back();
   };
 
@@ -262,6 +281,11 @@ function AppointmentFormScreen() {
       title={existing ? "تعديل الموعد" : "موعد جديد"}
       subtitle="العيادة الخاصة"
       back
+      stats={[
+        { label: "اليوم", value: date ? fmtDateShort(date) : "—" },
+        { label: "الوقت", value: startTime ? fmtTime(startTime) : "—" },
+        { label: "المدة", value: `${duration} د` },
+      ]}
       overlay={
         <SaveBar
           existing={!!existing}
@@ -333,6 +357,7 @@ function AppointmentFormScreen() {
       ) : null}
 
       <NotesSection existing={!!existing} notes={notes} setNotes={setNotes} status={status} setStatus={setStatus} />
+      <VisitSheet apptId={finishing?.id || null} onClose={() => setFinishing((f) => f && { ...f, id: "" })} onSettled={() => finishing?.leave()} />
 
       {!existing && patient ? <AdvanceSection advance={advance} /> : null}
 
@@ -350,4 +375,4 @@ function AppointmentFormScreen() {
   );
 }
 
-export default withAccess(AppointmentFormScreen, "clinic_appointments", true);
+export default withDrawer(withAccess(AppointmentFormScreen, "clinic_appointments", true));

@@ -1,4 +1,5 @@
 import { stable, type Item } from "@/lib/syncMerge";
+import { canAccess, type Who } from "@/lib/permissions";
 
 /** حقل وهمي لتعارض «حذف مقابل تعديل» (الحالة تخص السجل كله لا حقلًا بعينه) */
 export const DELETE_FIELD = "$delete";
@@ -56,18 +57,15 @@ const TABLES: Record<string, string> = {
   clinic_lab_orders: "طلب مخبر",
   planner_events: "حدث",
   planner_tasks: "مهمة",
-  planner_notes: "ملاحظة",
-  planner_alarms: "منبّه",
-  countdowns: "عدّاد",
 };
 export const tableLabel = (t: string) => TABLES[t] ?? t;
 
 const FIELDS: Record<string, string> = {
   name: "الاسم", phone: "الهاتف", birthYear: "سنة الميلاد", gender: "الجنس", status: "الحالة", fileNumber: "رقم الملف",
   medicalAlerts: "تنبيهات طبية", alertFlags: "التنبيهات المصنّفة", tags: "الوسوم", notes: "ملاحظات", note: "ملاحظة",
-  teeth: "مخطط الأسنان", toothNotes: "ملاحظات الأسنان", date: "التاريخ", startTime: "وقت البدء", durationMin: "المدة (دقيقة)",
+  teeth: "مخطط الأسنان", toothNotes: "ملاحظات الأسنان", endoCanals: "قياسات الأقنية", eruption: "بزوغ الأسنان", date: "التاريخ", startTime: "وقت البدء", durationMin: "المدة (دقيقة)",
   procedure: "الإجراء", amount: "المبلغ", cost: "التكلفة", title: "العنوان", done: "منجز", dueDate: "تاريخ الاستحقاق",
-  patientId: "المريض", planId: "الخطة", dentition: "نوع الأسنان",
+  patientId: "المريض", planId: "الخطة", dentition: "نوع الأسنان", sessionId: "الزيارة", appointmentId: "الموعد",
 };
 export const fieldLabel = (f: string) => FIELDS[f] ?? f;
 
@@ -98,4 +96,9 @@ export function resolutionPlan(c: SyncConflict, cur: Item | undefined): { ok: fa
   if (c.theirs === undefined) delete next[c.field];
   else next[c.field] = c.theirs;
   return { ok: true, ups: [next], rm: [] };
+}
+
+/** ما يظهر من التعارضات: الشخصية وعيادتك النشطة فقط، وجداول العيادة لمن يملك قراءتها (نقي، يستعمله useVisibleConflicts) */
+export function visibleConflicts(items: SyncConflict[], active: (Exclude<Who, string | null> & { id: string }) | null): SyncConflict[] {
+  return items.filter((c) => (c.scope === null || c.scope === active?.id) && (!c.table.startsWith("clinic_") || canAccess(active, c.table)));
 }

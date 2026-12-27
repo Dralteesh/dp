@@ -7,6 +7,12 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { PATH_TABLE } from "../src/lib/permissions";
 
+/** الشاشة التي صارت غلافًا: اقرأ نسخة bento التي تعرضها */
+const bentoOf = (src: string): string => {
+  const m = src.match(/from "@\/(components\/bento\/screens\/\w+)"/);
+  return m ? readFileSync(`src/${m[1]}.tsx`, "utf8") : "";
+};
+
 /** شاشات يقرؤها أكثر من دور وتفحص can() داخليًا لإخفاء الأجزاء الحساسة */
 const INLINE: Record<string, string> = {
   "drugs": "قراءة للسكرتارية والمساعد، والكتابة بـ can داخلي",
@@ -19,7 +25,6 @@ const INLINE: Record<string, string> = {
   "search": "بحث: يخفي المال عمّن لا يراه",
   "today": "اليوم: يخفي المال عمّن لا يراه",
   "patient-docs": "يرشّح الوثائق بـ can لكل نوع",
-  "patient/[id]": "ملف المريض: أقسامه تُخفى بـ can",
 };
 /** شاشات بلا بيانات عيادة */
 const NO_DATA: Record<string, string> = { procedures: "ترتيب قائمة إجراءات محلية في الإعدادات" };
@@ -39,7 +44,7 @@ const check = (ok: boolean, msg: string) => {
   if (!ok) failed++;
   console.log(`${ok ? "✓" : "✗"} ${msg}`);
 };
-const wrapped = (s: string) => s.match(/export default withAccess\(\s*\w+,\s*"([^"]+)"/)?.[1];
+const wrapped = (s: string) => s.match(/export default (?:withDrawer\(\s*)?withAccess\(\s*\w+,\s*"([^"]+)"/)?.[1];
 
 for (const [name, src] of Object.entries(screens)) {
   const route = `/clinic/${name}`;
@@ -50,7 +55,7 @@ for (const [name, src] of Object.entries(screens)) {
   } else if (table) {
     check(true, `${route}: مغلّفة (${table})`);
   } else if (name in INLINE) {
-    check(/\bcan\(|canAccess\(/.test(src), `${route}: مستثناة (${INLINE[name]}) وتفحص can() داخليًا`);
+    check(/\bcan\(|canAccess\(/.test(src + bentoOf(src) + (name === "search" ? readFileSync("src/app/search.tsx", "utf8") : "")), `${route}: مستثناة (${INLINE[name]}) وتفحص can() داخليًا`);
   } else if (name in NO_DATA) {
     check(true, `${route}: بلا بيانات عيادة (${NO_DATA[name]})`);
   } else {

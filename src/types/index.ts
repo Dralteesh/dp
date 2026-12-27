@@ -13,7 +13,7 @@ export type WorkplaceConfig = {
   endsNextDay: boolean;
   /** المكان الافتراضي الذي يُملأ تلقائيًا عند إنشاء حدث من هذا النوع */
   place: string;
-  /** منبّه إجباري افتراضي قبل البداية بالدقائق، أو null */
+  /** (قديم) كان منبّهًا إجباريًا؛ الميزة حُذفت ويُحفظ null */
   alarmMinutes: number | null;
   /** إخفاء النوع الأساسي من القوائم */
   hidden: boolean;
@@ -47,7 +47,7 @@ export type PlannerEvent = {
   repeatUntil?: string;
   /** تذكير (إشعار) قبل البداية بعدد الدقائق، أو null بدون */
   reminderMinutes: number | null;
-  /** منبّه إجباري قبل البداية بعدد الدقائق، أو null بدون */
+  /** (قديم) كان منبّهًا إجباريًا؛ الميزة حُذفت ويُحفظ null */
   alarmMinutes: number | null;
   /** أحداث أُنشئت معًا من «جدولة الدوامات»: تُحذف دفعة واحدة */
   seriesId?: string;
@@ -63,64 +63,6 @@ export type Task = {
   dueDate?: string;
   createdAt: number;
   doneAt?: number;
-};
-
-export type Note = {
-  id: string;
-  title?: string;
-  /** لون البطاقة (hex) أو فارغ للافتراضي */
-  color?: string;
-  text: string;
-  pinned: boolean;
-  type?: ShiftType;
-  createdAt: number;
-  updatedAt: number;
-};
-
-/** منبّه إجباري */
-export type AlarmItem = {
-  id: string;
-  label: string;
-  /** HH:mm */
-  time: string;
-  /** أيام التكرار 0..6، فارغة = مرة واحدة */
-  days: number[];
-  /** لمنبّه المرة الواحدة: تاريخ التشغيل المتوقع */
-  onceDate?: string;
-  enabled: boolean;
-  snoozeMinutes: number;
-  /** تحدٍّ يجب إتمامه قبل إيقاف الرنين (الافتراضي: بدون) */
-  challenge?: AlarmChallenge;
-  /** أقصى عدد غفوات مسموح (الافتراضي 2) */
-  maxSnoozes?: number;
-  /** إعدادات التحدّي (الكود المسجّل، الموقع، عدد الخطوات) */
-  challengeData?: AlarmChallengeData;
-  /** ربط المنبّه بالطقس: يُقدَّم الرنين shiftMin دقيقة إن توقّع الطقس الحالة خلال 3 ساعات بعده */
-  weatherLink?: { mode: "rain" | "heat" | "cold"; shiftMin: number };
-};
-
-export type AlarmChallenge =
-  | "none"
-  | "math"
-  | "hold"
-  | "phrase"
-  | "memory"
-  | "shake"
-  | "steps"
-  | "qr"
-  | "photo"
-  | "location";
-
-export type AlarmChallengeData = {
-  /** محتوى الباركود/QR المسجّل */
-  qr?: string;
-  /** الموقع المطلوب الوصول إليه */
-  lat?: number;
-  lng?: number;
-  /** نصف القطر بالأمتار */
-  radius?: number;
-  /** عدد الخطوات المطلوبة */
-  steps?: number;
 };
 
 // ---------- العيادة الخاصة ----------
@@ -156,12 +98,29 @@ export type AlertFlag =
 /** مبلغ بعملة أجنبية: الحقل amount في الكيان يبقى بعملة العيادة الأساسية، وهذا يحفظ أصل المبلغ وسعر الصرف وقت التسجيل */
 export type ForeignAmount = { currency: "USD"; amount: number; rate: number };
 
+/** قناة واحدة من سنّ معالَج لبيًا: الاسم (MB، DB، P...)، الطول العامل بالمليمتر، والمبرد/الملف الرئيسي (اختياري) */
+export type EndoCanal = { name: string; wl?: string; file?: string };
+
+/** قياسات أقنية سنّ واحد وتاريخ آخر تسجيل (YYYY-MM-DD) */
+export type EndoCanalRec = { canals: EndoCanal[]; on: string };
+
+/**
+ * تتبّع بزوغ الأسنان (د7). `shed`: سنّ لبني سقط في هذا التاريخ (وحالته السابقة `prev` للتراجع)،
+ * `erupted`: سنّ دائم بزغ في هذا التاريخ. اختياري، فالبيانات القديمة تعمل كما هي.
+ */
+export type ToothEruption = { kind: "shed" | "erupted"; on: string; prev?: ToothStatus };
+
 export type Patient = {
   id: string;
   name: string;
   phone?: string;
   birthYear?: number;
   gender?: "male" | "female";
+  /** مرافق الطفل (د2): ولي الأمر. اختياري؛ يُستعمل لواتساب والاتصال وتوقيع الموافقة حين يكون المريض طفلًا */
+  guardianName?: string;
+  guardianPhone?: string;
+  /** صلة القرابة (أب، أم...) */
+  guardianRelation?: string;
   /** قيد المعالجة أم أنهى العلاج */
   status: "active" | "finished";
   /** رقم الملف الورقي/القديم (من البرنامج السابق) */
@@ -186,6 +145,10 @@ export type Patient = {
   teeth: Record<string, ToothStatus>;
   /** ملاحظة سريرية لكل سن (FDI -> نص). غير المذكور = بلا ملاحظة */
   toothNotes?: Record<string, string>;
+  /** سقوط الأسنان اللبنية وبزوغ الدائمة (FDI -> السجل). غير المذكور = لم يُسجَّل */
+  eruption?: Record<string, ToothEruption>;
+  /** قياسات أقنية العصب لكل سن (FDI -> القنوات). اختياري؛ غير المذكور = لا قياسات */
+  endoCanals?: Record<string, EndoCanalRec>;
   /** علامات رسم على الأسنان (FDI -> علامات). غير المذكور = بلا علامات */
   toothMarks?: Record<string, ToothMark[]>;
   /** جسور/تجبير: كل جسر قائمة أسنان مرتّبة (FDI) */
@@ -195,6 +158,29 @@ export type Patient = {
   recalledAt?: number;
   /** قواعد المتابعة الدورية (تقويم كل 5 أسابيع، تنظيف كل 6 أشهر...) — انظر src/lib/periodic.ts */
   followUps?: FollowUpRule[];
+  /** الطبيب المسؤول عن حالة المريض: معرّف عضو العيادة (clinic_members.user_id). اختياري؛ القديم بلا طبيب */
+  doctorId?: string;
+  /** نسخة من اسم الطبيب وقت الاختيار، لتبقى معروضة إن تعذّر جلب الأعضاء (بلا اتصال أو بلا صلاحية) */
+  doctorName?: string;
+  /** سجل التشخيصات (مرحلة 2): نتائج لكل سن أو عامة للفم، من كتالوج التشخيص القابل للتعديل */
+  diagnoses?: DiagnosisRecord[];
+};
+
+/** بند في كتالوج التشخيص: نتيجة لسن أو عامة للفم، بخيارات فرعية وإجراء مقترح لتوليد بند الخطة */
+export type DiagnosisDef = { id: string; name: string; scope: "tooth" | "general"; options?: string[]; procedure?: string };
+
+/** تشخيص مسجَّل لمريض. name نسخة من اسم البند وقت التسجيل، فيبقى معروضًا لو عُدّل الكتالوج لاحقًا */
+export type DiagnosisRecord = {
+  id: string;
+  date: string;
+  defId: string;
+  name: string;
+  /** أسنان FDI (لبند scope=tooth فقط) */
+  teeth?: string[];
+  option?: string;
+  note?: string;
+  /** أُنشئت له بنود خطة */
+  planned?: boolean;
 };
 
 /** قاعدة متابعة دورية لمريض: تستحق بعد everyDays من آخر زيارة مطابقة (أو من anchor) */
@@ -212,10 +198,11 @@ export type FollowUpRule = {
 /** حقول خاصة بنوع المريض تُحفظ مع الموعد (تُملأ في نموذج الموعد وتُستعمل عند إنهاء الزيارة) */
 export type ApptExtra = {
   ortho?: { work?: string; wire?: string; elastics?: string; nextWeeks?: number };
-  implant?: { stage?: string; system?: string; size?: string };
-  endo?: { stage?: string; canals?: string };
-  crowns?: { stage?: string; labOrderId?: string };
-  pedo?: { work?: string };
+  implant?: { stage?: string; system?: string; size?: string; /** رقم دفعة الزرعة (Lot) لتتبّع المواد */ lot?: string; /** عزم تثبيت الزرعة/الدعامة، نص حر مثل «35 Ncm» (من «الجلسة الجارية») */ torque?: string };
+  endo?: { stage?: string; canals?: string; /** المادة المستعملة (من «الجلسة الجارية») */ material?: string };
+  crowns?: { stage?: string; labOrderId?: string; /** مادة التاج ولونه (من «الجلسة الجارية»، تُنسخ لطلب المخبر قبل إرساله فقط) */ material?: string; shade?: string };
+  /** coop: تعاون الطفل في الزيارة (1 رفض قاطع … 4 قبول تام) */
+  pedo?: { work?: string; coop?: 1 | 2 | 3 | 4 };
 };
 
 export type AppointmentStatus =
@@ -251,6 +238,22 @@ export type Appointment = {
   startedAt?: number;
   /** لحظة إنهاء الجلسة (ms)؛ تُختم تلقائيًا عند الانتقال إلى «منتهٍ» لموعد بدأ */
   endedAt?: number;
+  /**
+   * معرّف الزيارة (خطة الربط أ2): يُحجز عند «بدء الزيارة» (أو عند الإنهاء إن لم تبدأ)، ويصير معرّف أول جلسة
+   * تنشأ من الزيارة؛ فكل ما يُسجَّل أثناءها يحمله في `sessionId` حتى قبل أن توجد الجلسة نفسها.
+   */
+  sessionId?: string;
+  /** ملاحظة «الجلسة الجارية» تُحفظ أثناء الجلسة، وتُملأ منها ملاحظة ورقة «إنهاء الزيارة» (lib/liveSession.ts) */
+  liveNote?: string;
+  /** مواد استهلاك الإجراء التي أُلغي خصمها من «الجلسة الجارية» (معرّفات المخزون)؛ تملأ منها ورقة الإنهاء */
+  liveSkipSupply?: string[];
+  /**
+   * المرحلة 3 — «مؤكد»: المريض أكّد حضوره. علامة فوق الحالة وليست حالة جديدة (44 موضعًا يقرأ `scheduled`)،
+   * فتبقى «يحتاجون موعدًا» والتعارضات كما هي. تُمسح تلقائيًا إن تغيّر التاريخ أو الوقت (lib/apptConfirm.ts)
+   */
+  confirmedAt?: number;
+  /** المرحلة 3: لحظة فتح رسالة التأكيد في واتساب (أُرسلت ولم يؤكّد المريض بعد) */
+  confirmAskedAt?: number;
 };
 
 /** جلسة علاجية مع تكلفتها */
@@ -264,8 +267,13 @@ export type ClinicSession = {
   cost: number;
   /** إن سُجّلت التكلفة بالدولار */
   foreign?: ForeignAmount;
+  /** الموعد الذي نشأت منه الجلسة عند إنهاء الزيارة (اختياري؛ القديم بلا ربط ويُربط تقريبًا بنفس المريض واليوم — خطة الربط أ2/أ3) */
+  appointmentId?: string;
   createdAt: number;
 };
+
+/** حالة الدفعة: مستلمة (الافتراضي) أو معلّقة (شيك/حوالة لم تُستلم بعد) */
+export type PaymentStatus = "received" | "pending";
 
 export type Payment = {
   id: string;
@@ -275,12 +283,18 @@ export type Payment = {
   /** إن دُفعت بالدولار: amount = المبلغ بالدولار × سعر الصرف وقت الدفع */
   foreign?: ForeignAmount;
   note?: string;
+  /** المرحلة 6: للمتابعة فقط ولا تغيّر الأرصدة. غيابها = مؤكدة */
+  status?: PaymentStatus;
+  /** صورة الإيصال (معرّف في صور المريض المشفّرة على هذا الجهاز) */
+  receiptId?: string;
   /** خطة العلاج التي دُفعت لها (اختياري؛ الدفعات القديمة بلا خطة تُحسب على حساب المريض عمومًا) */
   planId?: string;
   /** الموعد الذي دُفعت عنده (زيارة منتهية أو عربون الحجز): تظهر الدفعة على بطاقة الموعد */
   apptId?: string;
   /** استرداد لمريض: المبلغ سالب ويُحسب خصمًا من المقبوض وزيادة في رصيد المريض */
   refund?: boolean;
+  /** الجلسة (الزيارة) التي نشأ فيها السجل (اختياري؛ القديم بلا ربط) — خطة الربط أ1 */
+  sessionId?: string;
   createdAt: number;
 };
 
@@ -298,6 +312,11 @@ export type Expense = {
   planId?: string;
   createdAt: number;
 };
+
+/** وحدة فترة الراحة: يوم/أسبوع/شهر */
+export type RestUnit = "d" | "w" | "m";
+/** فترة راحة/شفاء بعد إنجاز البند قبل البند التالي في الخطة (lib/healing.ts) */
+export type PlanRest = { n: number; unit: RestUnit };
 
 export type PlanItem = {
   id: string;
@@ -317,7 +336,12 @@ export type PlanItem = {
   discount?: number;
   /** سبب الخصم */
   discountNote?: string;
+  /** المرحلة 4: فترة الراحة بعد إنجاز هذا البند قبل البند التالي مباشرة في الخطة. تُحسب من تاريخ جلسة الإنجاز (lib/healing.ts) */
+  rest?: PlanRest;
 };
+
+/** حالة الخطة. المخزَّن يدويًا: draft/approved/cancelled؛ أما active/done فتُحسب من البنود (src/lib/planStatus.ts) */
+export type PlanStatus = "draft" | "approved" | "active" | "done" | "cancelled";
 
 /** خطة علاج: بنود مرتّبة بتكلفة تقديرية، وإنجاز البند ينشئ جلسة تلقائيًا */
 export type TreatmentPlan = {
@@ -326,6 +350,33 @@ export type TreatmentPlan = {
   title: string;
   items: PlanItem[];
   createdAt: number;
+  /** الحالة المحفوظة (اختيارية؛ الخطط القديمة بلا حالة = مسودة). اقرأها عبر planStatus() لا مباشرة */
+  status?: PlanStatus;
+  /** المرحلة 5: نسخة ما وقّعه المريض (lib/planApproval.ts) */
+  approval?: PlanApproval;
+  /** موافقة المريض على الخطة والأسعار (lib/planConsent.ts)؛ تُلغى حكمًا إن تغيّرت البصمة */
+  consent?: PlanConsent;
+};
+
+/** نسخة ما وافق عليه المريض: نص الموافقة وبنود الخطة وأسعارها وبصمتها وتوقيعه إن وُجد */
+export type PlanConsent = {
+  at: number;
+  date: string;
+  hash: string;
+  body: string;
+  items: { procedure: string; teeth: string[]; net: number }[];
+  total: number;
+  currency: string;
+  signature?: import("@/lib/signature").Signature;
+};
+
+export type PlanApproval = {
+  at: string;
+  signer: string;
+  signature: import("@/lib/signature").Signature;
+  key: string;
+  items: { procedure: string; teeth: string; net: number }[];
+  total: number;
 };
 
 export type DrugForm =
@@ -350,6 +401,11 @@ export type PrescriptionLine = { drug: string; dosage: string };
 /** قالب ملاحظات جلسة جاهز (شخصي لكل طبيب، يُخزَّن في الإعدادات) */
 export type SessionTemplate = { id: string; name: string; procedure?: string; notes: string };
 
+/** بند في قالب خطة: إجراء بأسنانه وتكلفته (بلا خصم ولا حالة إنجاز ولا مراحل، فهذه تخص مريضًا بعينه) */
+export type PlanTemplateItem = { procedure: string; teeth?: string[]; cost: number; rest?: PlanRest };
+/** قالب خطة علاج شخصي للطبيب (المرحلة 3). يُنشأ من «حفظ كقالب» في بطاقة الخطة */
+export type PlanTemplate = { id: string; name: string; items: PlanTemplateItem[] };
+
 /** قالب وصفة جاهز: أسطر أدوية وتعليمات (شخصي لكل طبيب) */
 export type RxTemplate = { id: string; name: string; lines: PrescriptionLine[]; notes?: string };
 
@@ -360,6 +416,8 @@ export type Prescription = {
   date: string;
   lines: PrescriptionLine[];
   notes?: string;
+  /** الجلسة (الزيارة) التي نشأ فيها السجل (اختياري؛ القديم بلا ربط) — خطة الربط أ1 */
+  sessionId?: string;
   createdAt: number;
 };
 
@@ -386,6 +444,8 @@ export type StockMove = {
   /** الكمية بعد الحركة (للسجل) */
   after: number;
   note?: string;
+  /** الجلسة (الزيارة) التي نشأ فيها السجل (اختياري؛ القديم بلا ربط) — خطة الربط أ1 */
+  sessionId?: string;
   createdAt: number;
 };
 
@@ -498,8 +558,6 @@ export type Settings = {
   workplaces: Partial<Record<ShiftType, Partial<WorkplaceConfig>>>;
   /** قائمة أماكن العمل المعروفة (تظهر كخيارات سريعة في الحدث) */
   places: string[];
-  /** إظهار مهام اليوم في الشاشة الرئيسية */
-  homeShowTasks: boolean;
   /** إظهار «المستندات الأخيرة» في الشاشة الرئيسية */
   homeShowDocs: boolean;
   /** بنود الإضافة السريعة بترتيب المستخدم (null = القائمة الافتراضية) */
@@ -512,8 +570,16 @@ export type Settings = {
   clinicTools: string[] | null;
   /** الواجهة المعتمدة عند فتح التطبيق: الجديدة (planner) أو الكلاسيكية (classic) */
   uiMode: "planner" | "classic";
+  /** شكل شاشات العيادة: الكلاسيكي (classic) أو بطاقات bento (bento) — يختاره المستخدم من إعدادات العيادة */
+  clinicUi: "classic" | "bento";
   /** مقياس حجم الخط في التطبيق: 1 عادي، 1.15 كبير، 1.3 كبير جدًا */
   fontScale: number;
+  /** لون الخط في شاشات العيادة: كحلي (افتراضي) / أسود / لون الشعار الغامق */
+  textInk?: "navy" | "black" | "logo";
+  /** الدرجة الغامقة المأخوذة من الشعار */
+  textInkLogo?: string;
+  /** «خط عريض» في شاشات العيادة */
+  boldText?: boolean;
   /** المظهر: فاتح (افتراضي) / ليلي (تجريبي) / حسب الجهاز */
   themeMode: "light" | "dark" | "system";
   /** true: تحوّل التطبيق تلقائيًا للواجهة الاحتياطية بعد عطل، ويُعاد المحاولة مع الفتح التالي */
@@ -522,8 +588,8 @@ export type Settings = {
   timeline: TimelinePrefs;
   /** كتالوج الإجراءات القابل للتعديل؛ null = الافتراضي */
   procedures: ProcedureDef[] | null;
-  /** تحدٍّ الإيقاف الافتراضي لمنبّهات الأحداث (المناوبات) */
-  defaultAlarmChallenge: AlarmChallenge;
+  /** كتالوج التشخيص القابل للتعديل؛ null = الافتراضي (src/constants/diagnosis.ts) */
+  diagnosisCatalog: DiagnosisDef[] | null;
   /** اسم التطبيق الظاهر في الرأسية (فارغ = Dentist Planner) */
   appName: string;
   /** شعار التطبيق كنص data:image (فارغ = الأيقونة الافتراضية) */
@@ -532,6 +598,8 @@ export type Settings = {
   clinicName: string;
   /** شعار العيادة الخاصة كنص data:image */
   clinicLogo: string;
+  /** منع تسجيل الدفعات على الخطة قبل موافقة المريض (لكل الخطط) */
+  requirePlanConsent: boolean;
   /** هاتف العيادة (يظهر في ترويسة كل مستند PDF) */
   clinicPhone: string;
   /** عنوان العيادة */
@@ -551,6 +619,8 @@ export type Settings = {
   /** قوالب جلسات ووصفات الطبيب (4.4) */
   sessionTemplates: SessionTemplate[];
   rxTemplates: RxTemplate[];
+  /** قوالب خطط العلاج (المرحلة 3) */
+  planTemplates: PlanTemplate[];
   /** سعر الدولار بعملة العيادة (0 = غير مضبوط) */
   usdRate: number;
   /** أجر المناوبة/الدوام الواحد لكل نوع (بعملة العيادة) */
@@ -585,4 +655,11 @@ export type ProcedureDef = {
   icon: ProcedureIcon;
   /** كلمات تُطابق الأسماء الحرة (مثل: عصب، لبية، RCT) */
   keywords: string[];
+  /** نموذج الموافقة المستنيرة المطلوب قبل هذا الإجراء (معرّف قالب في lib/consents)، اختياري — خطة الربط د1 */
+  consentTemplateId?: string;
+  /** المواد المستهلكة لوحدة العمل (سنّ واحد)، تُخصم من المخزون عند إنهاء الزيارة — خطة الربط د3 */
+  supplies?: ProcedureSupply[];
 };
+
+/** مادة مخزون يستهلكها الإجراء: الكمية لكل سنّ (أو لكل زيارة بلا أسنان) */
+export type ProcedureSupply = { itemId: string; qty: number };

@@ -1,10 +1,12 @@
 import { signatureSvg, type Signature } from "@/lib/signature";
+import { consentSigner } from "@/lib/guardian";
 import type { ClinicSession, Patient, Payment, Prescription } from "@/types";
 import { fmtDateFull } from "@/lib/dates";
 import { itemTeeth } from "@/lib/clinicLink";
 import { fmtMoney } from "@/lib/format";
 import { fmtUsd } from "@/lib/currency";
 import { PAY_LABEL, itemNet, type PlanFin } from "@/lib/planFinance";
+import type { TypeSummary } from "@/lib/typeSummary";
 import { monthLabel, type ProfitReport } from "@/lib/profit";
 import { CHARACTER_PARTS } from "@/components/brand/CharacterArt";
 import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
@@ -217,6 +219,39 @@ ${block}
   return page(ctx, "", { ar: "شرح خطة العلاج", en: "Your treatment plan" }, body, { signature: false });
 }
 
+/**
+ * ملخص المريض بصفحة واحدة لنمطه (تقويم/زرع/عصب/تيجان/أطفال): الحقائق، تقدّم الخطة، آخر الزيارات والقادمة، والمتبقي ماليًا.
+ * `money: false` يخفي المالية (لمن لا يملك صلاحية المدفوعات).
+ */
+export function typeSummaryHtml(ctx: DocCtx, patient: Patient, s: TypeSummary, o: { money?: boolean } = {}): string {
+  const f = (n: number) => esc(fmtMoney(n, ctx.currency));
+  const showMoney = o.money !== false && !!s.money;
+  const top = cards([
+    ...(s.progress.total ? [{ k: bl(ctx, "المنجز من الخطة", "Plan progress"), v: `${s.progress.done} / ${s.progress.total}`, tone: "blue" as const }] : []),
+    ...(showMoney && s.money
+      ? [
+          { k: bl(ctx, "المدفوع", "Paid"), v: f(s.money.paid), tone: "green" as const },
+          { k: bl(ctx, "المتبقي", "Remaining"), v: s.money.remaining > 0 ? f(s.money.remaining) : bl(ctx, "مسدَّد", "Settled"), tone: s.money.remaining > 0 ? ("red" as const) : ("green" as const) },
+        ]
+      : []),
+  ]);
+  const factRows = s.facts.map(([k, v]) => `<tr><td style="width:38%"><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join("");
+  const itemRows = s.items
+    .map((it, i) => `<tr><td class="num" style="width:34px"><b>${it.done ? "✓" : i + 1}</b></td><td>${esc(it.procedure)}${it.teeth.length ? ` <small>${bl(ctx, "سن", "Tooth")} ${esc(it.teeth.join("،"))}</small>` : ""}</td></tr>`)
+    .join("");
+  const dateRows = (list: { date: string; procedure: string }[]) =>
+    list.map((v) => `<tr><td class="num" style="width:92px">${esc(v.date)}</td><td>${esc(v.procedure)}</td></tr>`).join("");
+  const section = (title: string, rows: string) => (rows ? `<h3 class="sec">${title}</h3><table><tbody>${rows}</tbody></table>` : "");
+  const body = `${patientBlock(ctx, patient)}
+${top}
+${section(bi(ctx, "الحالة", "Status"), factRows)}
+${section(bi(ctx, "بنود الخطة", "Plan items"), itemRows)}
+${section(bi(ctx, "آخر الزيارات", "Recent visits"), dateRows(s.visits))}
+${section(bi(ctx, "المواعيد القادمة", "Upcoming"), dateRows(s.upcoming))}
+${!factRows && !itemRows && !s.visits.length ? `<div class="note">${bl(ctx, "لا بيانات مسجّلة بعد لهذا النمط.", "No data recorded yet for this type.")}</div>` : ""}`;
+  return page(ctx, "", { ar: `ملخص ${s.label}`, en: "Treatment summary" }, body, { signature: false });
+}
+
 /** وصفة طبية */
 export function rxHtml(ctx: DocCtx, patient: Patient, rx: Prescription): string {
   const rows = rx.lines
@@ -349,7 +384,7 @@ ${o.reason ? `<p><b>${bl(ctx, "التشخيص/السبب", "Diagnosis/Reason")}:
 /** نموذج موافقة مستنيرة مع مكان توقيع المريض والطبيب */
 export function consentHtml(ctx: DocCtx, patient: Patient, title: string, body: string, signature?: Signature | null): string {
   const html = `${patientBlock(ctx, patient)}<div class="body">${nl2br(body)}</div>
-<div class="sigrow"><div class="sigline">${signatureSvg(signature)}${bl(ctx, "توقيع المريض / الولي", "Patient / guardian signature")}<br/>${esc(patient.name)}</div>
+<div class="sigrow"><div class="sigline">${signatureSvg(signature)}${bl(ctx, "توقيع المريض / الولي", "Patient / guardian signature")}<br/>${esc(consentSigner(patient).isGuardian ? `${consentSigner(patient).label}: ${consentSigner(patient).name}` : patient.name)}</div>
 <div class="stamp">${ctx.stamp ? `<img src="${esc(ctx.stamp)}" alt=""/>` : bl(ctx, "الختم", "Stamp")}</div>
 <div class="sigline">${bl(ctx, "الطبيب", "Doctor")}<br/>${doctorLine(ctx) || "&nbsp;"}</div></div>`;
   return page(ctx, "CN", { ar: title, en: "Informed consent" }, html, { signature: false });

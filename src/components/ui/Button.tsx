@@ -6,6 +6,9 @@ import { Text } from "@/components/ui/Text";
 import { TYPE_META, type IconName } from "@/constants/shiftTypes";
 import type { ShiftType } from "@/types";
 import { useTheme } from "@/hooks/useTheme";
+import { B, BS } from "@/design/bento";
+import { useBento } from "@/hooks/useBento";
+import { useDensity } from "@/hooks/useDensity";
 
 type Props = {
   label: string;
@@ -16,6 +19,8 @@ type Props = {
   icon?: IconName;
   disabled?: boolean;
   small?: boolean;
+  /** زر كبير للاستعمال بالقفازات (وضع الكرسي): ارتفاع 64 وخط أكبر */
+  large?: boolean;
   /** يعرض مؤشر تحميل ويمنع الضغط المتكرر */
   loading?: boolean;
   className?: string;
@@ -29,11 +34,50 @@ export function Button({
   icon,
   disabled,
   small,
+  large,
   loading,
   className = "",
 }: Props) {
   useTheme();
+  const bento = useBento();
+  const dn = useDensity();
   const meta = type ? TYPE_META[type] : null;
+
+  if (bento) {
+    const c =
+      variant === "soft" ? { bg: B.blue2, fg: B.ink, border: undefined }
+      : variant === "outline" ? { bg: "transparent", fg: B.ink, border: B.line }
+      : variant === "danger" ? { bg: B.badBg, fg: B.badInk, border: undefined }
+      : variant === "ghost" ? { bg: "transparent", fg: B.ink, border: undefined }
+      : { bg: B.navy, fg: B.onNavy, border: undefined };
+    return (
+      <PressableScale
+        onPress={onPress}
+        disabled={disabled || loading}
+        haptic
+        accessibilityLabel={label}
+        style={{
+          minHeight: large ? 64 : small ? BS.touch : dn.btnMin,
+          minWidth: BS.touch,
+          paddingHorizontal: 12,
+          borderRadius: BS.r.ctl,
+          backgroundColor: c.bg,
+          borderWidth: c.border ? 1 : 0,
+          borderColor: c.border,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 6,
+          opacity: disabled ? 0.4 : loading ? 0.8 : 1,
+        }}
+      >
+        {loading ? <ActivityIndicator size="small" color={c.fg} /> : icon ? <Ionicons name={icon} size={large ? 24 : small ? 16 : 18} color={c.fg} /> : null}
+        <Text w="semi" style={{ fontSize: large ? 18 : small ? 13 : 14, color: c.fg }}>
+          {label}
+        </Text>
+      </PressableScale>
+    );
+  }
 
   let bg = "bg-ink";
   let text = "text-white";
@@ -69,17 +113,17 @@ export function Button({
       disabled={disabled || loading}
       haptic
       accessibilityLabel={label}
-      style={{ minHeight: small ? 44 : 48 }}
+      style={{ minHeight: large ? 64 : small ? 44 : dn.btnMin }}
       className={`flex-row items-center justify-center gap-2 rounded-xl ${bg} ${border} ${
-        small ? "px-3 py-2" : "px-4 py-3"
+        small ? "px-3 py-2" : dn.compact ? "px-4 py-2" : "px-4 py-3"
       } ${disabled ? "opacity-40" : loading ? "opacity-80" : ""} ${className}`}
     >
       {loading ? (
         <ActivityIndicator size="small" color={iconColor} />
       ) : icon ? (
-        <Ionicons name={icon} size={small ? 16 : 18} color={iconColor} />
+        <Ionicons name={icon} size={large ? 24 : small ? 16 : 18} color={iconColor} />
       ) : null}
-      <Text w="semi" className={`${text} ${small ? "text-sm" : "text-base"}`}>
+      <Text w="semi" className={`${text} ${large ? "text-lg" : small ? "text-sm" : "text-base"}`}>
         {label}
       </Text>
     </PressableScale>
@@ -112,6 +156,21 @@ export function IconButton({
   /** وصف لقارئ الشاشة (مهم لأزرار الأيقونات) */
   label?: string;
 }) {
+  const bento = useBento();
+  if (bento) {
+    return (
+      <PressableScale
+        onPress={onPress}
+        haptic
+        accessibilityLabel={label ?? ICON_LABELS[icon as string]}
+        style={{ width: BS.touch, height: BS.touch, borderRadius: BS.r.ctl + 2, backgroundColor: B.light, alignItems: "center", justifyContent: "center" }}
+      >
+        <View>
+          <Ionicons name={icon} size={20} color={B.ink} />
+        </View>
+      </PressableScale>
+    );
+  }
   return (
     <PressableScale
       onPress={onPress}

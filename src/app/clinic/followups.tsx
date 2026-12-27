@@ -1,12 +1,13 @@
+import type { ReactNode } from "react";
+import { PatientNameLink } from "@/components/clinic/PatientNameLink";
+import { useOpenPatient } from "@/hooks/useOpenPatient";
 import { patientMatches } from "@/lib/patientSearch";
 import { removeWithUndo } from "@/lib/undoDelete";
 import { restoreAt } from "@/lib/undoList";
 import { toast } from "@/store/useToast";
-import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useMemo, useState } from "react";
 import { Linking, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { Button } from "@/components/ui/Button";
 import { useRouter } from "expo-router";
 import { Field } from "@/components/ui/Field";
@@ -17,7 +18,6 @@ import { dueFollowUps, periodLabel, RULE_TEMPLATES, type RuleTemplate } from "@/
 import { uid } from "@/lib/id";
 import { useExtras } from "@/store/useExtras";
 import type { FollowUpRule, Patient } from "@/types";
-import { Card } from "@/components/ui/Card";
 import { Chip, Segmented } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
@@ -28,17 +28,22 @@ import { useTheme } from "@/hooks/useTheme";
 import { addDays, fmtDateFull, fmtTime, todayISO } from "@/lib/dates";
 import { appointmentsOn, recallCandidates } from "@/lib/followups";
 import { whatsappLink } from "@/lib/phone";
+import { waPhone, waName } from "@/lib/guardian";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
 import { waText } from "@/lib/waText";
 import { linkMessage, linkStatus } from "@/lib/patientLink";
 import { useApptLinks } from "@/store/useApptLinks";
+import { useWideTable } from "@/hooks/useWideTable";
+import { DueTable, RecallTable, RemindTable, RulesTable } from "@/components/clinic/tables/FollowupTables";
+import { BActions, BBig, BBtn, BPill, BSub, BTile, BTileHead } from "@/components/bento/kit";
 
 type Tab = "remind" | "recall" | "periodic";
 
 /** تذكير مواعيد يوم معيّن واستدعاء المرضى الغائبين، برسائل واتساب جاهزة */
 export default function FollowupsScreen() {
   useTheme();
+  const asTable = useWideTable();
   const { can } = useRole();
   const canRules = can("clinic_patients", true);
   const canBook = can("clinic_appointments", true);
@@ -57,6 +62,11 @@ export default function FollowupsScreen() {
   }, [loadLinks]);
 
   const router = useRouter();
+  const openPatient = useOpenPatient();
+  /** اسم تحته خط يفتح الملف */
+  const nameLink = (p: Patient | undefined, node: ReactNode) => (
+    <PatientNameLink name={p?.name ?? ""} onPress={openPatient(p)}>{node}</PatientNameLink>
+  );
   const plans = useClinic((s) => s.plans);
   const labOrders = useExtras((s) => s.labOrders);
   const orthoCases = useExtras((s) => s.orthoCases);
@@ -143,42 +153,51 @@ export default function FollowupsScreen() {
   const sendReminder = (id: string) => {
     const a = appointments.find((x) => x.id === id);
     const p = a && pat(a.patientId);
-    if (!a || !p?.phone) return;
-    const text = waText("reminder", { name: p.name, date: a.date, time: a.startTime, procedure: a.procedure, clinic: clinicName });
+    if (!a || !p || !waPhone(p)) return;
+    const text = waText("reminder", { name: waName(p), date: a.date, time: a.startTime, procedure: a.procedure, clinic: clinicName });
     updateAppointment(a.id, { remindedAt: Date.now() });
-    open(whatsappLink(p.phone, text));
+    open(whatsappLink(waPhone(p)!, text));
   };
 
   /** رابط للمريض: ينشئ الرابط على الخادم ثم يفتح واتساب برسالة فيها الرابط */
   const sendLink = async (id: string) => {
     const a = appointments.find((x) => x.id === id);
     const p = a && pat(a.patientId);
-    if (!a || !p?.phone) return;
+    if (!a || !p || !waPhone(p)) return;
     const url = await createLink(a, p, clinicName, clinicPhone);
     if (!url) return toast("تعذّر إنشاء الرابط. يلزم إنترنت وحساب مسجَّل.", "warn");
     updateAppointment(a.id, { remindedAt: Date.now() });
-    open(whatsappLink(p.phone, linkMessage({ name: p.name, clinic: clinicName, date: a.date, time: a.startTime, url })));
+    open(whatsappLink(waPhone(p)!, linkMessage({ name: waName(p), clinic: clinicName, date: a.date, time: a.startTime, url })));
     loadLinks();
   };
 
   const sendRecall = (id: string) => {
     const p = pat(id);
-    if (!p?.phone) return;
-    const text = waText("recall", { name: p.name, clinic: clinicName });
+    if (!p || !waPhone(p)) return;
+    const text = waText("recall", { name: waName(p), clinic: clinicName });
     updatePatient(p.id, { recalledAt: Date.now() });
-    open(whatsappLink(p.phone, text));
+    open(whatsappLink(waPhone(p)!, text));
   };
 
   const nextUnsent = () => {
-    const a = appts.find((x) => !x.remindedAt && pat(x.patientId)?.phone);
+    const a = appts.find((x) => !x.remindedAt && waPhone(pat(x.patientId)));
     if (!a) return toast("لا مواعيد أخرى تنتظر التذكير.", "warn");
     sendReminder(a.id);
   };
 
-  const pending = appts.filter((a) => !a.remindedAt && pat(a.patientId)?.phone).length;
+  const pending = appts.filter((a) => !a.remindedAt && waPhone(pat(a.patientId))).length;
 
   return (
-    <Screen title="التذكير والمتابعة" subtitle="رسائل واتساب جاهزة" back>
+    <Screen
+      title="التذكير والمتابعة"
+      subtitle="رسائل واتساب جاهزة"
+      back
+      stats={[
+        { label: "مستحقة", value: due.length, onPress: () => { setTab("periodic"); setPView("due"); } },
+        { label: "تنتظر التذكير", value: pending, onPress: () => setTab("remind") },
+        { label: "استدعاء", value: recall.length, onPress: () => setTab("recall") },
+      ]}
+    >
       <Segmented
         value={tab}
         onChange={setTab}
@@ -205,47 +224,28 @@ export default function FollowupsScreen() {
               </View>
               {due.length === 0 ? (
                 <EmptyState icon="checkmark-circle-outline" title="لا متابعات مستحقة" hint={`لا شيء خلال ${pWindow} يومًا. أضف قواعد من «كل القواعد».`} />
+              ) : asTable ? (
+                <DueTable
+                  rows={due}
+                  canBook={canBook}
+                  canRules={canRules}
+                  onBook={(d) => router.push({ pathname: "/clinic/appointment-form", params: { patientId: d.patient.id, procedure: d.rule.label, date: d.due > todayISO() ? d.due : todayISO() } })}
+                  onWhatsapp={(d) => open(whatsappLink(waPhone(d.patient)!, `السلام عليكم ${waName(d.patient)}، حان موعد ${d.rule.label}. يسعدنا ترتيب موعد يناسبك.${sign}`))}
+                  onSnooze={(d) => patchRule(d.patient, d.rule.id, { anchor: addDays(todayISO(), 7 - d.rule.everyDays) })}
+                />
               ) : (
-                due.map((d) => (
-                  <Card key={d.key} accent="private" className="mb-3">
-                    <View className="flex-row items-center gap-3">
-                      <View className="w-10 h-10 rounded-full bg-private-soft items-center justify-center">
-                        <Text w="bold" className="text-private-ink">
-                          {initial(d.patient.name)}
-                        </Text>
-                      </View>
-                      <View className="flex-1">
-                        <Text w="bold">{d.patient.name}</Text>
-                        <Text className="text-xs text-muted">
-                          {d.rule.label} • {periodLabel(d.rule.everyDays)} • آخر مرة {d.last}
-                        </Text>
-                      </View>
-                    </View>
-                    <Text className="text-xs mt-2" style={{ color: d.daysLeft < 0 ? Clr.bad : Clr.mute }}>
-                      {d.daysLeft < 0 ? `متأخر ${-d.daysLeft} يومًا` : d.daysLeft === 0 ? "مستحق اليوم" : `بعد ${d.daysLeft} أيام`}
-                      {d.hasUpcoming ? " • لديه موعد قادم" : ""}
-                    </Text>
-                    <View className="flex-row flex-wrap gap-2 mt-3">
-                      {canBook && !d.hasUpcoming ? (
-                        <Chip
-                          label="احجز"
-                          icon="calendar"
-                          color={green}
-                          selected
-                          onPress={() => router.push({ pathname: "/clinic/appointment-form", params: { patientId: d.patient.id, procedure: d.rule.label, date: d.due > todayISO() ? d.due : todayISO() } })}
-                        />
-                      ) : null}
-                      {d.patient.phone ? (
-                        <Chip
-                          label="واتساب"
-                          icon="logo-whatsapp"
-                          color={Clr.good}
-                          onPress={() => open(whatsappLink(d.patient.phone!, `السلام عليكم ${d.patient.name}، حان موعد ${d.rule.label}. يسعدنا ترتيب موعد يناسبك.${sign}`))}
-                        />
-                      ) : null}
-                      {canRules ? <Chip label="تأجيل أسبوع" icon="time-outline" onPress={() => patchRule(d.patient, d.rule.id, { anchor: addDays(todayISO(), 7 - d.rule.everyDays) })} /> : null}
-                    </View>
-                  </Card>
+                due.map((d, i) => (
+                  <BTile key={d.key} tone="appt">
+                    <BTileHead tone="appt" icon="bell" label={`${d.rule.label} • ${periodLabel(d.rule.everyDays)}`} />
+                    {nameLink(d.patient, <BBig tone="appt">{`${d.patient.name} ‹`}</BBig>)}
+                    <BSub tone="appt">{`آخر مرة ${d.last}${d.hasUpcoming ? " • لديه موعد قادم" : ""}`}</BSub>
+                    <BPill tone={d.daysLeft < 0 ? "bad" : "info"} label={d.daysLeft < 0 ? `متأخر ${-d.daysLeft} يومًا` : d.daysLeft === 0 ? "مستحق اليوم" : `بعد ${d.daysLeft} أيام`} />
+                    <BActions>
+                      {canBook && !d.hasUpcoming ? <BBtn label="احجز" onPress={() => router.push({ pathname: "/clinic/appointment-form", params: { patientId: d.patient.id, procedure: d.rule.label, date: d.due > todayISO() ? d.due : todayISO() } })} /> : null}
+                      {waPhone(d.patient) ? <BBtn label="واتساب" variant="good" onPress={() => open(whatsappLink(waPhone(d.patient)!, `السلام عليكم ${waName(d.patient)}، حان موعد ${d.rule.label}. يسعدنا ترتيب موعد يناسبك.${sign}`))} /> : null}
+                      {canRules ? <BBtn label="تأجيل أسبوع" variant="soft" onPress={() => patchRule(d.patient, d.rule.id, { anchor: addDays(todayISO(), 7 - d.rule.everyDays) })} /> : null}
+                    </BActions>
+                  </BTile>
                 ))
               )}
 
@@ -257,7 +257,7 @@ export default function FollowupsScreen() {
                   {suggestions.map((x) => (
                     <View key={`${x.patient.id}:${x.tpl.label}`} className="flex-row items-center gap-3 bg-surface border border-line rounded-2xl px-3 py-2.5 mb-2">
                       <View className="flex-1">
-                        <Text w="semi">{x.patient.name}</Text>
+                        {nameLink(x.patient, <Text w="semi" style={{ textDecorationLine: "underline" }}>{x.patient.name}</Text>)}
                         <Text className="text-xs text-muted">
                           {x.tpl.label} {periodLabel(x.tpl.everyDays)}
                         </Text>
@@ -274,33 +274,25 @@ export default function FollowupsScreen() {
               <View className="mt-3">
                 {allRules.length === 0 ? (
                   <EmptyState icon="repeat-outline" title="لا قواعد بعد" hint="مثال: تقويم كل 5 أسابيع، تنظيف كل 6 أشهر" />
+                ) : asTable ? (
+                  <RulesTable
+                    rows={allRules}
+                    canRules={canRules}
+                    onToggle={({ patient, rule }) => patchRule(patient, rule.id, { active: !rule.active })}
+                    onRemove={({ patient, rule }) => deleteRule(patient, rule.id)}
+                  />
                 ) : (
-                  allRules.map(({ patient, rule }) => (
-                    <Card key={`${patient.id}:${rule.id}`} className="mb-2.5">
-                      <View className="flex-row items-center justify-between">
-                        <View className="flex-1">
-                          <Text w="bold">{patient.name}</Text>
-                          <Text className="text-sm text-muted">
-                            {rule.label} • {periodLabel(rule.everyDays)}
-                            {rule.active ? "" : " • موقوفة"}
-                          </Text>
-                        </View>
-                        {canRules ? (
-                          <>
-                        <Chip label={rule.active ? "إيقاف" : "تفعيل"} onPress={() => patchRule(patient, rule.id, { active: !rule.active })} />
-                        <Pressable
-                          hitSlop={10}
-                          className="ms-3"
-                          onPress={() =>
-                            deleteRule(patient, rule.id)
-                          }
-                        >
-                          <Ionicons name="trash-outline" size={18} color={Clr.faint} />
-                        </Pressable>
-                          </>
-                        ) : null}
-                      </View>
-                    </Card>
+                  allRules.map(({ patient, rule }, i) => (
+                    <BTile key={`${patient.id}:${rule.id}`} tone="appt">
+                      {nameLink(patient, <BBig tone="appt" size={16}>{`${patient.name} ‹`}</BBig>)}
+                      <BSub tone="appt">{`${rule.label} • ${periodLabel(rule.everyDays)}${rule.active ? "" : " • موقوفة"}`}</BSub>
+                      {canRules ? (
+                        <BActions>
+                          <BBtn label={rule.active ? "إيقاف" : "تفعيل"} variant="soft" onPress={() => patchRule(patient, rule.id, { active: !rule.active })} />
+                          <BBtn icon="trash-outline" variant="bad" flex={false} accessibilityLabel="حذف القاعدة" onPress={() => deleteRule(patient, rule.id)} />
+                        </BActions>
+                      ) : null}
+                    </BTile>
                   ))
                 )}
               </View>
@@ -339,66 +331,31 @@ export default function FollowupsScreen() {
 
           {appts.length === 0 ? (
             <EmptyState icon="calendar-outline" title="لا مواعيد مجدولة" hint="لا مواعيد بحالة «مجدول» في هذا اليوم" />
+          ) : asTable ? (
+            <RemindTable rows={appts} pat={pat} links={links} canBook={canBook} onReminder={sendReminder} onLink={sendLink} />
           ) : (
-            appts.map((a) => {
+            appts.map((a, i) => {
               const p = pat(a.patientId);
-              return (
-                <Card key={a.id} className="mb-2.5">
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-1">
-                      <Text w="bold">{p?.name ?? "—"}</Text>
-                      <Text className="text-sm text-muted">
-                        {fmtTime(a.startTime)} • {a.procedure}
-                      </Text>
-                      {!p?.phone ? <Text className="text-xs text-red-600">لا رقم هاتف</Text> : null}
-                      {(() => {
-                        const st = linkStatus(links[a.id]);
-                        if (st.kind === "none") return null;
-                        const label =
-                          st.kind === "confirmed"
-                            ? "أكّد حضوره ✓"
-                            : st.kind === "change"
-                              ? `طلب تغيير الموعد${st.detail ? `: ${st.detail}` : ""}`
-                              : st.kind === "revoked"
-                                ? "الرابط ملغى (تغيّر الموعد)"
-                                : "الرابط أُرسل، بانتظار رده";
-                        return (
-                          <Text className="text-xs mt-0.5" style={{ color: st.kind === "confirmed" ? green : st.kind === "change" ? Clr.warn : Clr.faint }}>
-                            {label}
-                          </Text>
-                        );
-                      })()}
-                    </View>
-                    {a.remindedAt ? (
-                      <View className="flex-row items-center gap-1 me-2">
-                        <Ionicons name="checkmark-done" size={18} color={green} />
-                        <Text className="text-xs" style={{ color: green }}>
-                          فُتحت المحادثة
-                        </Text>
-                      </View>
+              const st = linkStatus(links[a.id]);
+const tone = "appt" as const;
+return (
+                  <BTile key={a.id} tone={tone}>
+                    <BTileHead tone={tone} icon="calendar-clock" label={`${fmtTime(a.startTime)} • ${a.procedure}`} />
+                    {nameLink(p, <BBig tone={tone}>{p ? `${p.name} ‹` : "—"}</BBig>)}
+                    {!waPhone(p) ? <BPill tone="bad" label="لا رقم هاتف" /> : null}
+                    {st.kind !== "none" ? (
+                      <BPill
+                        tone={st.kind === "confirmed" ? "good" : st.kind === "change" ? "warn" : "gray"}
+                        label={st.kind === "confirmed" ? "أكّد حضوره ✓" : st.kind === "change" ? `طلب تغيير الموعد${st.detail ? `: ${st.detail}` : ""}` : st.kind === "revoked" ? "الرابط ملغى (تغيّر الموعد)" : "الرابط أُرسل، بانتظار رده"}
+                      />
                     ) : null}
-                    {canBook ? (
-                      <Pressable
-                        disabled={!p?.phone}
-                        onPress={() => sendLink(a.id)}
-                        accessibilityLabel="إرسال رابط للمريض"
-                        className="w-10 h-10 rounded-full items-center justify-center me-2"
-                        style={{ backgroundColor: p?.phone ? TYPE_META.private.soft : Clr.bgSoft }}
-                      >
-                        <Ionicons name="link" size={20} color={p?.phone ? green : Clr.faint} />
-                      </Pressable>
-                    ) : null}
-                    <Pressable
-                      disabled={!p?.phone}
-                      onPress={() => sendReminder(a.id)}
-                      className="w-10 h-10 rounded-full items-center justify-center"
-                      style={{ backgroundColor: p?.phone ? TYPE_META.private.soft : Clr.bgSoft }}
-                    >
-                      <Ionicons name="logo-whatsapp" size={20} color={p?.phone ? green : Clr.faint} />
-                    </Pressable>
-                  </View>
-                </Card>
-              );
+                    {a.remindedAt ? <BSub tone={tone} size={12}>✓ فُتحت المحادثة</BSub> : null}
+                    <BActions>
+                      <BBtn label="واتساب" variant="good" disabled={!waPhone(p)} onPress={() => sendReminder(a.id)} />
+                      {canBook ? <BBtn label="رابط للمريض" variant="soft" disabled={!waPhone(p)} onPress={() => sendLink(a.id)} /> : null}
+                    </BActions>
+                  </BTile>
+                );
             })
           )}
         </View>
@@ -416,25 +373,17 @@ export default function FollowupsScreen() {
 
           {recall.length === 0 ? (
             <EmptyState icon="happy-outline" title="لا أحد للاستدعاء" hint="كل مرضاك زاروك مؤخرًا أو لهم موعد قادم" />
+          ) : asTable ? (
+            <RecallTable rows={recall} onSend={sendRecall} />
           ) : (
-            recall.map((r) => (
-              <Card key={r.patient.id} className="mb-2.5">
-                <View className="flex-row items-center justify-between">
-                  <View className="flex-1">
-                    <Text w="bold">{r.patient.name}</Text>
-                    <Text className="text-sm text-muted">
-                      آخر زيارة {r.last} • منذ {r.daysSince >= 60 ? `${Math.round(r.daysSince / 30)} أشهر` : `${r.daysSince} يومًا`}
-                    </Text>
-                  </View>
-                  <Pressable
-                    onPress={() => sendRecall(r.patient.id)}
-                    className="w-10 h-10 rounded-full items-center justify-center"
-                    style={{ backgroundColor: TYPE_META.private.soft }}
-                  >
-                    <Ionicons name="logo-whatsapp" size={20} color={green} />
-                  </Pressable>
-                </View>
-              </Card>
+            recall.map((r, i) => (
+              <BTile key={r.patient.id} tone="appt">
+                {nameLink(r.patient, <BBig tone="appt" size={16}>{`${r.patient.name} ‹`}</BBig>)}
+                <BSub tone="appt">{`آخر زيارة ${r.last} • منذ ${r.daysSince >= 60 ? `${Math.round(r.daysSince / 30)} أشهر` : `${r.daysSince} يومًا`}`}</BSub>
+                <BActions>
+                  <BBtn label="واتساب" variant="good" onPress={() => sendRecall(r.patient.id)} />
+                </BActions>
+              </BTile>
             ))
           )}
         </View>

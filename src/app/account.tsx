@@ -4,7 +4,10 @@ import { Alert, View } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import { SettingsButton } from "@/components/ui/SettingsButton";
 import { AccountExtras } from "@/components/settings/AccountExtras";
+import { EraseDeviceSection } from "@/components/settings/EraseDeviceCard";
+import { DeleteAccountSection, DeletionBanner, useDeletionDue } from "@/components/settings/DeleteAccountCard";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { Screen } from "@/components/ui/Screen";
 import { Skull, type SkullMood } from "@/components/brand/Skull";
@@ -12,8 +15,9 @@ import { SHOW_MASCOTS } from "@/components/brand/mascotFlag";
 import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { countPending, getOwner, setOwner, wipeLocal } from "@/lib/cloudSync";
-import { clearLocalClinic, useOrg } from "@/lib/clinicOrg";
+import { clearLocalClinic, getLocalClinic, useOrg } from "@/lib/clinicOrg";
 import { runSync } from "@/lib/syncRunner";
+import { PhotoSyncCard } from "@/components/settings/PhotoSyncCard";
 import { router } from "expo-router";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/store/useAuth";
@@ -66,13 +70,18 @@ export default function AccountScreen() {
   }, [uid, status, lastSyncAt]);
 
   const conflicts = useVisibleConflicts();
+  // حذف الحساب: موعد الحذف النهائي إن كان مجدولًا (يظهر معه زر التراجع)
+  const { due, setDue } = useDeletionDue(uid);
 
   const claimDevice = async (userId: string) => {
     const owner = await getOwner();
     if (owner && owner !== userId) {
+      // تغييرات الحساب السابق التي لم تُرفع ستضيع مع المسح: نخبر المستخدم بعددها قبل أن يؤكد
+      // بعد الخروج تُفرَّغ العيادة النشطة من الذاكرة، فنقرأ معرّف العيادة المحفوظ مع بيانات الجهاز
+      const lost = await getLocalClinic().then((cid) => countPending(owner, cid)).catch(() => 0);
       Alert.alert(
         "حساب مختلف",
-        "هذا الجهاز يحتوي بيانات حساب آخر. للمتابعة ستُحذف بيانات الجهاز المحلية ويُحمَّل محتوى هذا الحساب.",
+        `هذا الجهاز يحتوي بيانات حساب آخر. للمتابعة ستُحذف بيانات الجهاز المحلية ويُحمَّل محتوى هذا الحساب.${lost > 0 ? `\n\nتنبيه: فيه ${lost} تغيير للحساب السابق لم يُرفع بعد وسيضيع. إن أردت إنقاذه اضغط «إلغاء»، ثم ادخل بالحساب السابق وزامن، أو صدّر نسخة احتياطية أولًا.` : ""}`,
         [
           { text: "إلغاء", style: "cancel", onPress: () => supabase.auth.signOut() },
           {
@@ -178,7 +187,7 @@ export default function AccountScreen() {
 
   if (!session) {
     return (
-      <Screen title="الحساب" subtitle="تسجيل الدخول والمزامنة" back>
+      <Screen title="الحساب" subtitle="تسجيل الدخول والمزامنة" back right={<SettingsButton />}>
         <AuthForm
           onAuthenticated={claimDevice}
           onForgot={(em) => {
@@ -190,12 +199,23 @@ export default function AccountScreen() {
         <Section title="الأمان والنسخ الاحتياطي" badge="قفل التطبيق، تصدير، استعادة" defaultOpen={false}>
           <AccountExtras />
         </Section>
+        <EraseDeviceSection />
       </Screen>
     );
   }
 
   return (
-    <Screen title="الحساب والأمان" subtitle="تسجيل الدخول، المزامنة، القفل، النسخ الاحتياطي" back>
+    <Screen title="الحساب والأمان" subtitle="تسجيل الدخول، المزامنة، القفل، النسخ الاحتياطي" back right={<SettingsButton />}>
+      <DeletionBanner
+        due={due}
+        onUndone={() => {
+          setDue(null);
+          void syncNow(session.user.id);
+        }}
+      />
+      {due ? <View className="h-3" /> : null}
+      {session ? <PhotoSyncCard userId={session.user.id} /> : null}
+
       <Card>
         {SHOW_MASCOTS ? (
           <View className="items-center mb-2">
@@ -239,6 +259,7 @@ export default function AccountScreen() {
         بعد الخروج تبقى بيانات هذا الجهاز كما هي. إن دخل حساب آخر سيُطلب تأكيد استبدالها.
       </Text>
       <AccountExtras />
+      {due ? null : <DeleteAccountSection userId={session.user.id} email={session.user.email ?? ""} pending={pending} />}
     </Screen>
   );
 }

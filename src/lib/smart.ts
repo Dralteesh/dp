@@ -1,13 +1,12 @@
 import { agendaFor, type AgendaInput } from "@/lib/agenda";
 import { ALERT_META, patientFlags, procedureWarnings } from "@/lib/alerts";
 import { findClashes, itemInterval } from "@/lib/conflicts";
-import { addDays, fmtDateShort, fmtTime, minutesToTime, toISO, toMinutes, weekdayOf } from "@/lib/dates";
-import { recallCandidates, lastVisit } from "@/lib/followups";
+import { addDays, fmtDateShort, fmtTime, toISO, toMinutes } from "@/lib/dates";
+import { recallCandidates, lastVisitFrom, lastVisitIndex } from "@/lib/followups";
 import { fmtMoney } from "@/lib/format";
 import { sporeStatus } from "@/lib/sterilization";
 import { slotCandidates } from "@/lib/waitlist";
 import type {
-  AlarmItem,
   Appointment,
   ClinicSession,
   InventoryItem,
@@ -18,12 +17,12 @@ import type {
   TreatmentPlan,
 } from "@/types";
 import type { InstallPlan, LabOrder, SterilCycle, WaitEntry } from "@/types/extras";
+import { labHasPiece } from "@/lib/labFlow";
 
 export type SmartLevel = "urgent" | "important" | "info";
 
 export type SmartAction =
   | { kind: "route"; label: string; path: string; params?: Record<string, string> }
-  | { kind: "alarm"; label: string; time: string; date: string; title: string }
   | { kind: "completeTask"; label: string; taskId: string };
 
 export type Suggestion = {
@@ -40,7 +39,6 @@ export type SmartInput = {
   now: Date;
   currency: string;
   tasks: Task[];
-  alarms: AlarmItem[];
   events: PlannerEvent[];
   appointments: Appointment[];
   patients: Patient[];
@@ -60,18 +58,6 @@ const dayWord = (date: string, today: string) =>
   date === today ? "اليوم" : date === addDays(today, 1) ? "غدًا" : date === addDays(today, 2) ? "بعد غد" : fmtDateShort(date);
 
 const names = (list: string[], max = 3) => (list.length <= max ? list.join("، ") : `${list.slice(0, max).join("، ")} و${list.length - max} آخرين`);
-
-/** هل يغطي منبّهٌ فعّال يوم date في المجال [from, to] دقيقة؟ */
-function alarmCovers(alarms: AlarmItem[], date: string, from: number, to: number): boolean {
-  const wd = weekdayOf(date);
-  return alarms.some((a) => {
-    if (!a.enabled) return false;
-    const ok = a.days.length === 0 ? a.onceDate === date : a.days.includes(wd);
-    if (!ok) return false;
-    const m = toMinutes(a.time);
-    return m >= from && m <= to;
-  });
-}
 
 export function buildSuggestions(inp: SmartInput): Suggestion[] {
   const out: Suggestion[] = [];
@@ -108,28 +94,6 @@ export function buildSuggestions(inp: SmartInput): Suggestion[] {
       detail: names(dueToday.map((t) => t.title)),
       action: dueToday.length === 1 ? { kind: "completeTask", label: "تمّت", taskId: dueToday[0].id } : { kind: "route", label: "افتح المهام", path: "/tasks" },
     });
-  }
-
-  // ───── منبّه ذكي لأول التزام غدًا ─────
-  const tomorrowItems = agendaFor(tomorrow, input).filter((i) => !i.continuation && !(i.status === "no_show"));
-  const first = tomorrowItems[0];
-  if (first) {
-    const start = toMinutes(first.startTime);
-    const ev = first.source === "event" ? inp.events.find((e) => e.id === first.refId) : undefined;
-    const evHasAlarm = !!ev && ev.alarmMinutes != null;
-    const lead = first.type === "hospital" ? 90 : 60;
-    const wake = start - lead;
-    if (!evHasAlarm && wake >= 0 && !alarmCovers(inp.alarms, tomorrow, Math.max(0, start - 240), start)) {
-      const time = minutesToTime(wake);
-      out.push({
-        id: `alarm-${tomorrow}`,
-        level: "important",
-        icon: "alarm",
-        title: `لا منبّه لـ«${first.title}» غدًا ${fmtTime(first.startTime)}`,
-        detail: `أقترح منبّهًا ${fmtTime(time)}`,
-        action: { kind: "alarm", label: `اضبط ${fmtTime(time)}`, time, date: tomorrow, title: first.title },
-      });
-    }
   }
 
   // ───── تعارضات الأسبوع القادم (مواعيد مع مواعيد أو أحداث) ─────
@@ -230,8 +194,8 @@ export function buildSuggestions(inp: SmartInput): Suggestion[] {
         level: "important",
         icon: "hourglass",
         title: `موعد شاغر ${dayWord(a.date, today)} ${fmtTime(a.startTime)} يناسب ${cands[0].patient.name}`,
-        detail: cands.length > 1 ? `و${cands.length - 1} آخرين في قائمة الانتظار` : undefined,
-        action: { kind: "route", label: "قائمة الانتظار", path: "/clinic/waitlist" },
+        detail: cands.length > 1 ? `و${cands.length - 1} آخرين في «يحتاجون موعدًا»` : undefined,
+        action: { kind: "route", label: "يحتاجون موعدًا", path: "/clinic/waitlist" },
       });
       break;
     }
@@ -250,7 +214,7 @@ export function buildSuggestions(inp: SmartInput): Suggestion[] {
     });
   }
   const upcomingByPatient = new Set(inp.appointments.filter((a) => a.date >= today && a.status === "scheduled").map((a) => a.patientId));
-  const labReady = inp.labOrders.filter((o) => o.status === "received" && !upcomingByPatient.has(o.patientId));
+  const labReady = inp.labOrders.filter((o) => labHasPiece(o.status) && !upcomingByPatient.has(o.patientId));
   if (labReady.length) {
     out.push({
       id: "lab-ready",
@@ -285,12 +249,15 @@ export function buildSuggestions(inp: SmartInput): Suggestion[] {
 
   // ───── ذمم قديمة ─────
   const debts: { p: Patient; bal: number }[] = [];
+  // أرصدة كل المرضى في مرور واحد (كان كل مريض يمسح كل الجلسات والدفعات)
+  const balOf = new Map<string, number>();
+  for (const s of inp.sessions) balOf.set(s.patientId, (balOf.get(s.patientId) ?? 0) + s.cost);
+  for (const x of inp.payments) balOf.set(x.patientId, (balOf.get(x.patientId) ?? 0) - x.amount);
+  const visitIdx = lastVisitIndex(inp.sessions, inp.appointments, today);
   for (const p of inp.patients) {
-    const charged = inp.sessions.filter((s) => s.patientId === p.id).reduce((n, s) => n + s.cost, 0);
-    const paid = inp.payments.filter((x) => x.patientId === p.id).reduce((n, x) => n + x.amount, 0);
-    const bal = charged - paid;
+    const bal = balOf.get(p.id) ?? 0;
     if (bal <= 0) continue;
-    const last = lastVisit(p, inp.sessions, inp.appointments, today);
+    const last = lastVisitFrom(p, visitIdx);
     if (last <= addDays(today, -30)) debts.push({ p, bal });
   }
   if (debts.length) {

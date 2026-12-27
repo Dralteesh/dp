@@ -1,21 +1,16 @@
 import { toast } from "@/store/useToast";
-import { Clr } from "@/design/ui";
 import { useState } from "react";
 import { withAccess } from "@/hooks/useRole";
-import { Alert, Switch, View } from "react-native";
+import { Alert } from "react-native";
 import { useRouter } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
-import { Ionicons } from "@expo/vector-icons";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { SectionHeader } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
-import { Text } from "@/components/ui/Text";
 import { uid } from "@/lib/id";
 import { buildLegacyPlan, isLegacyExport, type LegacyPlan } from "@/lib/legacyImport";
 import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
+import { BAlert, BBtn, BListCard, BListRow, BSectionTitle, BSub, BSwitchRow, BTile, BTileHead } from "@/components/bento/kit";
 
 
 /** استيراد ملف JSON من البرنامج السابق: معاينة أولًا ثم دمج دون حذف بياناتك الحالية */
@@ -98,82 +93,51 @@ function ImportScreen() {
   ];
 
   return (
-    <Screen title="استيراد من البرنامج السابق" subtitle="ملف JSON مُصدَّر" back>
-      {done ? (
-        <Card className="mb-3">
-          <View className="items-center py-4 gap-2">
-            <Ionicons name="checkmark-circle" size={48} color={Clr.good} />
-            <Text w="bold" className="text-lg">
-              تم الاستيراد
-            </Text>
-            <Text className="text-muted text-center">أُضيفت البيانات إلى العيادة دون حذف أي شيء موجود.</Text>
-            <Button label="فتح العيادة" icon="medkit" onPress={() => router.replace("/clinic" as never)} />
-          </View>
-        </Card>
-      ) : null}
-
-      <Card className="mb-3">
-        <Text className="text-sm text-muted mb-3 leading-6">
-          اختر ملف التصدير من البرنامج السابق. ستظهر معاينة بالأعداد والتنبيهات قبل أي إضافة، والاستيراد يدمج ولا يمسح بياناتك الحالية. يمكنك إعادته دون خوف من تكرار نفس المرضى والمواعيد.
-        </Text>
-        <Button label={busy ? "جارٍ القراءة..." : plan ? "اختيار ملف آخر" : "اختيار ملف JSON"} icon="document-attach" onPress={pick} disabled={busy} />
-      </Card>
-
-      {plan ? (
+    <Screen
+      title="استيراد من البرنامج السابق"
+      subtitle="ملف JSON مُصدَّر"
+      back
+      stats={plan ? [{ label: "مرضى جدد", value: st?.patientsNew ?? 0 }, { label: "مواعيد", value: st?.appointments ?? 0 }] : undefined}
+      cta={plan ? { label: "استيراد الآن", onPress: apply, icon: "download" } : undefined}
+    >
+      {(
         <>
-          <SectionHeader title={`معاينة: ${fileName}`} />
-          <Card>
-            {rows.map(([label, n]) => (
-              <View key={label} className="flex-row items-center justify-between py-2" style={{ borderBottomWidth: 1, borderBottomColor: Clr.line3 }}>
-                <Text>{label}</Text>
-                <Text w="bold" style={{ color: Clr.accent }}>
-                  {n ?? 0}
-                </Text>
-              </View>
-            ))}
-          </Card>
-
-          {plan.moneySample ? (
-            <Card className="mt-3 bg-amber-50 border-amber-200">
-              <Text w="bold" className="text-amber-900 mb-1">
-                تأكّد من العملة
-              </Text>
-              <Text className="text-amber-900 text-sm">
-                المبالغ تُستورد كما هي دون تحويل. مثال من الملف: فاتورة {plan.moneySample.total} مدفوع منها {plan.moneySample.paid}. عملتك في التطبيق: «{currency}». إن كانت مبالغ الملف بعملة أخرى فعدّل العملة من الإعدادات.
-              </Text>
-            </Card>
+          {done ? (
+            <BTile tone="good">
+              <BTileHead label="تم الاستيراد" icon="check-gold" tone="good" />
+              <BSub tone="good" numberOfLines={3}>أُضيفت البيانات إلى العيادة دون حذف أي شيء موجود.</BSub>
+              <BBtn label="فتح العيادة" icon="medkit" flex={false} onPress={() => router.replace("/clinic" as never)} />
+            </BTile>
           ) : null}
-
-          {plan.warnings.length ? (
-            <Card className="mt-3">
-              <Text w="bold" className="mb-2">
-                تنبيهات
-              </Text>
+          <BTile tone="light">
+            <BTileHead label="ملف JSON" icon="docs" />
+            <BSub numberOfLines={6} size={12}>
+              اختر ملف التصدير من البرنامج السابق. ستظهر معاينة بالأعداد والتنبيهات قبل أي إضافة، والاستيراد يدمج ولا يمسح بياناتك الحالية. يمكنك إعادته دون خوف من تكرار نفس المرضى والمواعيد.
+            </BSub>
+            <BBtn label={busy ? "جارٍ القراءة..." : plan ? "اختيار ملف آخر" : "اختيار ملف JSON"} icon="document-attach" variant="soft" flex={false} onPress={pick} disabled={busy} />
+          </BTile>
+          {plan ? (
+            <>
+              <BSectionTitle title={`معاينة: ${fileName}`} />
+              <BListCard>
+                {rows.map(([label, n], i) => (
+                  <BListRow key={label} title={label} value={String(n ?? 0)} last={i === rows.length - 1} />
+                ))}
+              </BListCard>
+              {plan.moneySample ? (
+                <BAlert
+                  tone="warn"
+                  text={`تأكّد من العملة: المبالغ تُستورد كما هي دون تحويل. مثال من الملف: فاتورة ${plan.moneySample.total} مدفوع منها ${plan.moneySample.paid}. عملتك في التطبيق: «${currency}». إن كانت مبالغ الملف بعملة أخرى فعدّل العملة من الإعدادات.`}
+                />
+              ) : null}
               {plan.warnings.map((w, i) => (
-                <View key={i} className="flex-row gap-2 mb-1.5">
-                  <Ionicons name="alert-circle-outline" size={18} color={Clr.warn} />
-                  <Text className="flex-1 text-sm">{w}</Text>
-                </View>
+                <BAlert key={i} tone="warn" text={w} />
               ))}
-            </Card>
+              {plan.clinic?.name && !clinicName ? <BSwitchRow title={`استخدام اسم العيادة: ${plan.clinic.name}`} value={applyName} onChange={setApplyName} /> : null}
+            </>
           ) : null}
-
-          {plan.clinic?.name && !clinicName ? (
-            <Card className="mt-3">
-              <View className="flex-row items-center justify-between">
-                <View className="flex-1 pe-3">
-                  <Text w="semi">استخدام اسم العيادة: {plan.clinic.name}</Text>
-                </View>
-                <Switch value={applyName} onValueChange={setApplyName} trackColor={{ true: Clr.accent, false: Clr.line2 }} thumbColor={Clr.white} />
-              </View>
-            </Card>
-          ) : null}
-
-          <View className="mt-4">
-            <Button label="استيراد الآن" icon="download" onPress={apply} />
-          </View>
         </>
-      ) : null}
+      )}
     </Screen>
   );
 }

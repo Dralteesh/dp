@@ -1,7 +1,7 @@
+import { useOpenPatient } from "@/hooks/useOpenPatient";
 import { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useTheme } from "@/hooks/useTheme";
@@ -19,11 +19,14 @@ import { ItemSheet } from "@/components/clinic/plan/ItemSheet";
 import { DoneSheet } from "@/components/clinic/plan/DoneSheet";
 import { PlanPaySheet } from "@/components/clinic/plan/PlanPaySheet";
 import { PackageSheet } from "@/components/clinic/plan/PackageSheet";
+import { SaveTemplateSheet } from "@/components/clinic/plan/SaveTemplateSheet";
+import { ApplyTemplateSheet } from "@/components/clinic/plan/ApplyTemplateSheet";
 import { DiscountSheet } from "@/components/clinic/plan/DiscountSheet";
 import { ExpenseSheet } from "@/components/clinic/plan/ExpenseSheet";
 import { CostEditSheet } from "@/components/clinic/plan/CostEditSheet";
 import type { CostEdit } from "@/components/clinic/plan/types";
 import { View } from "react-native";
+import { BBtn, BEmpty } from "@/components/bento/kit";
 
 /** خطط علاج المريض: بنود مرتبة بتكلفة، وإنجاز البند يضيف جلسة لحساب المريض (الشاشة تحمل الحالة فقط) */
 function PlanScreen() {
@@ -33,11 +36,14 @@ function PlanScreen() {
   const canExp = can("clinic_expenses", true);
   useHideMoney();
   useTheme();
-  const { patientId } = useLocalSearchParams<{ patientId: string }>();
+  const { patientId, itemId } = useLocalSearchParams<{ patientId: string; itemId?: string }>();
   const currency = useSettings((s) => s.currency);
   const patient = useClinic((s) => s.patients.find((p) => p.id === patientId));
+  const openPatient = useOpenPatient();
   const allPlans = useClinic((s) => s.plans);
-  const plans = allPlans.filter((p) => p.patientId === patientId);
+  // القادم من المخبر: خطة البند المطلوب أولًا
+  const hasItem = (p: (typeof allPlans)[number]) => Number(p.items.some((i) => i.id === itemId));
+  const plans = allPlans.filter((p) => p.patientId === patientId).sort((a, b) => hasItem(b) - hasItem(a));
   const sessions = useClinic((s) => s.sessions);
   const payments = useClinic((s) => s.payments);
   const expenses = useClinic((s) => s.expenses);
@@ -46,6 +52,8 @@ function PlanScreen() {
   const [payFor, setPayFor] = useState<string | null>(null);
   const [editMoney, setEditMoney] = useState<MoneyTarget>(null);
   const [pkgFor, setPkgFor] = useState<string | null>(null);
+  const [tplFor, setTplFor] = useState<string | null>(null);
+  const [applyTplOpen, setApplyTplOpen] = useState(false);
   const [costEdit, setCostEdit] = useState<CostEdit | null>(null);
   const [discFor, setDiscFor] = useState<string | null>(null);
   const [expFor, setExpFor] = useState<string | null>(null);
@@ -68,24 +76,42 @@ function PlanScreen() {
   const plansTotal = fin.plans.reduce((a, f) => a + f.net, 0);
 
   return (
-    <Screen title="خطط العلاج" subtitle={patient.name} back>
+    <Screen
+      title="خطط العلاج"
+      subtitle={patient.name}
+      onSubtitlePress={openPatient(patient)}
+      back
+      stats={[{ label: "الخطط", value: plans.length }, { label: "البنود المنجزة", value: `${plans.reduce((a, p) => a + p.items.filter((i) => i.done).length, 0)}/${plans.reduce((a, p) => a + p.items.length, 0)}` }]}
+      cta={canPlan ? { label: "خطة جديدة", onPress: () => setNewOpen(true), icon: "add" } : undefined}
+    >
       <PlanSummaryCard patient={patient} bal={bal} fin={fin} plansTotal={plansTotal} currency={currency} />
       {canPlan ? (
+        <>
+          <BBtn label="خطة معالجة لبية بالأسئلة" icon="pulse-outline" variant="soft" flex={false} onPress={() => setWizardOpen(true)} />
+          <View className="h-2" />
+          <BBtn label="خطة من قالب" icon="bookmark-outline" variant="soft" flex={false} onPress={() => setApplyTplOpen(true)} />
+        </>
+      ) : canPlan ? (
         <>
         <Button label="خطة جديدة" icon="add" type="private" onPress={() => setNewOpen(true)} />
         <View className="h-2" />
         <Button label="خطة معالجة لبية بالأسئلة" icon="pulse-outline" variant="soft" type="private" onPress={() => setWizardOpen(true)} />
+        <View className="h-2" />
+        <Button label="خطة من قالب" icon="bookmark-outline" variant="soft" type="private" onPress={() => setApplyTplOpen(true)} />
         </>
       ) : null}
 
       <View className="mt-3">
         {plans.length === 0 ? (
-          <EmptyState icon="clipboard-outline" title="لا خطط" hint="أنشئ خطة وأضف بنودها بتكلفتها التقديرية" />
+          (
+            <BEmpty icon="clipboard-alert" title="لا خطط" hint="أنشئ خطة وأضف بنودها بتكلفتها التقديرية" />
+          )
         ) : (
           plans.map((plan) => (
             <PlanCard
               key={plan.id}
               plan={plan}
+              focusItemId={itemId}
               f={finOf.get(plan.id)}
               patient={patient}
               currency={currency}
@@ -97,6 +123,7 @@ function PlanScreen() {
               onDiscount={() => setDiscFor(plan.id)}
               onExpense={() => setExpFor(plan.id)}
               onPackage={() => setPkgFor(plan.id)}
+              onSaveTemplate={() => setTplFor(plan.id)}
               onAddItem={() => setItemFor(plan.id)}
               onDone={(planId, itemId) => setDoneFor({ planId, itemId })}
               onEditCost={setCostEdit}
@@ -120,6 +147,8 @@ function PlanScreen() {
       <EditMoneySheet target={editMoney} onClose={() => setEditMoney(null)} />
       <PlanPaySheet planId={payFor} patientId={patient.id} onClose={() => setPayFor(null)} />
       <PackageSheet planId={pkgFor} patientId={patient.id} onClose={() => setPkgFor(null)} />
+      <SaveTemplateSheet plan={plans.find((p) => p.id === tplFor) ?? null} onClose={() => setTplFor(null)} />
+      <ApplyTemplateSheet visible={applyTplOpen} patient={patient} onClose={() => setApplyTplOpen(false)} />
       <DiscountSheet planId={discFor} onClose={() => setDiscFor(null)} />
       <ExpenseSheet planId={expFor} onClose={() => setExpFor(null)} />
       <CostEditSheet costEdit={costEdit} setCostEdit={setCostEdit} />

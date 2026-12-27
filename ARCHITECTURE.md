@@ -54,7 +54,7 @@ src/
 1. `setupRTL()` يفرض RTL (أول تشغيل على هاتف غير عربي يحتاج إعادة فتح؛ تظهر رسالة).
 2. تُحمَّل الخطوط (Cairo، AmiriQuran) وتُنتظر **ترطيب المخازن** `useHydrated([...])` (`lib/hydration.ts`): planner, clinic, settings, alarms, device, prayerLog, extras, countdowns. لا يُعرض شيء قبل `ready`.
 3. بعد الجاهزية: إخفاء الـSplash، **ترحيل العيادة** `runClinicLinkMigration()` (مرة واحدة)، فتح الواجهة المناسبة حسب `settings.uiMode` (`"classic"` الافتراضية، أو `"planner"` الجديدة باختيار المستخدم؛ أول فتح بعد التحديث يحوّل مرة واحدة إلى الكلاسيكية عبر العلامة `dp.ui.classic-default.v1`)، ومعالجة ضغط الإشعارات.
-3b. **الإعداد الأولي:** إن كان `settings.onboarded=false` ولا توجد بيانات سابقة (اسم عيادة/طبيب/مرضى/أحداث/مهام) يُحوَّل التطبيق مرة واحدة إلى `src/app/onboarding.tsx`: ① الحساب (دخول/إنشاء/«بدون حساب»؛ من يدخل بحساب عليه عيادة مضبوطة يتخطّى الباقي) ② هوية العيادة (الاسم مطلوب، الشعار، الطبيب، الاختصاص، الهاتف، العنوان) ③ الدوام والعطلة (`workDays/workFrom/workTo` تحكم `autoSlot`) والعملة وسعر الدولار ولغة المستندات ④ الموقع (الصلاة والقبلة والطقس) وطريقة الحساب والمذهب والإشعارات ⑤ الواجهة وقفل التطبيق. ينتهي بـ`onboarded=true` (حقل مُزامَن) ويُسمّى المالك سحابيًا باسم العيادة. لا اسم/شعار عيادة ثابت في الكود: اسم التطبيق الظاهر = `appName` ثم `clinicName` ثم «Dentist Planner» (`lib/branding.ts`)، والشعار الافتراضي يستبدله `clinicLogo` (`Logo` وشريطا التنقل وبطاقة العيادة).
+3b. **الإعداد الأولي:** إن كان `settings.onboarded=false` ولا توجد بيانات سابقة (اسم عيادة/طبيب/مرضى/أحداث/مهام) يُحوَّل التطبيق مرة واحدة إلى `src/app/onboarding.tsx`: ① الحساب (دخول/إنشاء/«بدون حساب»؛ من يدخل بحساب عليه عيادة مضبوطة يتخطّى الباقي) ② هوية العيادة (الاسم مطلوب، الشعار، الطبيب، الاختصاص، الهاتف، العنوان) ③ الدوام والعطلة (`workDays/workFrom/workTo` تحكم `autoSlot`) والعملة وسعر الدولار ولغة المستندات ④ الموقع (الصلاة والقبلة والطقس) وطريقة الحساب والمذهب والإشعارات ⑤ الشاشة الرئيسية (ما يظهر فيها؛ لا اختيار واجهة: الكلاسيكية افتراضيًا) وقفل التطبيق. من الدوام فصاعدًا يمكن «أكمل لاحقًا» أو «إنهاء الآن» (الافتراضي يُطبَّق)؛ المؤجَّل في `useDevice.onboardLater` وتعرضه بطاقة «أكمل إعدادك» في الرئيسية وتفتح `/onboarding?resume=1`. منطق التنقّل (الترتيب والمؤجَّل والرجوع وقيم الدوام الافتراضية) في `lib/onboardingFlow.ts` ويغطيه `scripts/test-onboarding.ts`. ينتهي بـ`onboarded=true` (حقل مُزامَن) ويُسمّى المالك سحابيًا باسم العيادة. لا اسم/شعار عيادة ثابت في الكود: اسم التطبيق الظاهر = `appName` ثم `clinicName` ثم «Dentist Planner» (`lib/branding.ts`)، والشعار الافتراضي يستبدله `clinicLogo` (`Logo` وشريطا التنقل وبطاقة العيادة).
 4. الشجرة: `GestureHandlerRootView > ThemeRoot > [AppSync, CloudSync] > Stack(tabs, ringing) + QuickAddSheet + LockGate`.
    - `ThemeRoot`: يحقن ألوان الأنواع كمتغيرات CSS (`bg-hospital`، `bg-private`...).
    - `AppSync` (بلا واجهة): يعيد جدولة **الإشعارات والمنبّه والودجتات** كلما تغيّرت البيانات أو عاد التطبيق للواجهة.
@@ -73,7 +73,6 @@ src/
 **الطقس:** `(tabs)/weather` (مصدر Open-Meteo بلا مفتاح `lib/weather.ts`), `weather-map` (Windy), `weather-compare`, `lib/weatherInsights|weatherAlerts|skyWeather|weatherSvg`, `store/useWeather`.
 **لحظاتي (عدّادات):** `countdowns/*`, `lib/countdown/*` (محرّك نقي: engine/format/notify/presets/backup مشفّر), `store/useCountdowns`, `components/countdown/*`. `entitlements.ts`: BILLING_ENABLED=false (كل شيء مفتوح).
 **المستندات:** `(tabs)/documents`, `doc/[id]`, `components/docs/PdfReader` (pdf.js داخل WebView، يحفظ آخر صفحة/تكبير), `store/useDocs` (ملفات داخل مجلد التطبيق).
-**المعرفة وأماكني:** `knowledge`, `knowledge-read` (مكتبة نصية بحث عربي مطبَّع `lib/knowledge`), `zim`, `zim-read` (قارئ ZIM/Kiwix بجافاسكربت `lib/zim.ts`), `places` (أماكن ومسارات `lib/geo`, `usePlaces`).
 **المساعد الذكي:** `smart`, `components/smart/*`, `lib/smart.ts` (اقتراحات من بيانات التطبيق كلها، تتجدد كل دقيقة), `smartParse.ts` (محلّل جمل عربية: «غدًا الساعة 5 موعد مع سارة حشوة»), `smartActions/smartRun`, `useSmart` (ما تجاهله المستخدم).
 **النظام:** `settings`, `appearance` (ألوان/شعار), `security` (قفل + تشفير النسخ), `account` و`connect` (Supabase Auth/ربط), `income` (دخل).
 
@@ -108,6 +107,7 @@ src/
 **الفهرس الكامل (0001–0020)، والنسخ الاحتياطي قبل أي ترحيل، والتراجع، وإضافة ترحيل جديد: `supabase/README-AR.md`.** (`scripts/test-migrations.ts` يفشل إن نسيتَ توثيق ترحيل.)
 
 > **تعدد المستخدمين:** ترحيل `0013_clinics.sql` أضاف العيادات والأعضاء والأدوار (المرحلتان 1 و2: المفتاح `(clinic_id,id)`، `lib/clinicOrg.ts`، `lib/syncRunner.ts`، شاشة `clinic-members`). التفاصيل والمراحل في `MULTIUSER-AR.md`.
+> **حذف الحساب (B16):** ترحيل `0024_delete_account.sql` (طلب بمهلة 120 يومًا، نقل العيادة لطبيب أو أرشفتها قراءة فقط، تراجع، حذف نهائي مجدول) وواجهته: `lib/accountDeletion.ts` (منطق نقي) و`components/settings/DeleteAccountCard.tsx` في `account.tsx`. بعد المسح المحلي تُنسى لقطة المزامنة (`forgetSyncState`) كي يعيد التراجع سحب البيانات.
 
 ## 9) الودجتات
 `src/widgets/*`: Today, Tasks, Clinic, Prayer, Weather, Quran, Alarm, Countdown, CountdownList. سياق الودجت **لا يحمّل متاجر التطبيق**؛ لذلك تُغذّى من لقطة `widgetData.ts` (تقرأ التخزين عبر `peekSecure`) وتُحدَّث بـ`updateWidgets.ts`/`AppSync`. التسجيل في `widget-task-handler.tsx` وإضافة `react-native-android-widget` في `app.json`. إضافة ودجت = مكوّن + تسجيل + لقطة بيانات + إعادة بناء.
@@ -154,3 +154,10 @@ src/
 
 ## الشعار (الجمجمة)
 `components/brand/` — `SkullArt.ts` (مسارات SVG مولّدة)، `Skull.tsx` (مكوّن بحالات mood)، `SkullSplash.tsx` (سبلاش متحرك). `auth/AuthMascot.tsx` يستعملها. أيقونة التطبيق (`assets/icon.png`) لم تُغيَّر.
+
+## دليل الميزات (جولة أولى + «ما الجديد»)
+- المحتوى والمنطق النقي: `src/lib/featureGuide.ts` (`GUIDE_ITEMS`, `guideMode`, `promptItems`, `guideSections`). لكل بند `since`؛ `GUIDE_VERSION` أعلى رقم.
+- العرض: `src/components/guide/GuidePrompt.tsx` (نافذة تلقائية من `_layout.tsx`، مرة لكل إصدار، لا تظهر فوق الإعداد الأولي أو القفل أو المنبّه) و`src/app/guide.tsx` (الدليل الكامل بالبحث والخطوات).
+- الحالة: `useDevice.guideSeen` (لهذا الجهاز فقط، لا تُزامَن) و`useLockUi.covering` (القفل يعلن أنه يغطي الشاشة، في `LockGate` و`LockGate.web`).
+- المداخل: الإعدادات (كلاسيكي وplanner) والبحث وأدوات العيادة. الاختبار: `scripts/test-feature-guide.ts`.
+

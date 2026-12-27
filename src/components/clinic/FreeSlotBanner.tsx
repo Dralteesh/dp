@@ -9,6 +9,7 @@ import { useRole } from "@/hooks/useRole";
 import { Text } from "@/components/ui/Text";
 import { combine, toISO } from "@/lib/dates";
 import { whatsappLink } from "@/lib/phone";
+import { waPhone, waName } from "@/lib/guardian";
 import { PART_LABEL, slotCandidates } from "@/lib/waitlist";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
@@ -44,7 +45,7 @@ export function FreeSlotBanner({ appt }: { appt: Appointment }) {
       <View className="flex-row items-center gap-2 mt-3 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2">
         <Ionicons name="hourglass" size={16} color={Clr.warnInk} />
         <Text className="flex-1 text-sm" style={{ color: Clr.warnInk }}>
-          وقت شاغر • {list.length} في قائمة الانتظار يناسبهم
+          وقت شاغر • يناسب {list.length} من «يحتاجون موعدًا»
         </Text>
         <Text w="bold" className="text-sm" style={{ color: Clr.warnInk }} onPress={() => setOpen(true)}>
           عرض
@@ -60,7 +61,7 @@ export function FreeSlotBanner({ appt }: { appt: Appointment }) {
               {entry.status === "notified" ? " • سبق مراسلته" : ""}
             </Text>
             <View className="flex-row gap-2">
-              {patient.phone ? (
+              {waPhone(patient) ? (
                 <View className="flex-1">
                   <Button
                     label="واتساب"
@@ -70,7 +71,7 @@ export function FreeSlotBanner({ appt }: { appt: Appointment }) {
                     small
                     onPress={() => {
                       setWaitStatus(entry.id, "notified");
-                      Linking.openURL(whatsappLink(patient.phone!, waText("slot", { name: patient.name, date: appt.date, time: appt.startTime, clinic: clinicName })));
+                      Linking.openURL(whatsappLink(waPhone(patient)!, waText("slot", { name: waName(patient), date: appt.date, time: appt.startTime, clinic: clinicName })));
                     }}
                   />
                 </View>

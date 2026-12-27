@@ -6,11 +6,14 @@ import * as Sharing from "expo-sharing";
 import { AppState } from "react-native";
 import { useOrg } from "@/lib/clinicOrg";
 import { uid } from "@/lib/id";
-import { LOCAL_SCOPE, PHOTO_THUMB_SIDE, cleanPhotoMeta, cropRect, photoQuality, rectFromFrac, rotatedDims, type PhotoCrop, type PhotoCropRect, type PhotoRotation, isSafePhotoId, type PatientPhoto, type PhotoKind } from "@/lib/photoModel";
+import { LOCAL_SCOPE, PHOTO_THUMB_SIDE, cleanPhotoMeta, cropRect, photoQuality, rectFromFrac, rotatedDims, type PhotoCrop, type PhotoCropRect, type PhotoRotation, isSafePhotoId, isPhotoType, type PatientPhoto, type PhotoKind, type PhotoType } from "@/lib/photoModel";
 import { PHOTO_BACKUP_APP, PHOTO_BACKUP_VERSION, checkComplete, mergePlan, openPart, partFileName, planParts, sealPart, type PhotoPart, type PhotoPartEntry } from "@/lib/photoBackup";
+import { kvRemove } from "@/lib/kvdb";
+import { PHOTO_SYNC_KV } from "@/lib/photoSyncPlan";
 import { openWithDeviceKey, sealWithDeviceKey } from "@/lib/secureStore";
 import { useDevice } from "@/store/useDevice";
 import { usePatientPhotos } from "@/store/usePatientPhotos";
+import { visitStampWithAppt } from "@/lib/visitStamp";
 
 /**
  * صور المرضى على الهاتف. كل صورة ملفان في مجلد التطبيق الخاص، **مشفّران بمفتاح الجهاز** (Keystore، AES-256 + HMAC):
@@ -115,10 +118,12 @@ export async function editPending(src: { uri: string; width: number; height: num
   return { uri: r.uri, width: r.width, height: r.height, temp: true };
 }
 
-export type NewPhoto = { patientId: string; kind: PhotoKind; takenAt: string; sessionId?: string; tooth?: string; caption?: string };
+export type NewPhoto = { patientId: string; kind: PhotoKind; takenAt: string; sessionId?: string; apptId?: string; paymentId?: string; type?: PhotoType; tooth?: string; caption?: string };
 
 /** يصغّر الصورة ويشفّرها ويحفظها ويسجّل وصفها. يرمي رسالة عربية واضحة عند الفشل (ولا يُبقي ملفات ناقصة) */
-export async function savePhoto(src: { uri: string; width: number; height: number; temp: boolean }, meta: NewPhoto): Promise<PatientPhoto> {
+export async function savePhoto(src: { uri: string; width: number; height: number; temp: boolean }, rawMeta: NewPhoto): Promise<PatientPhoto> {
+  // ب2: صورة بلا ربط تُختم بالزيارة الجارية للمريض إن وُجدت
+  const meta: NewPhoto = rawMeta.sessionId || rawMeta.apptId ? rawMeta : { ...rawMeta, ...visitStampWithAppt(rawMeta.patientId) };
   const id = uid();
   let full: ImageManipulator.ImageResult | undefined;
   let thumb: ImageManipulator.ImageResult | undefined;
@@ -145,6 +150,9 @@ export async function savePhoto(src: { uri: string; width: number; height: numbe
       kind: meta.kind,
       takenAt: meta.takenAt,
       sessionId: meta.sessionId,
+      apptId: meta.apptId,
+      paymentId: meta.paymentId,
+      type: isPhotoType(meta.type) ? meta.type : undefined,
       ...cleanPhotoMeta(meta),
       scope: currentPhotoScope(),
       bytes: b64Bytes(full.base64),
@@ -206,6 +214,12 @@ export async function deletePhotos(ids: string[]) {
 /** يمسح كل الصور من الجهاز (تبديل الحساب أو حذف يدوي) */
 export async function deleteAllPhotoFiles() {
   clearPhotoCaches();
+  // سجل مزامنة الصور ومفتاحها يُمسحان معها، كي لا يُفهم المسح حذفًا يصل السحابة
+  await kvRemove(PHOTO_SYNC_KV);
+  // ملفًا ملفًا: تخزين المتصفح لا يعرف المجلدات، فحذف المجلد وحده يُبقي الملفات
+  for (const { id } of usePatientPhotos.getState().photos) {
+    for (const uri of [fullPath(id), thumbPath(id)]) await FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
+  }
   usePatientPhotos.getState().resetAll();
   await FileSystem.deleteAsync(DIR, { idempotent: true }).catch(() => undefined);
 }

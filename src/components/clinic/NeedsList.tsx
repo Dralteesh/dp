@@ -9,12 +9,13 @@ import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { todayISO } from "@/lib/dates";
 import { initial } from "@/lib/format";
-import type { NeedRow } from "@/lib/needs";
+import { absentLabel, type NeedRow } from "@/lib/needs";
 import { whatsappLink } from "@/lib/phone";
+import { waPhone, waName } from "@/lib/guardian";
 import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
 
-const KIND: Record<NeedRow["kind"], { label: string; hex: string }> = {
+export const KIND: Record<NeedRow["kind"], { label: string; hex: string }> = {
   plan: { label: "خطة علاج", get hex() { return Clr.teal; } },
   ortho: { label: "تقويم", get hex() { return Clr.purple; } },
   lab: { label: "مخبر", get hex() { return Clr.warn; } },
@@ -32,6 +33,16 @@ export function bookParams(r: NeedRow): Record<string, string> {
   return params;
 }
 
+/** رسالة واتساب «نودّ ترتيب موعدك»؛ وللمُدخل يدويًا تُعلَّم «تمت مراسلته». مشتركة بين القائمة والجدول */
+export function needsWhatsapp(r: NeedRow, clinicName: string | undefined, setWaitStatus: (id: string, s: "notified") => void): void {
+  if (!waPhone(r.patient)) return;
+  if (r.waitId) setWaitStatus(r.waitId, "notified");
+  const what = `${r.procedure}${r.teeth.length ? ` (سن ${r.teeth.join("،")})` : ""}`;
+  Linking.openURL(
+    whatsappLink(waPhone(r.patient)!, `السلام عليكم ${waName(r.patient)}، نودّ ترتيب موعدك القادم: ${what}. متى يناسبك؟${clinicName ? ` — ${clinicName}` : ""}`),
+  );
+}
+
 /** قائمة صفوف «يحتاجون موعدًا»: احجز / واتساب / (إسقاط للمُدخل يدويًا) */
 export function NeedsList({ rows, compact }: { rows: NeedRow[]; compact?: boolean }) {
   const router = useRouter();
@@ -39,21 +50,14 @@ export function NeedsList({ rows, compact }: { rows: NeedRow[]; compact?: boolea
   const setWaitStatus = useExtras((s) => s.setWaitStatus);
   const green = TYPE_META.private.hex;
 
-  const whatsapp = (r: NeedRow) => {
-    if (!r.patient.phone) return;
-    if (r.waitId) setWaitStatus(r.waitId, "notified");
-    const what = `${r.procedure}${r.teeth.length ? ` (سن ${r.teeth.join("،")})` : ""}`;
-    Linking.openURL(
-      whatsappLink(r.patient.phone, `السلام عليكم ${r.patient.name}، نودّ ترتيب موعدك القادم: ${what}. متى يناسبك؟${clinicName ? ` — ${clinicName}` : ""}`),
-    );
-  };
+  const whatsapp = (r: NeedRow) => needsWhatsapp(r, clinicName, setWaitStatus);
 
   return (
     <View>
       {rows.map((r) => {
         const k = KIND[r.kind];
         return (
-          <Card key={r.key} accent="private" className="mb-3">
+          <Card key={r.key} tone="appt" className="mb-3">
             <View className="flex-row items-center gap-3">
               <View className="w-10 h-10 rounded-full bg-private-soft items-center justify-center">
                 <Text w="bold" className="text-private-ink">
@@ -67,10 +71,19 @@ export function NeedsList({ rows, compact }: { rows: NeedRow[]; compact?: boolea
                   {r.teeth.length ? ` • سن ${r.teeth.join("،")}` : ""}
                 </Text>
               </Pressable>
-              <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: k.hex + "22" }}>
-                <Text w="semi" className="text-xs" style={{ color: k.hex }}>
-                  {k.label}
-                </Text>
+              <View style={{ alignItems: "flex-end", gap: 4 }}>
+                <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: k.hex + "22" }}>
+                  <Text w="semi" className="text-xs" style={{ color: k.hex }}>
+                    {k.label}
+                  </Text>
+                </View>
+                {r.absentWeeks ? (
+                  <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: Clr.badBg }} accessibilityLabel={`${absentLabel(r.absentWeeks)} عن التقويم`}>
+                    <Text w="bold" className="text-xs" style={{ color: Clr.badInk }}>
+                      {absentLabel(r.absentWeeks)}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             </View>
             <View className="flex-row items-center gap-1.5 mt-2">
@@ -82,7 +95,7 @@ export function NeedsList({ rows, compact }: { rows: NeedRow[]; compact?: boolea
             {compact ? null : (
               <View className="flex-row flex-wrap gap-2 mt-3">
                 <Chip label="احجز" icon="calendar" color={green} selected onPress={() => router.push({ pathname: "/clinic/appointment-form", params: bookParams(r) })} />
-                {r.patient.phone ? <Chip label="واتساب" icon="logo-whatsapp" color={Clr.good} onPress={() => whatsapp(r)} /> : null}
+                {waPhone(r.patient) ? <Chip label="واتساب" icon="logo-whatsapp" color={Clr.good} onPress={() => whatsapp(r)} /> : null}
                 {r.waitId ? <Chip label="إسقاط" icon="close" onPress={() => setWaitStatus(r.waitId!, "dropped")} /> : null}
               </View>
             )}

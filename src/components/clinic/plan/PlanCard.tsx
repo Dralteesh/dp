@@ -1,9 +1,11 @@
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
-import { Alert, View } from "react-native";
+import { useState } from "react";
+import { Alert, Platform, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useExtras } from "@/store/useExtras";
+import { useRole } from "@/hooks/useRole";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
@@ -11,14 +13,24 @@ import { TYPE_META } from "@/constants/shiftTypes";
 import { addDays, toISO } from "@/lib/dates";
 import { fmtMoneyP } from "@/lib/privacy";
 import { type MoneyTarget } from "@/components/clinic/EditMoneySheet";
-import { buildItems } from "@/app/clinic/installments";
+import { buildItems } from "@/lib/installments";
 import { useClinic } from "@/store/useClinic";
 import type { PlanFin } from "@/lib/planFinance";
+import { MANUAL_STATUSES, PLAN_STATUS_LABEL, planStatus } from "@/lib/planStatus";
+import type { PlanStatus } from "@/types";
 import type { Patient, TreatmentPlan } from "@/types";
 import type { CostEdit } from "./types";
+import { PlanApprovalRow } from "./PlanApprovalRow";
+import { approvalState } from "@/lib/planApproval";
+import { planConsentState } from "@/lib/planConsent";
+import { PlanConsentSheet } from "./PlanConsentSheet";
 import { PlanItemRow } from "./PlanItemRow";
+import { PlanStatementSheet } from "./PlanStatementSheet";
+import { PlanTimeline } from "./PlanTimeline";
 
 type Props = {
+  /** بند يُميَّز بإطار (القادم من طلب المخبر) */
+  focusItemId?: string;
   plan: TreatmentPlan;
   f: PlanFin | undefined;
   patient: Patient;
@@ -31,19 +43,28 @@ type Props = {
   onDiscount: () => void;
   onExpense: () => void;
   onPackage: () => void;
+  onSaveTemplate: () => void;
   onAddItem: () => void;
   onDone: (planId: string, itemId: string) => void;
   onEditCost: (c: CostEdit) => void;
   onEditMoney: (t: MoneyTarget) => void;
 };
 
-export function PlanCard({ plan, f, patient, currency, canPlan, canExp, expanded, onToggleMore, onPay, onDiscount, onExpense, onPackage, onAddItem, onDone, onEditCost, onEditMoney }: Props) {
+export function PlanCard({ focusItemId, plan, f, patient, currency, canPlan, canExp, expanded, onToggleMore, onPay, onDiscount, onExpense, onPackage, onSaveTemplate, onAddItem, onDone, onEditCost, onEditMoney }: Props) {
   const router = useRouter();
   const payments = useClinic((s) => s.payments);
   const removePlan = useClinic((s) => s.removePlan);
+  const updatePlan = useClinic((s) => s.updatePlan);
   const installPlans = useExtras((s) => s.installPlans);
+  const allLabs = useExtras((s) => s.labOrders);
+  const { can } = useRole();
+  // هـ3: حالة المخبر لكل بند، لمن يملك صلاحية المخبر فقط
+  const labOrders = can("clinic_lab_orders") ? allLabs.filter((o) => o.patientId === patient.id && !!o.planItemId) : undefined;
   const addInstallPlan = useExtras((s) => s.addInstallPlan);
   const green = TYPE_META.private.hex;
+  const [statement, setStatement] = useState(false);
+  const [timeline, setTimeline] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   const total = f?.net ?? 0;
   const done = plan.items.filter((i) => i.done);
@@ -51,6 +72,24 @@ export function PlanCard({ plan, f, patient, currency, canPlan, canExp, expanded
   const pct = plan.items.length ? Math.round((done.length / plan.items.length) * 100) : 0;
   const planPays = payments.filter((x) => x.planId === plan.id);
   const planPaid = f?.paid ?? 0;
+  const st = planStatus(plan);
+  const stColor: Record<PlanStatus, { bg: string; fg: string }> = {
+    draft: { bg: Clr.bgSoft, fg: Clr.mute },
+    approved: { bg: Clr.accentBg, fg: Clr.accent },
+    active: { bg: Clr.warnBg, fg: Clr.warnInk },
+    done: { bg: Clr.goodBg, fg: Clr.goodInk },
+    cancelled: { bg: Clr.badBg, fg: Clr.bad },
+  };
+  const pickStatus = () =>
+    Alert.alert(
+      "حالة الخطة",
+      "«قيد التنفيذ» و«منتهية» تُحسبان تلقائيًا من البنود المنجزة.",
+      [
+        ...MANUAL_STATUSES.map((s) => ({ text: PLAN_STATUS_LABEL[s], onPress: () => updatePlan(plan.id, { status: s }) })),
+        ...(Platform.OS === "android" ? [] : [{ text: "إلغاء", style: "cancel" as const }]),
+      ],
+      { cancelable: true },
+    );
 
   return (
     <Card className="mb-4">
@@ -58,6 +97,18 @@ export function PlanCard({ plan, f, patient, currency, canPlan, canExp, expanded
         <Text w="bold" className="flex-1">
           {plan.title}
         </Text>
+        <Pressable
+          disabled={!canPlan}
+          onPress={pickStatus}
+          accessibilityRole="button"
+          accessibilityLabel={`حالة الخطة: ${PLAN_STATUS_LABEL[st]}`}
+          hitSlop={8}
+          style={{ backgroundColor: stColor[st].bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, marginStart: 8, marginEnd: canPlan ? 10 : 0 }}
+        >
+          <Text w="semi" className="text-xs" style={{ color: stColor[st].fg }}>
+            {PLAN_STATUS_LABEL[st]}
+          </Text>
+        </Pressable>
         {canPlan ? (
         <Pressable
           hitSlop={10}
@@ -91,10 +142,18 @@ export function PlanCard({ plan, f, patient, currency, canPlan, canExp, expanded
           icon="cash-outline"
           variant="soft"
           type="private"
-          onPress={onPay}
+          onPress={() => {
+            const a = approvalState(plan);
+            if (a === "valid" || planConsentState(plan) === "valid") return onPay();
+            Alert.alert("الخطة غير موقّعة", a === "stale" ? "تعدّلت الخطة بعد توقيع المريض." : "لم يوقّع المريض على هذه الخطة بعد.", [
+              { text: "إلغاء", style: "cancel" },
+              { text: "تسجيل الدفعة", onPress: onPay },
+            ]);
+          }}
         />
       </View>
-      {f && f.expenses > 0 ? (
+      <PlanApprovalRow plan={plan} patient={patient} currency={currency} canSign={canPlan} />
+      {f && f.expenses > 0 && can("@analytics") ? (
         <Text className="text-xs text-muted mb-1">
           مصاريف الخطة {fmtMoneyP(f.expenses, currency)} • الربح {fmtMoneyP(f.profit, currency)}
         </Text>
@@ -108,7 +167,7 @@ export function PlanCard({ plan, f, patient, currency, canPlan, canExp, expanded
       >
         <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={16} color={Clr.accent} />
         <Text w="semi" className="text-sm" style={{ color: Clr.accent }}>
-          {expanded ? "إخفاء الإجراءات" : "المزيد: خصم، مصروف، تقسيط، حزمة، فاتورة"}
+          {expanded ? "إخفاء الإجراءات" : "المزيد: خصم، مصروف، تقسيط، حزمة، قالب، فاتورة، كشف البنود، الخط الزمني، موافقة الأسعار"}
         </Text>
       </Pressable>
       {expanded ? (
@@ -141,6 +200,10 @@ export function PlanCard({ plan, f, patient, currency, canPlan, canExp, expanded
           />
         ) : null}
         {canPlan ? <Button small label="حزمة" icon="gift-outline" variant="outline" onPress={onPackage} /> : null}
+        {canPlan && plan.items.length > 0 ? <Button small label="حفظ كقالب" icon="bookmark-outline" variant="outline" onPress={onSaveTemplate} /> : null}
+        {canPlan && plan.items.length > 0 ? <Button small label="موافقة على الأسعار" icon="shield-checkmark-outline" variant="outline" onPress={() => setConsent(true)} /> : null}
+        <Button small label="كشف البنود" icon="list-outline" variant="outline" onPress={() => setStatement(true)} />
+        {plan.items.length > 1 ? <Button small label={timeline ? "إخفاء الخط الزمني" : "الخط الزمني"} icon="git-commit-outline" variant="outline" onPress={() => setTimeline((v) => !v)} /> : null}
         <Button small label="فاتورة" icon="receipt-outline" variant="outline" onPress={() => router.push({ pathname: "/clinic/invoices", params: { patientId: patient.id, planId: plan.id } } as never)} />
       </View>
       ) : null}
@@ -166,6 +229,7 @@ export function PlanCard({ plan, f, patient, currency, canPlan, canExp, expanded
           </View>
         </View>
       ) : null}
+      {timeline ? <PlanTimeline plan={plan} /> : null}
       {planPays.map((x) => (
         <Pressable
           key={x.id}
@@ -183,7 +247,9 @@ export function PlanCard({ plan, f, patient, currency, canPlan, canExp, expanded
       ))}
 
       {plan.items.map((it, n) => (
-        <PlanItemRow key={it.id} plan={plan} it={it} n={n} f={f} patientId={patient.id} currency={currency} canPlan={canPlan} onDone={onDone} onEditCost={onEditCost} />
+        <View key={it.id} style={it.id === focusItemId ? { borderWidth: 2, borderColor: Clr.accent, borderRadius: 12, paddingHorizontal: 6 } : undefined}>
+          <PlanItemRow plan={plan} it={it} n={n} f={f} patientId={patient.id} currency={currency} canPlan={canPlan} labOrders={labOrders} onDone={onDone} onEditCost={onEditCost} />
+        </View>
       ))}
       {canPlan ? (
       <View className="mt-2">
@@ -196,6 +262,8 @@ export function PlanCard({ plan, f, patient, currency, canPlan, canExp, expanded
         />
       </View>
       ) : null}
+      <PlanStatementSheet f={f} currency={currency} visible={statement} onClose={() => setStatement(false)} />
+      <PlanConsentSheet plan={consent ? plan : null} patient={patient} onClose={() => setConsent(false)} />
     </Card>
   );
 }

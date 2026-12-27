@@ -6,19 +6,19 @@
 import type { BlockId, HomeItem } from "@/store/useHomeLayout";
 
 export type Density = "comfortable" | "compact";
-export type StartPage = "home" | "clinic" | "calendar" | "alarms" | "prayer";
+export type StartPage = "home" | "clinic" | "calendar" | "prayer";
 export type ClinicTab = "day" | "patients" | "money";
 export type ClinicCardId = "next" | "summary";
 export type ClinicCardPref = { id: ClinicCardId; hidden: boolean };
 export type PresetId = "general" | "ortho" | "implant" | "pedo";
 
 export const DENSITIES: Density[] = ["comfortable", "compact"];
-export const START_PAGES: StartPage[] = ["home", "clinic", "calendar", "alarms", "prayer"];
+export const START_PAGES: StartPage[] = ["home", "clinic", "calendar", "prayer"];
 export const CLINIC_TABS: ClinicTab[] = ["day", "patients", "money"];
 export const CLINIC_CARD_IDS: ClinicCardId[] = ["next", "summary"];
 
-export const START_LABEL: Record<StartPage, string> = { home: "الرئيسية", clinic: "العيادة", calendar: "التقويم", alarms: "المنبّه", prayer: "الصلاة" };
-export const START_ROUTE: Record<Exclude<StartPage, "home">, string> = { clinic: "/clinic", calendar: "/calendar", alarms: "/alarms", prayer: "/prayer" };
+export const START_LABEL: Record<StartPage, string> = { home: "الرئيسية", clinic: "العيادة", calendar: "التقويم", prayer: "الصلاة" };
+export const START_ROUTE: Record<Exclude<StartPage, "home">, string> = { clinic: "/clinic", calendar: "/calendar", prayer: "/prayer" };
 export const CLINIC_TAB_LABEL: Record<ClinicTab, string> = { day: "اليوم", patients: "المرضى", money: "المالية" };
 export const CLINIC_CARD_LABEL: Record<ClinicCardId, string> = { next: "الموعد القادم", summary: "ملخص اليوم والذمم" };
 export const DENSITY_LABEL: Record<Density, string> = { comfortable: "مريحة", compact: "مضغوطة" };
@@ -28,6 +28,41 @@ export const defaultClinicCards = (): ClinicCardPref[] => CLINIC_CARD_IDS.map((i
 /** حشو البطاقة (px): الكثافة المضغوطة تصغّر المسافات فقط، لا الخطوط */
 export const densityPad = (d: Density) => (d === "compact" ? 12 : 16);
 export const densityGap = (d: Density) => (d === "compact" ? 8 : 12);
+
+/**
+ * قياسات الكثافة (px) للواجهتين (الكلاسيكية وbento) كلها في مكان واحد (أ10).
+ * «المريحة» = القيم الأصلية حرفيًا، فلا يتغيّر شيء لمن لا يغيّر الإعداد. «المضغوطة» تقلّل المسافات والارتفاعات فقط:
+ * الخطوط لا تتغيّر، وأقل ارتفاع للمس يبقى 44 (`touch`).
+ */
+export type DensityScale = {
+  compact: boolean;
+  /** المسافة تحت الحقل (mb-3 سابقًا) وتحت عنوانه */
+  fieldGap: number;
+  labelGap: number;
+  /** القسم القابل للطي (كلاسيكي): حشو أفقي/رأسي ومسافة بين الأقسام */
+  sectionPadX: number;
+  sectionPadY: number;
+  sectionGap: number;
+  /** هامش الشاشة الكلاسيكية */
+  screenPad: number;
+  /** bento: حشو البطاقة، فجوة الشبكة، الفجوة بين الكتل */
+  tilePadV: number;
+  tilePadH: number;
+  gridGap: number;
+  stackGap: number;
+  /** ارتفاع الحقل والزر العادي وصف القائمة */
+  fieldMin: number;
+  btnMin: number;
+  rowMin: number;
+  rowPadV: number;
+};
+
+export const TOUCH_MIN = 44;
+
+export const densityScale = (d: Density): DensityScale =>
+  d === "compact"
+    ? { compact: true, fieldGap: 8, labelGap: 4, sectionPadX: 12, sectionPadY: 8, sectionGap: 8, screenPad: 12, tilePadV: 8, tilePadH: 10, gridGap: 6, stackGap: 8, fieldMin: TOUCH_MIN, btnMin: TOUCH_MIN, rowMin: TOUCH_MIN, rowPadV: 4 }
+    : { compact: false, fieldGap: 12, labelGap: 6, sectionPadX: 16, sectionPadY: 12, sectionGap: 12, screenPad: 16, tilePadV: 10, tilePadH: 12, gridGap: 8, stackGap: 10, fieldMin: 48, btnMin: 48, rowMin: 52, rowPadV: 8 };
 
 export const pickEnum = <T extends string>(v: unknown, all: readonly T[], fallback: T): T => (all.includes(v as T) ? (v as T) : fallback);
 
@@ -72,8 +107,8 @@ export const PRESETS: Preset[] = [
   {
     id: "general",
     label: "طب أسنان عام",
-    hint: "العيادة واليوم أولًا، مع الجدول والمساعد والمنبّهات.",
-    home: ["clinic", "day", "week", "smart", "alarms", "prayer", "weather", "docs"],
+    hint: "العيادة واليوم أولًا، مع الجدول والمساعد.",
+    home: ["clinic", "day", "week", "smart", "prayer", "weather", "docs"],
     startPage: "clinic",
     clinicTab: "day",
     clinicCards: ["next", "summary"],
@@ -82,7 +117,7 @@ export const PRESETS: Preset[] = [
     id: "ortho",
     label: "تقويم",
     hint: "متابعة مرضى طويلة: الجدول الأسبوعي، وتبويب المرضى مفتوح افتراضيًا.",
-    home: ["clinic", "week", "day", "alarms", "docs", "smart"],
+    home: ["clinic", "week", "day", "docs", "smart"],
     startPage: "clinic",
     clinicTab: "patients",
     clinicCards: ["next", "summary"],
@@ -91,7 +126,7 @@ export const PRESETS: Preset[] = [
     id: "implant",
     label: "زرع وجراحة",
     hint: "ملخص الذمم قبل الموعد القادم، مع المستندات الأخيرة (أشعة وموافقات).",
-    home: ["clinic", "day", "week", "smart", "alarms", "docs", "recent"],
+    home: ["clinic", "day", "week", "smart", "docs", "recent"],
     startPage: "clinic",
     clinicTab: "day",
     clinicCards: ["summary", "next"],
@@ -99,8 +134,8 @@ export const PRESETS: Preset[] = [
   {
     id: "pedo",
     label: "أطفال",
-    hint: "مبسّط: العيادة واليوم والجدول والمنبّهات فقط.",
-    home: ["clinic", "day", "week", "alarms", "prayer"],
+    hint: "مبسّط: العيادة واليوم والجدول فقط.",
+    home: ["clinic", "day", "week", "prayer"],
     startPage: "clinic",
     clinicTab: "day",
     clinicCards: ["next", "summary"],

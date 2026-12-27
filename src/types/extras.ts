@@ -64,6 +64,8 @@ export type SterilCycle = {
   /** مدة صلاحية الأدوات المعقّمة بالأيام */
   validDays: number;
   notes?: string;
+  /** الجلسة (الزيارة) التي نشأ فيها السجل (اختياري؛ القديم بلا ربط) — خطة الربط أ1 */
+  sessionId?: string;
   createdAt: number;
 };
 
@@ -78,6 +80,8 @@ export type OrthoVisit = {
   done: string;
   /** خطة الزيارة القادمة */
   next?: string;
+  /** ملاحظة الزيارة (من ورقة إنهاء الزيارة) */
+  note?: string;
 };
 
 /** ملف حالة التقويم لمريض (واحد لكل مريض) */
@@ -118,6 +122,8 @@ export type ConsentRecord = {
   signed: boolean;
   /** توقيع المريض المرسوم على الشاشة (مسارات SVG) */
   signature?: { w: number; h: number; paths: string[] };
+  /** الجلسة (الزيارة) التي نشأ فيها السجل (اختياري؛ القديم بلا ربط) — خطة الربط أ1 */
+  sessionId?: string;
   createdAt: number;
 };
 
@@ -144,7 +150,11 @@ export type InstallPlan = {
   createdAt: number;
 };
 
-export type LabStatus = "sent" | "received" | "fitted";
+/**
+ * مراحل طلب المخبر: impression (انطباع قبل الإرسال) ← sent (عند المخبر) ← received (وصل) ← trial (تجربة عند المريض) ← fitted (رُكّب).
+ * القيم القديمة sent/received/fitted صالحة بلا ترحيل.
+ */
+export type LabStatus = "impression" | "sent" | "trial" | "received" | "fitted";
 
 /** طلب لمخبر الأسنان */
 export type LabOrder = {
@@ -153,16 +163,33 @@ export type LabOrder = {
   /** العمل المطلوب: تاج زركون، طقم... */
   work: string;
   tooth?: string;
+  /** لون السن (VITA: A2، B1...) يُرسل للمخبر */
+  shade?: string;
+  /** مادة التاج: زركون، E-max... */
+  material?: string;
   labName?: string;
   labPhone?: string;
   /** YYYY-MM-DD */
   sentOn: string;
   dueOn?: string;
   status: LabStatus;
+  /** تاريخ التركيب للمريض (يُسجَّل عند الانتقال إلى «رُكّب»، YYYY-MM-DD) */
+  fittedOn?: string;
+  /** نهاية كفالة التاج (YYYY-MM-DD)، اختياري */
+  warrantyUntil?: string;
   /** أجرة المخبر */
   cost?: number;
+  /** قطعة لزرعة (دعامة/تاج على زرعة): تظهر في قسم «زرع» بملف المريض (دفعة implant2، اختياري) */
+  forImplant?: boolean;
+  /** بند الخطة (والخطة) الذي يخدمه الطلب: يُملأ من بند التاج/الجسر، فيعرف المخبر والموعد أي بند يخصّان (خطة الربط هـ1) */
+  planId?: string;
+  planItemId?: string;
   paid: boolean;
+  /** المصروف الذي سجّله «سُدّدت الأجرة» (يُحذف عند «إلغاء التسديد») */
+  expenseId?: string;
   notes?: string;
+  /** الجلسة (الزيارة) التي نشأ فيها السجل (اختياري؛ القديم بلا ربط) — خطة الربط أ1 */
+  sessionId?: string;
   createdAt: number;
 };
 
@@ -199,6 +226,8 @@ export type DentalExam = {
   teeth: Record<string, string>;
   diagnoses: ExamDiagnosis[];
   notes?: string;
+  /** الجلسة (الزيارة) التي نشأ فيها السجل (اختياري؛ القديم بلا ربط) — خطة الربط أ1 */
+  sessionId?: string;
   createdAt: number;
 };
 

@@ -8,6 +8,7 @@ import { Text } from "@/components/ui/Text";
 import { PRAYER_METHODS } from "@/lib/prayer";
 import type { PrayerMethodKey } from "@/types";
 import { Dots } from "./Dots";
+import { LaterButton } from "./OnboardingContext";
 import type { Step } from "./constants";
 
 type Props = {
@@ -69,7 +70,7 @@ export function PrayerStep(p: Props) {
         <Text w="semi" className="mb-1">
           الإشعارات
         </Text>
-        <Text className="text-xs text-muted mb-3 leading-5">لتذكير المواعيد والصلاة والمنبّهات.</Text>
+        <Text className="text-xs text-muted mb-3 leading-5">لتذكير المواعيد والصلاة.</Text>
         <Button
           label={p.notifOk ? "الإشعارات مفعّلة" : p.notifOk === false ? "مرفوضة — فعّلها من إعدادات الهاتف" : "السماح بالإشعارات"}
           icon={p.notifOk ? "checkmark-circle" : "notifications"}
@@ -79,6 +80,7 @@ export function PrayerStep(p: Props) {
       </Card>
       <View className="h-3" />
       <Button label="التالي" icon="arrow-back" disabled={p.busy} onPress={p.onNext} />
+      <LaterButton step={p.step} />
       <View className="h-2" />
       <Button label="رجوع" variant="ghost" onPress={p.onBack} />
     </Screen>

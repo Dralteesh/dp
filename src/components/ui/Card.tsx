@@ -5,17 +5,29 @@ import type { ShiftType } from "@/types";
 import { useTheme } from "@/hooks/useTheme";
 import { UI } from "@/design/ui";
 import { useUiPrefs } from "@/store/useUiPrefs";
+import { BS, toneStyle, type BTone } from "@/design/bento";
+import { useBento } from "@/hooks/useBento";
 
 type Props = {
   children: ReactNode;
   className?: string;
   /** شريط جانبي ملوّن حسب النوع */
   accent?: ShiftType;
+  /** لون المعنى (مواعيد/مال/مخبر) */
+  tone?: BTone;
 };
 
-export function Card({ children, className = "", accent }: Props) {
+export function Card({ children, className = "", accent, tone = "light" }: Props) {
   useTheme();
+  const bento = useBento();
   const compact = useUiPrefs((s) => s.density) === "compact";
+  if (bento) {
+    return (
+      <View style={{ backgroundColor: toneStyle(tone).bg, borderRadius: BS.r.tile, padding: compact ? 12 : 14, overflow: "hidden", marginBottom: 2 }}>
+        {children}
+      </View>
+    );
+  }
   return (
     <View
       className={`bg-surface rounded-2xl border border-line ${compact ? "p-3" : "p-4"} overflow-hidden ${className}`}

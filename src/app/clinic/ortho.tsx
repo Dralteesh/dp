@@ -1,7 +1,7 @@
+import { useOpenPatient } from "@/hooks/useOpenPatient";
 import { toast } from "@/store/useToast";
 import { removeWithUndo } from "@/lib/undoDelete";
 import { restoreAt } from "@/lib/undoList";
-import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -15,7 +15,6 @@ import { Chip } from "@/components/ui/Chip";
 import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Section } from "@/components/ui/Section";
-import { StickyBar } from "@/components/ui/StickyBar";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { fmtDateShort, todayISO } from "@/lib/dates";
@@ -24,6 +23,8 @@ import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import type { OrthoCase } from "@/types/extras";
 import { withAccess } from "@/hooks/useRole";
+import { BListCard, BListRow, BSectionTitle, BSub, BTile, BTileHead } from "@/components/bento/kit";
+import { B } from "@/design/bento";
 
 const CLASSES: Array<NonNullable<OrthoCase["angleClass"]>> = ["I", "II-1", "II-2", "III"];
 
@@ -31,6 +32,7 @@ const CLASSES: Array<NonNullable<OrthoCase["angleClass"]>> = ["I", "II-1", "II-2
 function OrthoScreen() {
   const { patientId } = useLocalSearchParams<{ patientId: string }>();
   const patient = useClinic((s) => s.patients.find((p) => p.id === patientId));
+  const openPatient = useOpenPatient();
   const cases = useExtras((s) => s.orthoCases);
   const save = useExtras((s) => s.saveOrtho);
   const cur = cases.find((o) => o.patientId === patientId);
@@ -123,20 +125,23 @@ function OrthoScreen() {
     <Screen
       title="ملف التقويم"
       subtitle={patient.name}
+      onSubtitlePress={openPatient(patient)}
       back
+      stats={[{ label: "الزيارات", value: visits.length }, { label: "الصنف", value: f.angleClass ?? "—" }]}
+      cta={{ label: "حفظ الملف", onPress: saveAll, icon: "checkmark" }}
       overlay={
-        <StickyBar>
-          <View className="flex-1">
-            <Button label="حفظ الملف" icon="checkmark" type="private" onPress={saveAll} />
-          </View>
-        </StickyBar>
+        undefined
       }
     >
       {last?.next ? (
-        <Card accent="private" className="mb-3">
-          <Text className="text-xs text-muted">للزيارة القادمة ({fmtDateShort(last.date)})</Text>
-          <Text w="semi">{last.next}</Text>
-        </Card>
+        (
+          <BTile tone="blue">
+            <BTileHead label={`للزيارة القادمة (${fmtDateShort(last.date)})`} icon="calendar-arrow" tone="blue" />
+            <BSub tone="blue" numberOfLines={4}>
+              {last.next}
+            </BSub>
+          </BTile>
+        )
       ) : null}
 
       <Section
@@ -179,34 +184,34 @@ function OrthoScreen() {
         <DateField label="انتهاء العلاج" value={f.endDate} onChange={(v) => set("endDate", v)} clearable placeholder="غير محدد" />
       </Section>
 
-      <Text w="bold" className="mt-5 mb-2">
-        سجل الزيارات
-      </Text>
+      {(
+        <BSectionTitle title="سجل الزيارات" />
+      )}
       <Card>
         <DateField label="تاريخ الزيارة" value={vDate} onChange={(v) => setVDate(v ?? todayISO())} />
         <Field label="ما أُجري" value={vDone} onChangeText={setVDone} placeholder="تبديل سلك 014 نيتي، ربط مطاط..." />
         <Field label="الزيارة القادمة (اختياري)" value={vNext} onChangeText={setVNext} placeholder="سلك 016، إضافة مطاط صنف II" />
         <Button label="إضافة زيارة" icon="add" variant="soft" type="private" onPress={addVisit} />
       </Card>
-      {visits.map((v) => (
-        <Card key={v.id} className="mt-2">
-          <View className="flex-row items-start justify-between">
-            <View className="flex-1">
-              <Text className="text-xs text-muted">{fmtDateShort(v.date)}</Text>
-              <Text w="semi">{v.done}</Text>
-              {v.next ? <Text className="text-sm text-muted mt-1">القادمة: {v.next}</Text> : null}
-            </View>
-            <Pressable
-              hitSlop={8}
-              onPress={() =>
-                removeVisit(v.id)
-              }
-            >
-              <Ionicons name="trash-outline" size={18} color={Clr.faint} />
-            </Pressable>
-          </View>
-        </Card>
-      ))}
+      {(
+        visits.length > 0 ? (
+          <BListCard>
+            {visits.map((v, i) => (
+              <BListRow
+                key={v.id}
+                title={v.done}
+                sub={`${fmtDateShort(v.date)}${v.next ? ` • القادمة: ${v.next}` : ""}${v.note ? ` • ${v.note}` : ""}`}
+                last={i === visits.length - 1}
+                trailing={
+                  <Pressable accessibilityLabel="حذف الزيارة" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }} onPress={() => removeVisit(v.id)}>
+                    <Ionicons name="trash-outline" size={20} color={B.badInk} />
+                  </Pressable>
+                }
+              />
+            ))}
+          </BListCard>
+        ) : null
+      )}
     </Screen>
   );
 }

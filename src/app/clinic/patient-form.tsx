@@ -1,6 +1,7 @@
 import { Clr } from "@/design/ui";
 import { useTheme } from "@/hooks/useTheme";
 import { withAccess } from "@/hooks/useRole";
+import { withDrawer } from "@/components/ui/DrawerFrame";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useEffect, useRef, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,9 +9,10 @@ import { Section } from "@/components/ui/Section";
 import { warn } from "@/lib/haptics";
 import { toast, useToast } from "@/store/useToast";
 import { usePatientDraft } from "@/store/usePatientDraft";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { AlertFlagPicker } from "@/components/clinic/AlertFlagPicker";
+import { MedHistoryPicker } from "@/components/clinic/MedHistoryPicker";
 import { DictateField } from "@/components/DictateField";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -22,6 +24,8 @@ import { parseTags, tagColor } from "@/lib/tags";
 import type { AlertFlag } from "@/types";
 import { useClinic } from "@/store/useClinic";
 import { pickContact } from "@/lib/nativeExtras";
+import { RELATIONS, isChild } from "@/lib/guardian";
+import { DoctorPicker } from "@/components/clinic/DoctorPicker";
 
 
 function PatientFormScreen() {
@@ -31,6 +35,7 @@ function PatientFormScreen() {
   const patients = useClinic((s) => s.patients);
   const addPatient = useClinic((s) => s.addPatient);
   const updatePatient = useClinic((s) => s.updatePatient);
+  const removePatient = useClinic((s) => s.removePatient);
 
   const existing = id ? patients.find((p) => p.id === id) : undefined;
 
@@ -44,6 +49,12 @@ function PatientFormScreen() {
   const [notes, setNotes] = useState(existing?.notes ?? "");
   const [tags, setTags] = useState(existing?.tags?.join("، ") ?? "");
   const [tried, setTried] = useState(false);
+  // الطبيب المسؤول (مرحلة 1): معرّف العضو ونسخة اسمه
+  const [doctor, setDoctor] = useState<{ id?: string; name?: string }>({ id: existing?.doctorId, name: existing?.doctorName });
+  // مرافق الطفل (د2)
+  const [gName, setGName] = useState(existing?.guardianName ?? "");
+  const [gPhone, setGPhone] = useState(existing?.guardianPhone ?? "");
+  const [gRel, setGRel] = useState(existing?.guardianRelation ?? "");
 
   // مسودة مشفّرة للمريض الجديد: تُستعاد عند الفتح وتُحفظ أثناء الكتابة وتُمسح بعد الحفظ
   const draft = usePatientDraft((s) => s.draft);
@@ -71,6 +82,7 @@ function PatientFormScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, phone, gender, birthYear, alerts, flags, notes, tags]);
   const insets = useSafeAreaInsets();
+  const childNow = isChild({ birthYear: Number(toWesternDigits(birthYear)) || undefined });
   const allPatients = useClinic((s) => s.patients);
   const known = [...new Set(allPatients.flatMap((p) => p.tags ?? []))].slice(0, 12);
 
@@ -93,6 +105,11 @@ function PatientFormScreen() {
       alertFlags: flags.length ? flags : undefined,
       notes: notes.trim() || undefined,
       tags: parseTags(tags).length ? parseTags(tags) : undefined,
+      guardianName: gName.trim() || undefined,
+      guardianPhone: gPhone.trim() || undefined,
+      guardianRelation: gRel.trim() || undefined,
+      doctorId: doctor.id,
+      doctorName: doctor.id ? doctor.name : undefined,
     };
     if (existing) {
       updatePatient(existing.id, payload);
@@ -104,27 +121,27 @@ function PatientFormScreen() {
     }
   };
 
+  const confirmDelete = () =>
+    Alert.alert("حذف المريض", "سيُحذف المريض مع كل مواعيده وجلساته ودفعاته نهائيًا.", [
+      { text: "إلغاء", style: "cancel" },
+      {
+        text: "حذف",
+        style: "destructive",
+        onPress: () => {
+          // نرجع لقائمة المرضى لا لملف صار محذوفًا
+          router.dismissTo({ pathname: "/clinic/patients", params: { id: "" } });
+          removePatient(existing!.id);
+        },
+      },
+    ]);
+
   return (
     <Screen
       title={existing ? "تعديل المريض" : "مريض جديد"}
       back
+      cta={{ label: "حفظ", onPress: save, icon: "checkmark" }}
       overlay={
-        <View
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: Clr.surface,
-            borderTopWidth: 1,
-            borderTopColor: Clr.line,
-            paddingHorizontal: 16,
-            paddingTop: 10,
-            paddingBottom: Math.max(insets.bottom, 10),
-          }}
-        >
-          <Button label="حفظ" icon="checkmark" type="private" onPress={save} />
-        </View>
+        undefined
       }
     >
       <Card accent="private">
@@ -172,7 +189,22 @@ function PatientFormScreen() {
             <Chip label="أنهى العلاج" selected={status === "finished"} color={Clr.mute} onPress={() => setStatus("finished")} />
           </View>
         </FieldRow>
+        <DoctorPicker id={doctor.id} onChange={(id, name) => setDoctor({ id, name })} />
       </Card>
+
+      {childNow || gName.trim() || gPhone.trim() ? (
+        <Section title="مرافق الطفل (ولي الأمر)" badge={gName.trim() || gPhone.trim() ? "مسجّل" : "فارغ"} defaultOpen={childNow || !!gName.trim() || !!gPhone.trim()}>
+          <Field label="اسم ولي الأمر" value={gName} onChangeText={setGName} placeholder="مثال: أحمد" />
+          <FieldRow label="الصلة">
+            <View className="flex-row flex-wrap gap-2">
+              {RELATIONS.map((r) => (
+                <Chip key={r} label={r} selected={gRel === r} color={TYPE_META.private.hex} onPress={() => setGRel(gRel === r ? "" : r)} />
+              ))}
+            </View>
+          </FieldRow>
+          <Field label="هاتف ولي الأمر" value={gPhone} onChangeText={setGPhone} placeholder="09xxxxxxxx" keyboardType="phone-pad" hint="واتساب والاتصال يذهبان إليه ما دام المريض طفلًا (أقل من 13) أو بلا رقم خاص، والموافقة يوقّعها هو" />
+        </Section>
+      ) : null}
 
       <Section
         title="التنبيهات الطبية والوسوم والملاحظات"
@@ -186,6 +218,7 @@ function PatientFormScreen() {
           placeholder="حساسية، سكري، سيولة دم، حمل..."
           multiline
         />
+        <MedHistoryPicker text={alerts} onText={setAlerts} flags={flags} onFlags={setFlags} />
         <AlertFlagPicker value={flags} onChange={setFlags} />
         <Field label="وسوم (افصل بفاصلة)" value={tags} onChangeText={setTags} placeholder="VIP، تقويم، قلق من الإبر" />
         {known.length ? (
@@ -207,8 +240,14 @@ function PatientFormScreen() {
         ) : null}
         <DictateField label="ملاحظات" value={notes} onChangeText={setNotes} placeholder="ملاحظات عامة" multiline />
       </Section>
+
+      {existing ? (
+        <View className="mt-6">
+          <Button label="حذف المريض" variant="danger" icon="trash-outline" onPress={confirmDelete} />
+        </View>
+      ) : null}
     </Screen>
   );
 }
 
-export default withAccess(PatientFormScreen, "clinic_patients", true);
+export default withDrawer(withAccess(PatientFormScreen, "clinic_patients", true));

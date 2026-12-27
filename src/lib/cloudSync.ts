@@ -1,20 +1,19 @@
+import { afterFilter, pullPages } from "@/lib/pullPages";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { secureStateStorage, flushSecure } from "@/lib/secureStore";
 import { mergeItems, stable } from "@/lib/syncMerge";
 import { listSlice, type Slice } from "@/lib/listSlice";
 import { planPull, planPush, sendRows, type PullRow } from "@/lib/syncPlan";
 import { useOrg } from "@/lib/clinicOrg";
+import { seedOwnerBrand } from "@/lib/ownerBrand";
 import { omitClinic, pickClinic } from "@/lib/clinicSettings";
 import { canAccess } from "@/lib/permissions";
 import { supabase } from "@/lib/supabase";
-import { useAlarms } from "@/store/useAlarms";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import { usePlanner } from "@/store/usePlanner";
-import { useCountdowns } from "@/store/useCountdowns";
 import { usePrayerLog } from "@/store/usePrayerLog";
 import { useQuranPrefs } from "@/store/useQuranPrefs";
-import { useSleep } from "@/store/useSleep";
 import { useWeather } from "@/store/useWeather";
 import { useSyncConflicts } from "@/store/useSyncConflicts";
 import { conflictKey, resolutionPlan, tableLabel, type SyncConflict } from "@/lib/syncConflictLog";
@@ -103,7 +102,7 @@ const settingsSlice: Slice = {
   },
 };
 
-const activeRole = () => useOrg.getState().active()?.role ?? null;
+const activeRole = () => useOrg.getState().active();
 
 /**
  * إعدادات العيادة المشتركة (الاسم، الشعار، الدوام، العملة، بيانات المستندات): صف واحد لكل عيادة.
@@ -122,8 +121,6 @@ const clinicSettingsSlice: Slice = {
 const SLICES: Slice[] = [
   listSlice("planner_events", usePlanner, "events"),
   listSlice("planner_tasks", usePlanner, "tasks"),
-  listSlice("planner_notes", usePlanner, "notes"),
-  listSlice("planner_alarms", useAlarms, "alarms"),
   listSlice("clinic_patients", useClinic, "patients"),
   listSlice("clinic_appointments", useClinic, "appointments"),
   listSlice("clinic_sessions", useClinic, "sessions"),
@@ -146,8 +143,6 @@ const SLICES: Slice[] = [
   listSlice("clinic_perio_charts", useExtras, "perioCharts"),
   listSlice("clinic_dental_exams", useExtras, "dentalExams"),
   listSlice("clinic_invoices", useExtras, "invoices"),
-  listSlice("countdowns", useCountdowns, "items"),
-  listSlice("user_sleep_logs", useSleep, "logs"),
   prayerDaysSlice,
   quranSlice,
   weatherSlice,
@@ -184,6 +179,12 @@ export async function getOwner() {
 }
 export async function setOwner(userId: string) {
   await AsyncStorage.setItem(K.owner, userId);
+}
+
+/** ينسى لقطة المزامنة ومؤشر السحب لهذا الحساب. بعد مسح الجهاز يلزم ذلك كي يعيد الدخول التالي سحب كل شيء من السحابة */
+export async function forgetSyncState(userId: string) {
+  await secureStateStorage.removeItem(K.snap(userId)).catch(() => undefined);
+  await AsyncStorage.removeItem(K.pull(userId)).catch(() => undefined);
 }
 
 /** يمسح بيانات الجهاز المحلية (عند تسجيل دخول حساب مختلف) */
@@ -224,10 +225,7 @@ export function wipeLocal() {
   usePlanner.getState().resetAll();
   useClinic.getState().resetAll();
   useExtras.getState().resetAll();
-  useAlarms.setState({ alarms: [] });
-  useCountdowns.getState().resetAll();
   useSettings.getState().reset();
-  useSleep.setState({ logs: [] });
   usePrayerLog.setState({ done: {} });
   // صور المرضى محلية فقط (لا سحابة): عند تبديل الحساب تُحذف مع بقية بيانات الجهاز (خصوصية الحساب السابق)
   void import("@/lib/patientPhotos").then((m) => m.deleteAllPhotoFiles());
@@ -246,24 +244,21 @@ async function pull(userId: string, snap: Snap, clinicId: string | null) {
     if (clinicScoped && !clinicId) continue;
     const key = skey(slice, clinicId);
     const last = pullMap[key] ?? "1970-01-01T00:00:00Z";
-    const rows: PullRow[] = [];
+    let rows: PullRow[] = [];
     let missing = false;
-    for (let from = 0; ; from += 1000) {
-      let q = supabase.from(slice.table).select("id,data,deleted,updated_at");
-      if (clinicScoped) q = q.eq("clinic_id", clinicId!);
-      const { data, error } = await q
-        .gte("updated_at", last)
-        .order("updated_at", { ascending: true })
-        .range(from, from + 999);
-      if (error) {
-        if (isMissingTable(error)) {
-          missing = true;
-          break;
-        }
-        throw error;
-      }
-      rows.push(...((data ?? []) as PullRow[]));
-      if (!data || data.length < 1000) break;
+    try {
+      rows = await pullPages<PullRow>(async (after) => {
+        let q = supabase.from(slice.table).select("id,data,deleted,updated_at");
+        if (clinicScoped) q = q.eq("clinic_id", clinicId!);
+        q = q.gte("updated_at", last);
+        if (after) q = q.or(afterFilter(after));
+        const { data, error } = await q.order("updated_at", { ascending: true }).order("id", { ascending: true }).limit(1000);
+        if (error) throw error;
+        return (data ?? []) as PullRow[];
+      });
+    } catch (e) {
+      if (!isMissingTable(e as { code?: string; message?: string })) throw e;
+      missing = true;
     }
     if (missing || !rows.length) continue;
 
@@ -386,6 +381,8 @@ export async function syncAll(userId: string, clinicId: string | null = null, mi
       if (clinicId && migrateLegacy) await migrateLegacyKeys(userId, snap, clinicId);
       try {
         await pull(userId, snap, clinicId);
+        const user = (await supabase.auth.getSession()).data.session?.user;
+        await seedOwnerBrand(userId, user?.id === userId ? user.email : undefined, !!clinicId && canAccess(activeRole(), "clinic_settings", true));
         await push(userId, snap, clinicId);
       } finally {
         // نحفظ ما أُنجز حتى لو فشلت مرحلة لاحقة

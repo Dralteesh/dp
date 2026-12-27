@@ -1,3 +1,4 @@
+import { effectiveUiMode } from "@/lib/launchHidden";
 import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useRef, useState, type ReactNode } from "react";
@@ -8,10 +9,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/ui/Text";
 import { PL } from "@/design/planner";
 import { useSettings } from "@/store/useSettings";
+import { BScreen, type BScreenProps, type BStat } from "@/components/bento/kit";
+import { useBentoScope } from "@/hooks/useBento";
+import { useDensity } from "@/hooks/useDensity";
 
 type Props = {
   title?: string;
   subtitle?: string;
+  /** يجعل السطر الفرعي (اسم المريض) رابطًا */
+  onSubtitlePress?: () => void;
   /** يعرض زر الرجوع */
   back?: boolean;
   /** عنصر يظهر في طرف الترويسة */
@@ -31,11 +37,25 @@ type Props = {
   onTitleLongPress?: () => void;
   /** شريط يبقى ثابتًا تحت الترويسة أثناء التمرير (مثل التبويبات) */
   stickyHeader?: ReactNode;
+  /** يفرض أن الشاشة من العيادة (لتبويب العيادة) ليُطبَّق شكل bento إن اختاره المستخدم */
+  clinic?: boolean;
+  /** (bento فقط، يُتجاهل في الكلاسيكي) كبسولات الأرقام داخل الترويسة */
+  stats?: BStat[];
+  /** (bento فقط) عناصر بجانب «رجوع» في الصف العلوي */
+  topStart?: ReactNode;
+  /** (bento فقط) عنصر في طرف الصف العلوي بدل subtitle */
+  topEnd?: ReactNode;
+  /** (bento فقط) محتوى إضافي داخل الترويسة تحت الأرقام */
+  headExtra?: ReactNode;
+  /** (bento فقط) زر كحلي ثابت أسفل الشاشة */
+  cta?: BScreenProps["cta"];
 };
 
-export function Screen({ title, subtitle, back, right, children, scroll = true, overlay, logo, onPull, scrollEnabled = true, onTitleLongPress, stickyHeader }: Props) {
+export function Screen({ title, subtitle, onSubtitlePress, back, right, children, scroll = true, overlay, logo, onPull, scrollEnabled = true, onTitleLongPress, stickyHeader, clinic, stats, topStart, topEnd, headExtra, cta }: Props) {
   const router = useRouter();
-  const pl = useSettings((s) => s.uiMode) === "planner";
+  const bento = useBentoScope(clinic);
+  const dn = useDensity();
+  const pl = effectiveUiMode(useSettings((s) => s.uiMode)) === "planner";
   const [pulling, setPulling] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -48,6 +68,32 @@ export function Screen({ title, subtitle, back, right, children, scroll = true, 
       onPull();
     }, 450);
   };
+
+  if (bento) {
+    return (
+      <BScreen
+        title={title}
+        subtitle={subtitle}
+        onSubtitlePress={onSubtitlePress}
+        back={back}
+        logo={logo}
+        right={right}
+        scroll={scroll}
+        overlay={overlay}
+        stickyHeader={stickyHeader}
+        onPull={onPull}
+        scrollEnabled={scrollEnabled}
+        onTitleLongPress={onTitleLongPress}
+        stats={stats}
+        topStart={topStart}
+        topEnd={topEnd}
+        headExtra={headExtra}
+        cta={cta}
+      >
+        {children}
+      </BScreen>
+    );
+  }
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: pl ? PL.bg : Clr.page }}>
@@ -71,7 +117,11 @@ export function Screen({ title, subtitle, back, right, children, scroll = true, 
                 {title}
               </Text>
             ) : null}
-            {subtitle ? <Text className="text-muted text-sm">{subtitle}</Text> : null}
+            {subtitle ? (
+              <Text className="text-muted text-sm" onPress={onSubtitlePress} accessibilityRole={onSubtitlePress ? "link" : undefined} style={onSubtitlePress ? { textDecorationLine: "underline" } : undefined}>
+                {subtitle}
+              </Text>
+            ) : null}
           </Pressable>
           {right}
         </View>
@@ -86,7 +136,7 @@ export function Screen({ title, subtitle, back, right, children, scroll = true, 
       {scroll ? (
         <ScrollView
           scrollEnabled={scrollEnabled}
-          contentContainerStyle={{ padding: 16, paddingBottom: 140 }}
+          contentContainerStyle={{ padding: dn.screenPad, paddingBottom: 140 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           refreshControl={
@@ -104,7 +154,7 @@ export function Screen({ title, subtitle, back, right, children, scroll = true, 
           {children}
         </ScrollView>
       ) : (
-        <View className="flex-1 px-4">{children}</View>
+        <View className="flex-1" style={{ paddingHorizontal: dn.screenPad }}>{children}</View>
       )}
 
       {overlay}

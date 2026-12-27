@@ -1,3 +1,4 @@
+import { effectiveUiMode } from "@/lib/launchHidden";
 import { useMemo, type ReactNode } from "react";
 import { View } from "react-native";
 import { usePathname } from "expo-router";
@@ -7,7 +8,7 @@ import { SHIFT_TYPES, applyTypeSettings } from "@/constants/shiftTypes";
 import { PL } from "@/design/planner";
 import { useIsDark } from "@/hooks/useIsDark";
 import { rgbTriplet } from "@/lib/color";
-import { isDark, setDark, setThemeId } from "@/lib/themeMode";
+import { isDark, setCardColors, setDark, setThemeId } from "@/lib/themeMode";
 import { themeCssVars } from "@/lib/themePalettes";
 import { useUiPrefs } from "@/store/useUiPrefs";
 import { useSettings } from "@/store/useSettings";
@@ -27,7 +28,7 @@ const DARK_VARS: Record<string, string> = {
 };
 
 /** شاشات لها ألوانها الخاصة (قرّاء، مصحف، طقس، تقرير نوم): تبقى بمتغيّرات النهار حتى في الوضع الليلي */
-const LIGHT_ROUTES = ["/knowledge-read", "/zim-read", "/quran", "/weather", "/sleep-report"];
+const LIGHT_ROUTES = ["/quran", "/weather"];
 const LIGHT_VARS: Record<string, string> = {
   "--c-bg": "244 244 244", "--c-surface": "255 255 255", "--c-line": "227 230 235", "--c-muted": "94 102 117",
   "--c-ink": "15 23 42", "--c-danger": "220 38 38",
@@ -45,12 +46,14 @@ const LIGHT_VARS: Record<string, string> = {
 export function ThemeRoot({ children }: { children: ReactNode }) {
   const typeColors = useSettings((s) => s.typeColors);
   const workplaces = useSettings((s) => s.workplaces);
-  const uiMode = useSettings((s) => s.uiMode);
+  const uiMode = effectiveUiMode(useSettings((s) => s.uiMode));
   const dark = useIsDark();
   const prefTheme = useUiPrefs((s) => s.theme);
   // ثيم الألوان للوضع النهاري وللواجهة الكلاسيكية فقط (الواجهة الجديدة لها ألوانها، والليلي له إعداده)
   const theme = uiMode === "planner" || dark ? "default" : prefTheme;
   setThemeId(theme);
+  const cardColors = useUiPrefs((s) => s.cardColors);
+  setCardColors(cardColors);
   const path = usePathname();
   const lightRoute = dark && LIGHT_ROUTES.some((r) => path === r || path.startsWith(r + "-") || path.startsWith(r + "/"));
   const style = useMemo(() => {
@@ -81,7 +84,7 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
     return vars(v);
   }, [typeColors, workplaces, uiMode, dark, lightRoute, theme]);
   return (
-    <View key={`${dark ? "dark" : "light"}-${theme}`} style={[{ flex: 1 }, style]}>
+    <View key={`${dark ? "dark" : "light"}-${theme}-${JSON.stringify(cardColors)}`} style={[{ flex: 1 }, style]}>
       {children}
     </View>
   );

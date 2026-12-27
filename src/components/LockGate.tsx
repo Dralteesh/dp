@@ -1,7 +1,6 @@
 import { Clr } from "@/design/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, ScrollView, View } from "react-native";
-import { usePathname } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/Button";
@@ -9,6 +8,7 @@ import { Text } from "@/components/ui/Text";
 import { appTitle, useAppTitle } from "@/lib/branding";
 import { shouldLock } from "@/lib/lockPolicy";
 import { useDevice } from "@/store/useDevice";
+import { useLockUi } from "@/store/useLockUi";
 
 /** قفل التطبيق ببصمة الوجه/الإصبع أو رمز/نمط الهاتف. لا يحجب شاشة رنين المنبّه. */
 export function LockGate() {
@@ -22,7 +22,6 @@ export function LockGate() {
     if (useDevice.persist.hasHydrated()) setHydrated(true);
     return off;
   }, [hydrated]);
-  const pathname = usePathname();
   // نبدأ مقفولين دائمًا: يُرفع القفل بعد المصادقة فقط (أو إن كان القفل غير مفعّل)
   const [locked, setLocked] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -80,7 +79,12 @@ export function LockGate() {
     return () => sub.remove();
   }, [enabled, unlock]);
 
-  if (pathname.startsWith("/ringing")) return null;
+  // يعلن للنوافذ التلقائية أن القفل يغطي الشاشة (أو لم يكتمل تحميله)
+  const covering = !hydrated || (enabled && locked);
+  useEffect(() => {
+    useLockUi.setState({ covering });
+  }, [covering]);
+
   if (hydrated && (!enabled || !locked)) return null;
   const waiting = !hydrated;
 

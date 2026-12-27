@@ -1,5 +1,7 @@
 import { create } from "zustand";
-import { startPatch, withChairStamp } from "@/lib/chairTime";
+import { withChairStamp } from "@/lib/chairTime";
+import { withConfirmReset } from "@/lib/apptConfirm";
+import { startVisitPatch } from "@/lib/visitLink";
 import { persist } from "zustand/middleware";
 import { uid } from "@/lib/id";
 import { itemNet } from "@/lib/planFinance";
@@ -25,7 +27,8 @@ type NewPatient = Omit<Patient, "id" | "createdAt" | "teeth" | "status"> &
   Partial<Pick<Patient, "status" | "teeth">>;
 type NewAppointment = Omit<Appointment, "id" | "createdAt" | "status"> &
   Partial<Pick<Appointment, "status">>;
-type NewSession = Omit<ClinicSession, "id" | "createdAt">;
+/** `id` اختياري: أول جلسة تنشأ من الزيارة تأخذ معرّف الزيارة المحجوز على الموعد (خطة الربط أ2) */
+type NewSession = Omit<ClinicSession, "id" | "createdAt"> & { id?: string };
 type NewPayment = Omit<Payment, "id" | "createdAt">;
 
 type ClinicState = {
@@ -49,7 +52,7 @@ type ClinicState = {
   addAppointment: (a: NewAppointment) => string;
   updateAppointment: (id: string, patch: Partial<Appointment>) => void;
   setAppointmentStatus: (id: string, status: AppointmentStatus) => void;
-  /** «بدأ العلاج»: وصل + بدء مؤقت الجلسة (انظر lib/chairTime.ts) */
+  /** «بدء الزيارة»: وصل + بدء مؤقت الجلسة + حجز معرّف الزيارة (انظر lib/chairTime.ts وlib/visitLink.ts) */
   startAppointment: (id: string) => void;
   removeAppointment: (id: string) => void;
 
@@ -72,14 +75,14 @@ type ClinicState = {
   addInventoryItem: (i: Omit<InventoryItem, "id" | "createdAt" | "active">) => void;
   updateInventoryItem: (id: string, patch: Partial<InventoryItem>) => void;
   /** يسجّل حركة ويحدّث كمية المادة: in يزيد، out ينقص (لا يقل عن 0)، adjust يضبط الكمية */
-  moveStock: (itemId: string, kind: StockMoveKind, quantity: number, note?: string) => void;
+  moveStock: (itemId: string, kind: StockMoveKind, quantity: number, note?: string, sessionId?: string) => void;
   removeInventoryItem: (id: string) => void;
 
   addExpense: (e: Omit<Expense, "id" | "createdAt">) => void;
   removeExpense: (id: string) => void;
 
   addPlan: (patientId: string, title: string, items: Omit<PlanItem, "id" | "done" | "sessionId">[]) => string;
-  updatePlan: (id: string, patch: Partial<Pick<TreatmentPlan, "title">>) => void;
+  updatePlan: (id: string, patch: Partial<Pick<TreatmentPlan, "title" | "status" | "approval" | "consent">>) => void;
   removePlan: (id: string) => void;
   addPlanItem: (planId: string, item: Omit<PlanItem, "id" | "done" | "sessionId">) => void;
   /** يضيف بنودًا لخطة المريض الحالية (أحدث خطة، أو تُنشأ «خطة علاج») ويُرجع معرّفات البنود الجديدة بالترتيب */
@@ -88,7 +91,14 @@ type ClinicState = {
   patchPlanItem: (itemId: string, patch: Partial<Omit<PlanItem, "id">>) => void;
   removePlanItem: (planId: string, itemId: string) => void;
   /** إنجاز بند: يضع علامة تم وينشئ جلسة بنفس التكلفة (تدخل في حساب المريض) */
-  completePlanItem: (planId: string, itemId: string, date: string) => void;
+  completePlanItem: (
+    planId: string,
+    itemId: string,
+    date: string,
+    /** ملاحظة الزيارة تُضاف لملاحظات الجلسة */ note?: string,
+    /** ربط الجلسة بزيارتها: الموعد، ومعرّف الجلسة المحجوز (لأول بند فقط) — خطة الربط أ2 */
+    link?: { appointmentId?: string; sessionId?: string },
+  ) => void;
   /** تراجع عن الإنجاز: يحذف الجلسة المرتبطة */
   undoPlanItem: (planId: string, itemId: string) => void;
 
@@ -156,7 +166,7 @@ export const useClinic = create<ClinicState>()(
       },
       updateAppointment: (id, patch) =>
         set((s) => ({
-          appointments: s.appointments.map((a) => (a.id === id ? { ...a, ...withChairStamp(a, patch, Date.now()) } : a)),
+          appointments: s.appointments.map((a) => (a.id === id ? { ...a, ...withChairStamp(a, withConfirmReset(a, patch), Date.now()) } : a)),
         })),
       setAppointmentStatus: (id, status) =>
         set((s) => ({
@@ -165,7 +175,7 @@ export const useClinic = create<ClinicState>()(
       startAppointment: (id) =>
         set((s) => ({
           appointments: s.appointments.map((a) => {
-            const p = a.id === id ? startPatch(a, Date.now()) : null;
+            const p = a.id === id ? startVisitPatch(a, Date.now()) : null;
             return p ? { ...a, ...p } : a;
           }),
         })),
@@ -173,7 +183,7 @@ export const useClinic = create<ClinicState>()(
         set((s) => ({ appointments: s.appointments.filter((a) => a.id !== id) })),
 
       addSession: (x) =>
-        set((s) => ({ sessions: [{ ...x, id: uid(), createdAt: Date.now() }, ...s.sessions] })),
+        set((s) => ({ sessions: [{ ...x, id: x.id ?? uid(), createdAt: Date.now() }, ...s.sessions] })),
       removeSession: (id) => set((s) => ({ sessions: s.sessions.filter((x) => x.id !== id) })),
       addPayment: (x) =>
         set((s) => ({ payments: [{ ...x, id: uid(), createdAt: Date.now() }, ...s.payments] })),
@@ -201,13 +211,13 @@ export const useClinic = create<ClinicState>()(
         })),
       updateInventoryItem: (id, patch) =>
         set((s) => ({ inventory: s.inventory.map((i) => (i.id === id ? { ...i, ...patch } : i)) })),
-      moveStock: (itemId, kind, quantity, note) =>
+      moveStock: (itemId, kind, quantity, note, sessionId) =>
         set((s) => {
           const item = s.inventory.find((i) => i.id === itemId);
           if (!item || !Number.isFinite(quantity) || quantity < 0) return {};
           const after =
             kind === "in" ? item.quantity + quantity : kind === "out" ? Math.max(0, item.quantity - quantity) : quantity;
-          const move: StockMove = { id: uid(), itemId, kind, quantity, after, note, createdAt: Date.now() };
+          const move: StockMove = { id: uid(), itemId, kind, quantity, after, note, ...(sessionId ? { sessionId } : {}), createdAt: Date.now() };
           return {
             inventory: s.inventory.map((i) => (i.id === itemId ? { ...i, quantity: after } : i)),
             stockMoves: [move, ...s.stockMoves],
@@ -265,19 +275,22 @@ export const useClinic = create<ClinicState>()(
             p.id === planId ? { ...p, items: p.items.filter((i) => i.id !== itemId) } : p,
           ),
         })),
-      completePlanItem: (planId, itemId, date) =>
+      completePlanItem: (planId, itemId, date, note, link) =>
         set((s) => {
           const plan = s.plans.find((p) => p.id === planId);
           const item = plan?.items.find((i) => i.id === itemId);
           if (!plan || !item || item.done) return {};
+          // معرّف محجوز مستعمل مسبقًا (جلسة بنفس المعرّف موجودة) ← لا نكرّره، فيأخذ معرّفًا جديدًا
+          const reserved = link?.sessionId && !s.sessions.some((x) => x.id === link.sessionId) ? link.sessionId : undefined;
           const session: ClinicSession = {
-            id: uid(),
+            id: reserved ?? uid(),
             patientId: plan.patientId,
             date,
             procedure: item.procedure,
             tooth: item.tooth ?? (item.teeth?.length ? item.teeth.join("،") : undefined),
-            notes: `من خطة العلاج: ${plan.title}${item.discount ? ` (بعد خصم ${item.discount}${item.discountNote ? ` — ${item.discountNote}` : ""})` : ""}`,
+            notes: `من خطة العلاج: ${plan.title}${item.discount ? ` (بعد خصم ${item.discount}${item.discountNote ? ` — ${item.discountNote}` : ""})` : ""}${note ? `\n${note}` : ""}`,
             cost: itemNet(item),
+            ...(link?.appointmentId ? { appointmentId: link.appointmentId } : {}),
             createdAt: Date.now(),
           };
           return {
@@ -337,13 +350,4 @@ export const useClinic = create<ClinicState>()(
   ),
 );
 
-/** رصيد المريض: المستحق (الجلسات) - المدفوع */
-export function patientBalance(
-  patientId: string,
-  sessions: ClinicSession[],
-  payments: Payment[],
-) {
-  const charged = sessions.filter((s) => s.patientId === patientId).reduce((a, s) => a + s.cost, 0);
-  const paid = payments.filter((p) => p.patientId === patientId).reduce((a, p) => a + p.amount, 0);
-  return { charged, paid, balance: charged - paid };
-}
+export { patientBalance } from "@/lib/balances";

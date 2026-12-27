@@ -3,12 +3,10 @@ import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { decryptBackupText, encryptBackupText, isEncryptedBackupText, reencryptBackupText } from "@/lib/cryptoText";
 import { flushSecure, secureStateStorage } from "@/lib/secureStore";
-import { CLINIC_KEYS, EXTRAS_KEYS, PLANNER_KEYS, makeBackup, parseBackup, type Backup } from "@/lib/backupFormat";
+import { makeBackup, parseBackup, restorePatches, type Backup } from "@/lib/backupFormat";
 import { DEFAULT_SETTINGS, useSettings } from "@/store/useSettings";
-import { useAlarms } from "@/store/useAlarms";
 import { useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
-import { useSleep } from "@/store/useSleep";
 import { usePlanner } from "@/store/usePlanner";
 import { useDevice } from "@/store/useDevice";
 
@@ -19,11 +17,9 @@ function snapshot(): Backup {
   return makeBackup(
     usePlanner.getState() as unknown as Record<string, unknown>,
     useClinic.getState() as unknown as Record<string, unknown>,
-    useAlarms.getState().alarms,
     settings,
     useExtras.getState() as unknown as Record<string, unknown>,
     new Date(),
-    useSleep.getState().logs,
   );
 }
 
@@ -64,7 +60,7 @@ export async function rotateBackupPassword(fileText: string, oldPw: string, newP
   }
 }
 
-export type PickResult = { backup?: Backup; error?: string; canceled?: boolean; encryptedText?: string };
+export type PickResult = { backup?: Backup; error?: string; canceled?: boolean; encryptedText?: string; /** النص الصريح للنسخة غير المشفّرة (لتجربة النسخة) */ text?: string };
 
 /** يختار ملفًا ويتحقق منه دون تطبيقه. الملف المشفّر يعاد نصه ليُفكّ بكلمة المرور (decryptPicked) */
 export async function pickBackup(): Promise<PickResult> {
@@ -75,15 +71,15 @@ export async function pickBackup(): Promise<PickResult> {
   await FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
   if (isEncryptedBackupText(text)) return { encryptedText: text };
   const parsed = parseBackup(text);
-  return parsed.ok ? { backup: parsed.backup } : { error: parsed.error };
+  return parsed.ok ? { backup: parsed.backup, text } : { error: parsed.error, text };
 }
 
 /** يفكّ تشفير نسخة مشفّرة ويتحقق من محتواها */
-export function decryptPicked(text: string, password: string): { backup?: Backup; error?: string } {
+export function decryptPicked(text: string, password: string): { backup?: Backup; error?: string; text?: string } {
   const dec = decryptBackupText(text, password);
   if (!dec.ok) return { error: dec.error };
   const parsed = parseBackup(dec.plain);
-  return parsed.ok ? { backup: parsed.backup } : { error: parsed.error };
+  return parsed.ok ? { backup: parsed.backup, text: dec.plain } : { error: parsed.error, text: dec.plain };
 }
 
 /** يستبدل بيانات الهاتف بمحتوى النسخة (المزامنة السحابية ستتبع الحالة الجديدة) */
@@ -94,24 +90,9 @@ export function applyBackup(b: Backup) {
   } catch {
     // لا نمنع الاستعادة بسبب فشل نسخة الأمان
   }
-  const planner: Record<string, unknown> = {};
-  for (const k of PLANNER_KEYS) planner[k] = b.data.planner[k];
-  usePlanner.setState(planner as never);
-
-  const clinic: Record<string, unknown> = {};
-  for (const k of CLINIC_KEYS) clinic[k] = b.data.clinic[k];
-  useClinic.setState(clinic as never);
-
-  const extras: Record<string, unknown> = {};
-  for (const k of EXTRAS_KEYS) extras[k] = b.data.extras[k];
-  useExtras.setState(extras as never);
-
-  // النسخ القديمة بلا سجلات نوم: لا نمسح ما في الهاتف
-  if (b.data.sleep) useSleep.setState({ logs: b.data.sleep as never });
-
-  useAlarms.setState({ alarms: b.data.alarms as never });
-
-  const patch: Record<string, unknown> = {};
-  for (const k of Object.keys(DEFAULT_SETTINGS)) if (k in b.data.settings) patch[k] = b.data.settings[k];
-  useSettings.setState(patch as never);
+  const r = restorePatches(b, Object.keys(DEFAULT_SETTINGS));
+  usePlanner.setState(r.planner as never);
+  useClinic.setState(r.clinic as never);
+  useExtras.setState(r.extras as never);
+  useSettings.setState(r.settings as never);
 }

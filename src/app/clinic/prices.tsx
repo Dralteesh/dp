@@ -1,20 +1,16 @@
 import { deleteWithUndo } from "@/lib/undoDelete";
 import { toast } from "@/store/useToast";
-import { Clr } from "@/design/ui";
 import { Pressable } from "@/components/ui/Press";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Fab } from "@/components/ui/Fab";
 import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
 import { useRole } from "@/hooks/useRole";
-import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
 import { useTheme } from "@/hooks/useTheme";
 import { fmtUsd } from "@/lib/currency";
@@ -23,6 +19,8 @@ import { useExtras } from "@/store/useExtras";
 import { useSettings } from "@/store/useSettings";
 import type { PriceItem, TreatmentPackage } from "@/types/extras";
 import { useProcedures } from "@/hooks/useProcedures";
+import { BBtn, BEmpty, BListCard, BListRow, BSectionTitle } from "@/components/bento/kit";
+import { B } from "@/design/bento";
 
 /** قائمة أسعار الإجراءات: تُستعمل في «جلسة سريعة» داخل ملف المريض */
 export default function PricesScreen() {
@@ -108,72 +106,89 @@ export default function PricesScreen() {
 
   const fmt = (p: PriceItem) => (p.currency === "USD" ? fmtUsd(p.price) : fmtMoney(p.price, currency));
 
+  const iconBtn = { width: 44, height: 44, alignItems: "center", justifyContent: "center" } as const;
+  const priceActions = (p: PriceItem) =>
+    rw ? (
+      <View style={{ flexDirection: "row" }}>
+        <Pressable accessibilityLabel={p.active ? "إخفاء البند" : "إظهار البند"} style={iconBtn} onPress={() => updatePrice(p.id, { active: !p.active })}>
+          <Ionicons name={p.active ? "eye" : "eye-off"} size={20} color={B.muted} />
+        </Pressable>
+        <Pressable
+          accessibilityLabel="حذف البند"
+          style={iconBtn}
+          onPress={() => deleteWithUndo(useExtras, "priceList", p.id, () => removePrice(p.id), "حُذف البند")}
+        >
+          <Ionicons name="trash-outline" size={20} color={B.badInk} />
+        </Pressable>
+      </View>
+    ) : undefined;
+  const pkgActions = (p: TreatmentPackage) =>
+    canPkgW ? (
+      <Pressable
+        accessibilityLabel="حذف الحزمة"
+        style={iconBtn}
+        onPress={() => deleteWithUndo(useExtras, "packages", p.id, () => removePackage(p.id), "حُذفت الحزمة")}
+      >
+        <Ionicons name="trash-outline" size={20} color={B.badInk} />
+      </Pressable>
+    ) : undefined;
+  const noPrice = items.filter((i) => i.price <= 0).length;
+
   return (
-    <Screen title="أسعار الإجراءات" subtitle="لتسجيل الجلسات بنقرتين" back overlay={rw ? <Fab color={green} onPress={openNew} /> : undefined}>
-      {items.length === 0 ? (
+    <Screen title="أسعار الإجراءات" subtitle="لتسجيل الجلسات بنقرتين" back
+      stats={[{ label: "الإجراءات", value: items.length }, { label: "بلا سعر", value: noPrice }]}
+      cta={rw ? { label: "بند جديد", onPress: openNew, icon: "add" } : undefined}
+      overlay={rw && false ? <Fab color={green} onPress={openNew} /> : undefined}>
+      {(
         <>
-          <EmptyState icon="pricetags-outline" title="لا أسعار بعد" hint="أضف الإجراءات التي تعملها مع أسعارها" />
-          {rw ? <Button label="استيراد الإجراءات الشائعة" icon="download" variant="soft" type="private" onPress={importDefaults} /> : null}
-        </>
-      ) : (
-        <>
-          {items.map((p) => (
-            <Card key={p.id} className="mb-2.5" >
-              <View className="flex-row items-center gap-3">
-                <Pressable className="flex-1" onPress={() => openEdit(p)}>
-                  <Text w="semi" style={{ opacity: p.active ? 1 : 0.4 }}>
-                    {p.name}
-                  </Text>
-                  <Text className="text-xs text-muted">{p.active ? "فعّال" : "مخفي"}</Text>
-                </Pressable>
-                <Text w="bold" style={{ color: p.price > 0 ? Clr.goodInk : Clr.warn }}>
-                  {p.price > 0 ? fmt(p) : "بلا سعر"}
-                </Text>
-                {rw ? <><Pressable hitSlop={10} onPress={() => updatePrice(p.id, { active: !p.active })}>
-                  <Ionicons name={p.active ? "eye" : "eye-off"} size={20} color={Clr.mute} />
-                </Pressable>
-                <Pressable
-                  hitSlop={10}
-                  onPress={() =>
-                    deleteWithUndo(useExtras, "priceList", p.id, () => removePrice(p.id), "حُذف البند")
-                  }
-                >
-                  <Ionicons name="trash-outline" size={20} color={Clr.bad} />
-                </Pressable></> : null}
-              </View>
-            </Card>
-          ))}
-          {rw ? <View className="mt-2">
-            <Button label="استيراد الإجراءات الشائعة" icon="download" variant="soft" small onPress={importDefaults} />
-          </View> : null}
+          {items.length === 0 ? (
+            <BEmpty icon="tag" title="لا أسعار بعد" hint="أضف الإجراءات التي تعملها مع أسعارها" actionLabel={rw ? "استيراد الإجراءات الشائعة" : undefined} onAction={rw ? importDefaults : undefined} />
+          ) : (
+            <>
+              <BListCard>
+                {items.map((p, i) => (
+                  <BListRow
+                    key={p.id}
+                    title={p.name}
+                    sub={p.active ? "فعّال" : undefined}
+                    value={p.price > 0 ? fmt(p) : "بلا سعر"}
+                    pill={p.active ? undefined : "مخفي"}
+                    pillTone="gray"
+                    onPress={rw ? () => openEdit(p) : undefined}
+                    last={i === items.length - 1}
+                    trailing={priceActions(p)}
+                  />
+                ))}
+              </BListCard>
+              {rw ? <BBtn label="استيراد الإجراءات الشائعة" icon="download" variant="soft" flex={false} onPress={importDefaults} /> : null}
+            </>
+          )}
+          {canPkg ? (
+            <>
+              <BSectionTitle title="الحزم (سعر واحد لعدة إجراءات)" action={canPkgW ? "حزمة جديدة" : undefined} onAction={() => openPkg()} />
+              {packages.length === 0 ? (
+                <BEmpty icon="tag" title="لا حزم بعد" hint="اجمع إجرائين أو أكثر بسعر واحد" />
+              ) : (
+                <BListCard>
+                  {packages.map((p, i) => (
+                    <BListRow
+                      key={p.id}
+                      title={p.name}
+                      sub={p.procedures.join(" + ")}
+                      value={fmtMoney(p.price, currency)}
+                      onPress={canPkgW ? () => openPkg(p) : undefined}
+                      last={i === packages.length - 1}
+                      trailing={pkgActions(p)}
+                    />
+                  ))}
+                </BListCard>
+              )}
+            </>
+          ) : null}
         </>
       )}
 
-      {canPkg ? <>
-      <Text w="bold" className="mt-6 mb-2">
-        الحزم (سعر واحد لعدة إجراءات)
-      </Text>
-      {packages.map((p) => (
-        <Card key={p.id} className="mb-2.5">
-          <View className="flex-row items-center gap-3">
-            <Pressable className="flex-1" onPress={() => openPkg(p)}>
-              <Text w="semi">{p.name}</Text>
-              <Text className="text-xs text-muted">{p.procedures.join(" + ")}</Text>
-            </Pressable>
-            <Text w="bold" style={{ color: Clr.goodInk }}>{fmtMoney(p.price, currency)}</Text>
-            {canPkgW ? <Pressable
-              hitSlop={10}
-              onPress={() =>
-                deleteWithUndo(useExtras, "packages", p.id, () => removePackage(p.id), "حُذفت الحزمة")
-              }
-            >
-              <Ionicons name="trash-outline" size={20} color={Clr.bad} />
-            </Pressable> : null}
-          </View>
-        </Card>
-      ))}
-      {canPkgW ? <Button label="حزمة جديدة" icon="gift-outline" variant="soft" type="private" onPress={() => openPkg()} /> : null}
-      </> : null}
+      {null}
 
       <Sheet visible={pkgOpen} onClose={() => setPkgOpen(false)} title={pkgId ? "تعديل الحزمة" : "حزمة جديدة"}>
         <Field label="اسم الحزمة" value={pkgName} onChangeText={setPkgName} placeholder="مثال: تبييض + تنظيف" />

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { storage } from "@/lib/storage";
+import { isHiddenBlock } from "@/lib/launchHidden";
 
 export type BlockId =
   | "prayer"
@@ -9,11 +10,7 @@ export type BlockId =
   | "day"
   | "smart"
   | "clinic"
-  | "alarms"
   | "docs"
-  | "knowledge"
-  | "places"
-  | "countdown"
   | "recent";
 
 export type Span = "third" | "half" | "twothird" | "full";
@@ -28,11 +25,7 @@ export const MIN_SPAN: Record<BlockId, Span> = {
   day: "full",
   smart: "half",
   clinic: "twothird",
-  alarms: "half",
   docs: "half",
-  knowledge: "third",
-  places: "third",
-  countdown: "half",
   recent: "half",
 };
 export const effectiveSpan = (id: BlockId, span: Span): Span =>
@@ -53,17 +46,13 @@ export const BLOCKS: BlockDef[] = [
   { id: "day", title: "اليوم المحدّد", icon: "today-outline", span: "full" },
   { id: "smart", title: "المساعد الذكي", icon: "sparkles-outline", span: "full" },
   { id: "clinic", title: "العيادة", icon: "medkit-outline", span: "full" },
-  { id: "alarms", title: "المنبّهات القادمة", icon: "alarm-outline", span: "full" },
   { id: "docs", title: "المستندات", icon: "document-text-outline", span: "full" },
-  { id: "knowledge", title: "المعرفة", icon: "library-outline", span: "half" },
-  { id: "places", title: "أماكني", icon: "map-outline", span: "half" },
-  { id: "countdown", title: "لحظاتي", icon: "hourglass-outline", span: "full" },
   { id: "recent", title: "المستندات الأخيرة", icon: "time-outline", span: "full" },
 ];
 
 export type HomeItem = { id: BlockId; hidden: boolean; span: Span; height: number };
 
-const defaults = (): HomeItem[] => BLOCKS.map((b) => ({ id: b.id, hidden: false, span: b.span, height: 0 }));
+const defaults = (): HomeItem[] => BLOCKS.map((b) => ({ id: b.id, hidden: isHiddenBlock(b.id), span: b.span, height: 0 }));
 
 /** يصحّح ما حُفظ: يحذف المجهول والمكرّر، ويضيف الكتل الجديدة في آخر القائمة */
 function normalize(raw: unknown): HomeItem[] {
@@ -78,7 +67,7 @@ function normalize(raw: unknown): HomeItem[] {
       seen.add(d.id);
       out.push({
         id: d.id,
-        hidden: !!r.hidden,
+        hidden: isHiddenBlock(d.id) ? true : !!r.hidden,
         span: SPAN_ORDER.includes(r.span as Span) ? (r.span as Span) : d.span,
         height: HEIGHTS.includes(Number(r.height)) ? Number(r.height) : 0,
       });

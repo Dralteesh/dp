@@ -3,6 +3,11 @@ name: Build Android APK
 on:
   push:
     branches: [main]
+    # نسخة ويندوز لها workflow مستقل؛ تغيّر desktop/ وحده لا يُبنى له APK ولا OTA
+    paths-ignore:
+      - "desktop/**"
+      - ".github/workflows/build-windows.yml"
+      - "DESKTOP-PLAN-AR.md"
   workflow_dispatch:
 
 permissions:
@@ -52,7 +57,7 @@ jobs:
       # ملفات قديمة/ميّتة لا يحذفها نسخ الـzip؛ تُحذف هنا وتُثبَّت إزالتها في آخر الـjob
       - name: Remove obsolete files
         run: |
-          rm -rf src/components/focus src/components/forest3d \
+          rm -rf src/components/focus src/components/forest3d src/components/nav \
             src/store/useFocus.ts src/lib/focusStats.ts \
             "src/app/(tabs)/docs.tsx" MERGE-AR.md
 
@@ -141,10 +146,6 @@ jobs:
       - name: Crypto round-trip test
         run: npx --yes tsx scripts/test-crypto.ts
 
-      # نسخ العدّادات المشفّرة (dp-countdowns): ذهاب وإياب + ملف مجمّد؛ يحمي أي تعديل على فك AES
-      - name: Countdown backup crypto test
-        run: npx --yes tsx scripts/test-countdown-backup.ts
-
       # أقرب وقت فارغ للمواعيد التلقائية + تأكيد الأيام المغلقة ماليًا
       - name: Auto-slot and closed-days test
         run: npx --yes tsx scripts/test-slot-closed.ts
@@ -184,14 +185,20 @@ jobs:
       - name: Templates test
         run: npx --yes tsx scripts/test-templates.ts
 
+      # دليل الميزات: محتواه سليم وروابطه لشاشات موجودة ويُركَّب في التطبيق
+      - name: Feature guide
+        run: npx --yes tsx scripts/test-feature-guide.ts
+
       # بيانات المرضى عبر التخزين المشفّر فقط: يفشل إن ظهر AsyncStorage مباشر في العيادة
       - name: Storage guard
         run: bash scripts/check-storage.sh
 
-      # يفشل عند أي خطأ أنواع لكنه لا يوقف البناء بعد (continue-on-error)؛ بوّابة النجاح الفعلية هي Check JS bundle.
-      # حين تظهر هذه الخطوة خضراء في سجل البناء احذف continue-on-error لتصير بوّابة حقيقية.
+      # G9: بوابة كاملة قبل أي بناء: كل سكربتات الاختبار (≈116). جُرّبت كلها خضراء في 2026-12-21.
+      - name: Full test suite
+        run: npm test
+
+      # بوّابة حقيقية: أي خطأ أنواع يوقف البناء (كان continue-on-error حتى خضرّت الخطوة: 0 أخطاء في 2026-12-18).
       - name: Check types (any error)
-        continue-on-error: true
         run: bash scripts/check-types.sh
 
       # يكشف أخطاء كود JavaScript خلال دقيقة، قبل بناء أندرويد الطويل
@@ -210,6 +217,21 @@ jobs:
       - name: Generate native Android project
         if: steps.mode.outputs.apk == 'true'
         run: npx expo prebuild --platform android --no-install --clean
+
+      # G5: توقيع ثابت بمفتاح المالك (أسرار GitHub). بلا الأسرار يبقى التوقيع القديم ويُطبع تحذير. التفاصيل: docs/SIGNING-AR.md
+      - name: Release signing
+        if: steps.mode.outputs.apk == 'true'
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          DP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          DP_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          DP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export DP_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+          fi
+          node scripts/android-signing.mjs
 
       # تثبيت NDK وCMake صراحةً: التنزيل التلقائي داخل Gradle يفشل أحيانًا على أجهزة GitHub
       - name: Install Android NDK and CMake
@@ -238,6 +260,15 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon --stacktrace
 
+      # بصمة شهادة التوقيع: يجب أن تتطابق في كل بناء، وإلا يرفض أندرويد التحديث فوق النسخة القديمة
+      - name: Signing fingerprint
+        if: steps.mode.outputs.apk == 'true'
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          for f in android/app/build/outputs/apk/release/*.apk; do
+            "$APKSIGNER" verify --print-certs "$f" | grep -E "SHA-256|Signer #1 certificate DN" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+
       - name: Upload APK
         if: steps.mode.outputs.apk == 'true'
         uses: actions/upload-artifact@v4
@@ -252,7 +283,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git rm -r -q --ignore-unmatch dp-main \
-            src/components/focus src/components/forest3d \
+            src/components/focus src/components/forest3d src/components/nav \
             src/store/useFocus.ts src/lib/focusStats.ts \
             "src/app/(tabs)/docs.tsx" MERGE-AR.md
           rm -rf dp-main

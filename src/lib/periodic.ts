@@ -8,9 +8,13 @@ import type { PatientTypeKey } from "@/lib/patientType";
 
 export type RuleTemplate = { label: string; everyDays: number; matchSource?: string; types?: PatientTypeKey[] };
 
+/** ج6: المتابعة السنوية للزرعة (عظم/لثة): تُعيد العدّاد أي زيارة زرع */
+export const IMPLANT_YEARLY: RuleTemplate = { label: "متابعة زرع سنوية (عظم/لثة)", everyDays: 365, matchSource: "زرع|implant", types: ["implant"] };
+
 export const RULE_TEMPLATES: RuleTemplate[] = [
   { label: "مراجعة تقويم", everyDays: 35, matchSource: "تقويم|ortho", types: ["ortho"] },
   { label: "مراجعة زرع", everyDays: 180, matchSource: "زرع|implant", types: ["implant"] },
+  IMPLANT_YEARLY,
   { label: "فلورايد وسدّ وقائي", everyDays: 180, matchSource: "فلورايد|سد|sealant", types: ["pedo"] },
   { label: "تنظيف وتلميع", everyDays: 180, matchSource: "تنظيف|تلميع|جير" },
   { label: "فحص دوري", everyDays: 180 },
@@ -29,6 +33,8 @@ export type DueRow = {
   hasUpcoming: boolean;
 };
 
+export type FollowUpSuggestion = { rule: FollowUpRule; due: string };
+
 const dayDiff = (a: string, b: string) => Math.round((new Date(a + "T00:00:00").getTime() - new Date(b + "T00:00:00").getTime()) / 86_400_000);
 
 function safeRx(src: string | undefined): RegExp | null {
@@ -38,6 +44,27 @@ function safeRx(src: string | undefined): RegExp | null {
   } catch {
     return null;
   }
+}
+
+/** هل تطابق القاعدة هذا الإجراء؟ (قاعدة بلا matchSource تطابق كل شيء) */
+export function ruleMatches(rule: FollowUpRule, procedure: string): boolean {
+  const rx = safeRx(rule.matchSource);
+  return !rx || rx.test(procedure);
+}
+
+/** اقتراح موعد بعد الزيارة وفق قواعد المتابعة النشطة المطابقة لإجرائها. */
+export function followUpsAfterVisit(patient: Patient, procedure: string, visitDate: string, today: string): FollowUpSuggestion[] {
+  if (patient.status !== "active") return [];
+  return (patient.followUps ?? [])
+    .filter((rule) => {
+      if (!rule.active || !Number.isFinite(rule.everyDays) || rule.everyDays <= 0) return false;
+      const rx = safeRx(rule.matchSource);
+      return !rx || rx.test(procedure);
+    })
+    .map((rule) => {
+      const due = addDays(visitDate, rule.everyDays);
+      return { rule, due: due < today ? today : due };
+    });
 }
 
 export function lastMatching(rule: FollowUpRule, patientId: string, sessions: ClinicSession[], appts: Appointment[], today: string): string {

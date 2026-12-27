@@ -1,19 +1,13 @@
 import { toast } from "@/store/useToast";
-import { Clr } from "@/design/ui";
 import { buildDocCtx } from "@/lib/docCtx";
-import { Pressable } from "@/components/ui/Press";
 import { useMemo, useState } from "react";
-import { Alert, View } from "react-native";
+import { Alert } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { PatientDocs } from "@/components/clinic/PatientDocs";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { SectionHeader } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { TYPE_META } from "@/constants/shiftTypes";
-import { todayISO } from "@/lib/dates";
 import { perioStats } from "@/lib/perio";
 import { sharePdf } from "@/lib/pdf";
 import { patientPlanFinance } from "@/lib/planFinance";
@@ -22,6 +16,8 @@ import { patientBalance, useClinic } from "@/store/useClinic";
 import { useExtras } from "@/store/useExtras";
 import { useRole } from "@/hooks/useRole";
 import { useSettings } from "@/store/useSettings";
+import { BListCard, BListRow, BSectionTitle } from "@/components/bento/kit";
+import { B } from "@/design/bento";
 
 type Key = "statement" | "rx" | "invoices" | "consents" | "perio";
 /** الجدول الذي يحميه كل مستند (يُخفى عمّن لا يقرؤه) */
@@ -96,28 +92,36 @@ export default function PatientDocsScreen() {
   };
 
   return (
-    <Screen title="مستندات PDF" subtitle={patient.name} back>
-      <SectionHeader title="تصدير مجمَّع في ملف واحد" />
-      <Card>
-        {items.map((it) => {
-          const on = sel.has(it.key);
-          const empty = it.n === 0;
-          return (
-            <Pressable key={it.key} disabled={empty} onPress={() => toggle(it.key)} className="flex-row items-center gap-3 py-3 border-b border-line" style={{ opacity: empty ? 0.4 : 1 }}>
-              <Ionicons name={on ? "checkbox" : "square-outline"} size={22} color={on ? green : Clr.faint} />
-              <View className="flex-1">
-                <Text w="semi">{it.label}</Text>
-                <Text className="text-xs text-muted">{empty ? "لا يوجد" : it.key === "statement" ? it.hint : `${it.n} • ${it.hint}`}</Text>
-              </View>
-            </Pressable>
-          );
-        })}
-        <View className="mt-3">
-          <Button label={busy ? "جارٍ التجهيز..." : `تصدير المحدد (${sel.size})`} icon="share-social" type="private" disabled={sel.size === 0 || busy} onPress={exportSelected} />
-        </View>
-      </Card>
-      <SectionHeader title="مستندات مفردة" />
-      <PatientDocs patient={patient} />
+    <Screen
+      title="مستندات PDF"
+      subtitle={patient.name}
+      back
+      stats={[{ label: "المحدد", value: sel.size }, { label: "الأنواع", value: items.length }]}
+      cta={{ label: busy ? "جارٍ التجهيز..." : `تصدير المحدد (${sel.size})`, onPress: exportSelected, disabled: sel.size === 0 || busy, loading: busy, icon: "share-social" }}
+    >
+      {(
+        <>
+          <BSectionTitle title="تصدير مجمَّع في ملف واحد" />
+          <BListCard>
+            {items.map((it, i) => {
+              const on = sel.has(it.key);
+              const empty = it.n === 0;
+              return (
+                <BListRow
+                  key={it.key}
+                  title={it.label}
+                  sub={empty ? "لا يوجد" : it.key === "statement" ? it.hint : `${it.n} • ${it.hint}`}
+                  onPress={empty ? undefined : () => toggle(it.key)}
+                  last={i === items.length - 1}
+                  leading={<Ionicons name={on ? "checkbox" : "square-outline"} size={24} color={empty ? B.line : on ? B.navy : B.muted} />}
+                />
+              );
+            })}
+          </BListCard>
+          <BSectionTitle title="مستندات مفردة" />
+          <PatientDocs patient={patient} />
+        </>
+      )}
     </Screen>
   );
 }

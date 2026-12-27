@@ -6,19 +6,20 @@ import { useEffect, useMemo, useState } from "react";
 import { Image, Vibration, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter, useLocalSearchParams, usePathname } from "expo-router";
+import { BackupReminderCard } from "@/components/home/BackupReminderCard";
 import { Ionicons } from "@expo/vector-icons";
 import { Logo } from "@/components/Logo";
 import { PrayerCard } from "@/components/PrayerCard";
 import { HomeEditor } from "@/components/home/HomeEditor";
 import { ClinicHomeCard } from "@/components/home/ClinicHomeCard";
 import { SmartCard } from "@/components/home/SmartCard";
-import { HomeCountdownCard } from "@/components/countdown/HomeCountdownCard";
 import { RecentDocs } from "@/components/home/RecentDocs";
-import { UpcomingAlarmsCard } from "@/components/home/UpcomingAlarmsCard";
 import { WeatherTile } from "@/components/home/WeatherTile";
 import { TimelineCard, remainingMinutes } from "@/components/home/TimelineRow";
 import { WeekTimeline } from "@/components/home/WeekTimeline";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { SearchButton } from "@/components/ui/SearchButton";
+import { SettingsButton } from "@/components/ui/SettingsButton";
 import { Screen } from "@/components/ui/Screen";
 import { ShortcutMenuHost } from "@/components/ui/ShortcutMenu";
 import { Text } from "@/components/ui/Text";
@@ -26,8 +27,6 @@ import { NAV_ICONS, TREATMENT_ICONS } from "@/constants/icons";
 import { BlockBox, useCompact } from "@/components/home/BlockBox";
 import { SPAN_PCT, effectiveSpan, useHomeLayout, type BlockId } from "@/store/useHomeLayout";
 import { useDocs } from "@/store/useDocs";
-import { useKnowledge } from "@/store/useKnowledge";
-import { usePlaces } from "@/store/usePlaces";
 import { useAgenda, useAgendaInput } from "@/hooks/useAgenda";
 import { useNow } from "@/hooks/useNow";
 import { useOpenAgendaItem } from "@/hooks/useOpenAgendaItem";
@@ -41,6 +40,8 @@ import { useQuickAdd } from "@/store/useQuickAdd";
 import { useShortcutMenu } from "@/store/useShortcutMenu";
 import { switchUi } from "@/lib/ui";
 import { useSettings } from "@/store/useSettings";
+import { SetupLaterCard } from "@/components/onboarding/SetupLaterCard";
+import { perfStartup, usePerfMount } from "@/lib/perf";
 import { useUiPrefs } from "@/store/useUiPrefs";
 import { START_ROUTE, densityGap } from "@/lib/uiPrefs";
 
@@ -78,6 +79,8 @@ function DocsTile({ count, onPress, onLongPress }: { count: number; onPress: () 
 }
 
 export default function HomeScreen() {
+  usePerfMount("الرئيسية");
+  useEffect(() => perfStartup("بدء التشغيل إلى الرئيسية (JS)"), []);
   useTheme();
   const router = useRouter();
   // كل 30 ثانية تكفي للجدول والأجندة (عدّاد الصلاة له ساعته الخاصة): إعادة رسم الرئيسية كل ثانية كانت تُثقل واجهة JS وتُضيّع الضغطات
@@ -93,12 +96,9 @@ export default function HomeScreen() {
   const prayerMethod = useSettings((s) => s.prayerMethod);
   const madhab = useSettings((s) => s.madhab);
   const prayerAdjust = useSettings((s) => s.prayerAdjust);
-  const showTasks = useSettings((s) => s.homeShowTasks);
   const showDocs = useSettings((s) => s.homeShowDocs);
   const showQuickAdd = useQuickAdd((s) => s.show);
   const docsCount = useDocs((s) => s.docs.length);
-  const knowCount = useKnowledge((s) => s.items.length);
-  const placesCount = usePlaces((s) => s.places.length);
 
   const input = useAgendaInput();
   const agenda = useAgenda(selected);
@@ -174,7 +174,10 @@ export default function HomeScreen() {
           router.push("/prayer");
         },
       },
-      { label: "التذكيرات والأذكار", icon: "moon-outline", onPress: () => router.push("/reminders-prayer") },
+      { label: "القبلة", icon: "compass-outline", onPress: () => router.push("/qibla" as never) },
+      { label: "القرآن", icon: "book-outline", onPress: () => router.push("/quran" as never) },
+      { label: "إحصاءات الصلاة", icon: "stats-chart-outline", onPress: () => router.push("/prayer-stats" as never) },
+      { label: "التذكيرات والأذكار", icon: "moon-outline", onPress: () => router.push("/prayer-settings?s=reminders") },
     );
     showMenu("الصلاة", items);
   };
@@ -274,27 +277,7 @@ export default function HomeScreen() {
     ),
     smart: <SmartCard now={now} />,
     clinic: <ClinicHomeCard />,
-    alarms: showTasks ? <UpcomingAlarmsCard now={now} /> : null,
     docs: <DocsTile count={docsCount} onPress={() => router.push("/documents")} onLongPress={docsMenu} />,
-    knowledge: (
-        <Pressable onPress={() => router.push("/knowledge")} accessibilityLabel="المعرفة" className="bg-surface border border-line rounded-[24px] p-3">
-          <View className="w-11 h-11 rounded-2xl items-center justify-center mb-2" style={{ backgroundColor: Clr.blueSoft }}>
-            <Ionicons name="library" size={22} color="#2563EB" />
-          </View>
-          <Text w="bold">المعرفة</Text>
-          <Text className="text-xs text-muted">{knowCount > 0 ? `${knowCount} مادة • بلا إنترنت` : "مكتبة قراءة بلا إنترنت"}</Text>
-        </Pressable>
-    ),
-    places: (
-        <Pressable onPress={() => router.push("/places")} accessibilityLabel="أماكني" className="bg-surface border border-line rounded-[24px] p-3">
-          <View className="w-11 h-11 rounded-2xl items-center justify-center mb-2" style={{ backgroundColor: Clr.goodBg }}>
-            <Ionicons name="map" size={22} color={Clr.good} />
-          </View>
-          <Text w="bold">أماكني</Text>
-          <Text className="text-xs text-muted">{placesCount > 0 ? `${placesCount} مكان • مسارات GPS` : "مواقع ومسارات GPS"}</Text>
-        </Pressable>
-    ),
-    countdown: <HomeCountdownCard />,
     recent: showDocs ? <RecentDocs /> : null,
   };
 
@@ -303,6 +286,12 @@ export default function HomeScreen() {
       title={doctorName ? `${greeting} د. ${doctorName}` : greeting}
       subtitle={appName || "Dentist Planner"}
       onTitleLongPress={() => switchUi("planner")}
+      right={
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <SearchButton />
+          <SettingsButton />
+        </View>
+      }
       logo={
         <Pressable onPress={() => router.push("/account" as never)} onLongPress={quickAddNow} delayLongPress={350} hitSlop={8} accessibilityLabel="الحساب والمزامنة (اضغط مطوّلًا للإضافة السريعة)">
           <Logo uri={logo} size={44} app />
@@ -324,6 +313,8 @@ export default function HomeScreen() {
         </>
       }
     >
+      {editing ? null : <SetupLaterCard />}
+      {editing ? null : <BackupReminderCard />}
       {editing ? (
         <HomeEditor onDone={() => setEditing(false)} onLock={(l) => setScrollOn(!l)} />
       ) : (

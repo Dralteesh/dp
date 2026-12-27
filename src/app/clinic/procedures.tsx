@@ -11,6 +11,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { ProcedureGlyph } from "@/components/clinic/ProcedureIcon";
 import { ImageTools } from "@/components/clinic/ProcedureImageSheet";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { CONSENT_TEMPLATES } from "@/lib/consents";
 import { Field, FieldRow } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
@@ -20,8 +22,12 @@ import { TYPE_META } from "@/constants/shiftTypes";
 import { useProcedures } from "@/hooks/useProcedures";
 import { useTheme } from "@/hooks/useTheme";
 import { uid } from "@/lib/id";
+import { cleanQty, setSupplyQty, toggleSupply } from "@/lib/supplies";
+import { useClinic } from "@/store/useClinic";
 import { useSettings } from "@/store/useSettings";
-import type { ProcedureDef, ProcedureIcon } from "@/types";
+import type { ProcedureDef, ProcedureIcon, ProcedureSupply } from "@/types";
+import { BBtn } from "@/components/bento/kit";
+import { B } from "@/design/bento";
 
 const ROW_H = 68;
 
@@ -35,7 +41,7 @@ const IONICONS = [
   "cube-outline", "funnel-outline", "brush-outline", "magnet-outline", "scan-outline", "locate-outline",
 ];
 
-type Form = { id: string; isNew: boolean; name: string; minutes: string; keywords: string; icon: ProcedureIcon };
+type Form = { id: string; isNew: boolean; name: string; minutes: string; keywords: string; icon: ProcedureIcon; consent?: string; supplies?: ProcedureSupply[] };
 
 type RowProps = {
   item: ProcedureDef;
@@ -47,9 +53,10 @@ type RowProps = {
   onReorder: (from: number, to: number) => void;
   onEdit: () => void;
   onDelete: () => void;
+  bento?: boolean;
 };
 
-function Row({ item, index, count, activeIdx, overIdx, dragY, onReorder, onEdit, onDelete }: RowProps) {
+function Row({ item, index, count, activeIdx, overIdx, dragY, onReorder, onEdit, onDelete, bento }: RowProps) {
   const pan = Gesture.Pan()
     .minDistance(2)
     .onBegin(() => {
@@ -83,10 +90,13 @@ function Row({ item, index, count, activeIdx, overIdx, dragY, onReorder, onEdit,
 
   return (
     <Animated.View style={[{ height: ROW_H }, anim]}>
-      <View className="flex-row items-center gap-2 bg-surface border border-line rounded-2xl px-2" style={{ height: ROW_H - 8 }}>
+      <View
+        className={"flex-row items-center gap-2 px-2"}
+        style={{ height: ROW_H - 8, backgroundColor: B.light, borderRadius: 24 }}
+      >
         <GestureDetector gesture={pan}>
-          <View className="w-9 h-10 items-center justify-center" accessibilityLabel="اسحب لإعادة الترتيب">
-            <Ionicons name="reorder-three" size={24} color={Clr.faint} />
+          <View className={"items-center justify-center"} style={{ width: 44, height: 44 }} accessibilityLabel="اسحب لإعادة الترتيب">
+            <Ionicons name="reorder-three" size={24} color={B.muted} />
           </View>
         </GestureDetector>
         <Pressable onPress={onEdit} className="flex-1 flex-row items-center gap-3">
@@ -95,11 +105,11 @@ function Row({ item, index, count, activeIdx, overIdx, dragY, onReorder, onEdit,
             <Text w="semi" numberOfLines={1}>
               {item.name}
             </Text>
-            <Text className="text-xs text-muted">{item.minutes} دقيقة</Text>
+            <Text className="text-xs text-muted">{item.minutes} دقيقة{item.consentTemplateId ? " • تتطلب موافقة" : ""}{item.supplies?.length ? ` • ${item.supplies.length} مواد` : ""}</Text>
           </View>
         </Pressable>
-        <Pressable onPress={onDelete} hitSlop={8} className="w-9 h-10 items-center justify-center" accessibilityLabel="حذف">
-          <Ionicons name="trash-outline" size={19} color={Clr.bad} />
+        <Pressable onPress={onDelete} hitSlop={8} className={"items-center justify-center"} style={{ width: 44, height: 44 }} accessibilityLabel="حذف">
+          <Ionicons name="trash-outline" size={19} color={B.badInk} />
         </Pressable>
       </View>
     </Animated.View>
@@ -112,6 +122,7 @@ export default function ProceduresScreen() {
   const update = useSettings((s) => s.update);
   const list = useProcedures();
   const hex = TYPE_META.private.hex;
+  const inventory = useClinic((s) => s.inventory);
   const [form, setForm] = useState<Form | null>(null);
   const [tab, setTab] = useState<"asset" | "ionicon" | "image">("asset");
   const activeIdx = useSharedValue(-1);
@@ -146,11 +157,11 @@ export default function ProceduresScreen() {
 
   const openNew = () => {
     setTab("asset");
-    setForm({ id: uid(), isNew: true, name: "", minutes: "30", keywords: "", icon: { kind: "asset", key: "exam" } });
+    setForm({ id: uid(), isNew: true, name: "", minutes: "30", keywords: "", icon: { kind: "asset", key: "exam" }, consent: undefined, supplies: undefined });
   };
   const openEdit = (p: ProcedureDef) => {
     setTab(p.icon.kind);
-    setForm({ id: p.id, isNew: false, name: p.name, minutes: String(p.minutes), keywords: p.keywords.join("، "), icon: p.icon });
+    setForm({ id: p.id, isNew: false, name: p.name, minutes: String(p.minutes), keywords: p.keywords.join("، "), icon: p.icon, consent: p.consentTemplateId, supplies: p.supplies });
   };
 
   const submit = () => {
@@ -164,7 +175,7 @@ export default function ProceduresScreen() {
       .split(/[,،\n]/)
       .map((k) => k.trim())
       .filter(Boolean);
-    const def: ProcedureDef = { id: form.id, name, minutes, icon: form.icon, keywords };
+    const def: ProcedureDef = { id: form.id, name, minutes, icon: form.icon, keywords, ...(form.consent ? { consentTemplateId: form.consent } : {}), ...(form.supplies?.length ? { supplies: form.supplies } : {}) };
     save(form.isNew ? [...list, def] : list.map((p) => (p.id === form.id ? def : p)));
     setForm(null);
   };
@@ -182,7 +193,13 @@ export default function ProceduresScreen() {
   );
 
   return (
-    <Screen title="تعديل الإجراءات" subtitle="الاسم والمدة والأيقونة والكلمات المفتاحية" back>
+    <Screen
+      title="تعديل الإجراءات"
+      subtitle="الاسم والمدة والأيقونة والكلمات المفتاحية"
+      back
+      stats={[{ label: "الإجراءات", value: list.length }]}
+      cta={{ label: "إجراء جديد", onPress: openNew, icon: "add" }}
+    >
       <View style={{ height: list.length * ROW_H }}>
         {list.map((p, i) => (
           <Row
@@ -196,13 +213,15 @@ export default function ProceduresScreen() {
             onReorder={reorder}
             onEdit={() => openEdit(p)}
             onDelete={() => remove(p)}
+            bento={true}
           />
         ))}
       </View>
-      <View className="mt-4 gap-3">
-        <Button label="إجراء جديد" icon="add" type="private" onPress={openNew} />
-        <Button label="استعادة الافتراضي" icon="refresh" variant="ghost" onPress={restore} />
-      </View>
+      {(
+        <View style={{ marginTop: 16 }}>
+          <BBtn label="استعادة الافتراضي" icon="refresh" variant="soft" flex={false} onPress={restore} />
+        </View>
+      )}
       <Text className="text-xs text-muted mt-3">
         الكلمات المفتاحية تُطابق الأسماء المكتوبة حرًّا (مثل «سحب عصب» ← معالجة لبية) فتظهر الأيقونة المناسبة تلقائيًا. الترتيب ينعكس في كل نماذج العيادة.
       </Text>
@@ -222,6 +241,43 @@ export default function ProceduresScreen() {
               placeholder="عصب، لبية، RCT"
               multiline
             />
+            <FieldRow label="الموافقة المطلوبة قبل الإجراء (اختياري)">
+              <View className="flex-row flex-wrap gap-2 mb-3">
+                {CONSENT_TEMPLATES.map((t) => (
+                  <Chip key={t.id} label={t.title} selected={form.consent === t.id} color={hex} onPress={() => setForm({ ...form, consent: form.consent === t.id ? undefined : t.id })} />
+                ))}
+              </View>
+            </FieldRow>
+            <FieldRow label="المواد المستهلكة (تُخصم من المخزون عند إنهاء الزيارة)">
+              {inventory.filter((i) => i.active).length ? (
+                <View className="mb-3">
+                  <View className="flex-row flex-wrap gap-2 mb-2">
+                    {inventory.filter((i) => i.active).map((i) => (
+                      <Chip key={i.id} label={i.name} selected={!!form.supplies?.some((s) => s.itemId === i.id)} color={hex} onPress={() => setForm({ ...form, supplies: toggleSupply(form.supplies, i.id) })} />
+                    ))}
+                  </View>
+                  {(form.supplies ?? []).map((s) => {
+                    const it = inventory.find((i) => i.id === s.itemId);
+                    if (!it) return null;
+                    return (
+                      <View key={s.itemId} className="flex-row items-center gap-2 py-1">
+                        <Text className="flex-1" numberOfLines={1}>{it.name} ({it.unit})</Text>
+                        <Pressable onPress={() => setForm({ ...form, supplies: setSupplyQty(form.supplies, s.itemId, cleanQty(s.qty - 1)) })} hitSlop={8} className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: Clr.bgSoft }} accessibilityLabel="أنقص">
+                          <Ionicons name="remove" size={20} color={Clr.text2} />
+                        </Pressable>
+                        <Text w="bold" className="w-10 text-center">{s.qty}</Text>
+                        <Pressable onPress={() => setForm({ ...form, supplies: setSupplyQty(form.supplies, s.itemId, s.qty + 1) })} hitSlop={8} className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: Clr.bgSoft }} accessibilityLabel="زد">
+                          <Ionicons name="add" size={20} color={Clr.text2} />
+                        </Pressable>
+                      </View>
+                    );
+                  })}
+                  <Text className="text-xs text-muted mt-1">الكمية لكل سنّ؛ الزيارة بعدة أسنان تضرب فيها.</Text>
+                </View>
+              ) : (
+                <Text className="text-xs text-muted mb-3">أضف مواد في «المخزون» أولًا لتربطها بالإجراء.</Text>
+              )}
+            </FieldRow>
             <FieldRow label="الأيقونة">
               <View className="flex-row gap-2 mb-3">
                 <Tab id="asset" label="أيقونات التطبيق" />
