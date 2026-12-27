@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { Button } from "@/components/ui/Button";
-import { Text } from "@/components/ui/Text";
+import { BSectionTitle } from "@/components/bento/kit";
 import { useRole } from "@/hooks/useRole";
 import { PATH_TABLE } from "@/lib/permissions";
 
@@ -24,8 +24,8 @@ export function PatientSections({ patientId }: { patientId: string }) {
     return !need || can(need as Parameters<typeof can>[0]);
   });
   return (
-    <View className="mb-3">
-      <Text w="bold" className="mb-2">أقسام المريض</Text>
+    <View className="mb-3" style={{ gap: 6 }}>
+      <BSectionTitle title="أقسام المريض" />
       <View className="flex-row flex-wrap gap-2">
         {items.map(([label, icon, path]) => (
           <Button key={path} small label={label} icon={icon} variant="soft" onPress={() => router.push({ pathname: path as never, params: { patientId } })} />
